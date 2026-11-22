@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "972805192409",
+    "project_id": "minigames-1af4d",
+    "storage_bucket": "minigames-1af4d.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:972805192409:android:8c77f604b834af5ba01cc8",
+        "android_client_info": {
+          "package_name": "com.ryan.minigames"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD1ZO3VoYaBd-mrPxoKqhYMRdI_19OO5Po"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

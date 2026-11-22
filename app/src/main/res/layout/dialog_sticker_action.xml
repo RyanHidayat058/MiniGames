@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:minWidth="310dp"
+    android:background="@drawable/bg_dialog"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:paddingStart="22dp"
+    android:paddingTop="22dp"
+    android:paddingEnd="22dp"
+    android:paddingBottom="22dp">
+
+    <TextView
+        android:id="@+id/dialog_sticker_title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="sans-serif-black"
+        android:text="PILIHAN STIKER"
+        android:textColor="#000000"
+        android:textSize="17sp" />
+
+    <!-- Preview Container -->
+    <FrameLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:layout_marginBottom="18dp">
+
+        <!-- Card Preview (Text/Emoji Sticker) -->
+        <LinearLayout
+            android:id="@+id/preview_sticker_card_action"
+            android:layout_width="140dp"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_card"
+            android:backgroundTint="#B9E4E8"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="12dp"
+            android:visibility="visible">
+
+            <TextView
+                android:id="@+id/tv_preview_action_emoji"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="36sp"
+                tools:text="🏆" />
+
+            <TextView
+                android:id="@+id/tv_preview_action_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:fontFamily="sans-serif-black"
+                android:gravity="center"
+                android:textColor="#000000"
+                android:textSize="13sp"
+                tools:text="GG WP!" />
+
+            <TextView
+                android:id="@+id/tv_preview_action_subtitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:fontFamily="sans-serif-bold"
+                android:gravity="center"
+                android:textColor="#000000"
+                android:textSize="9sp"
+                tools:text="WELL PLAYED" />
+        </LinearLayout>
+
+        <!-- Photo Preview (Image Sticker) -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/card_preview_action_image"
+            android:layout_width="140dp"
+            android:layout_height="140dp"
+            android:visibility="gone"
+            app:cardCornerRadius="14dp"
+            app:cardElevation="0dp"
+            app:strokeColor="#000000"
+            app:strokeWidth="2.5dp">
+
+            <ImageView
+                android:id="@+id/iv_preview_action_image"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="centerCrop" />
+        </com.google.android.material.card.MaterialCardView>
+    </FrameLayout>
+
+    <!-- 1. Star / Unstar Favorite Button -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btn_action_toggle_favorite"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:fontFamily="sans-serif-black"
+        android:insetTop="0dp"
+        android:insetBottom="0dp"
+        android:text="⭐ TAMBAH KE FAVORIT"
+        android:textColor="#000000"
+        android:textSize="13sp"
+        app:backgroundTint="#B9E4E8"
+        app:cornerRadius="10dp"
+        app:strokeColor="@color/border_color"
+        app:strokeWidth="2dp" />
+
+    <!-- 2. Send Sticker Button -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btn_action_send_sticker"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="8dp"
+        android:fontFamily="sans-serif-black"
+        android:insetTop="0dp"
+        android:insetBottom="0dp"
+        android:text="📤 KIRIM STIKER INI"
+        android:textColor="#000000"
+        android:textSize="13sp"
+        app:backgroundTint="#B9E4E8"
+        app:cornerRadius="10dp"
+        app:strokeColor="@color/border_color"
+        app:strokeWidth="2dp" />
+
+    <!-- 3. Cancel Button -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btn_action_cancel"
+        style="@style/Widget.Material3.Button.TextButton"
+        android:layout_width="match_parent"
+        android:layout_height="44dp"
+        android:layout_marginTop="6dp"
+        android:fontFamily="sans-serif-bold"
+        android:insetTop="0dp"
+        android:insetBottom="0dp"
+        android:text="BATAL"
+        android:textColor="#000000"
+        android:textSize="13sp" />
+
+</LinearLayout>
+

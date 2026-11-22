@@ -1,0 +1,23 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <!-- Mine core body -->
+    <path
+        android:fillColor="#000000"
+        android:strokeColor="#000000"
+        android:strokeWidth="2.5"
+        android:pathData="M24,14 A10,10 0 1,1 23.99,14 Z" />
+    <!-- Spikes -->
+    <path
+        android:strokeColor="#000000"
+        android:strokeWidth="3.5"
+        android:strokeLineCap="round"
+        android:pathData="M24,4 L24,10 M24,38 L24,44 M4,24 L10,24 M38,24 L44,24 M10,10 L14,14 M34,34 L38,38 M38,10 L34,14 M10,38 L14,34" />
+    <!-- Center highlight dot -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M21,21 A3,3 0 1,1 20.99,21 Z" />
+</vector>
+

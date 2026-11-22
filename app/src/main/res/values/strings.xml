@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Mini Games</string>
+    <string name="splash_title" translatable="false">MINI GAMES</string>
+
+    <!-- Dashboard -->
+    <string name="dashboard_title">Mini Games</string>
+    <string name="dashboard_subtitle">Select a challenge to begin</string>
+    <string name="wordle_title">Wordle</string>
+    <string name="wordle_desc">Guess the hidden word.</string>
+    <string name="sudoku_title">Sudoku</string>
+    <string name="sudoku_desc">Challenge your logic.</string>
+    <string name="block_puzzle_title">Block Puzzle</string>
+    <string name="block_puzzle_desc">Stack, clear, and survive.</string>
+
+    <string name="btn_play">Play</string>
+    <string name="btn_resume">Resume</string>
+    <string name="btn_stats">Stats</string>
+    <string name="btn_new_game">New Game</string>
+    <string name="btn_back">Back</string>
+    <string name="btn_retry">Retry</string>
+    <string name="btn_play_again">Play Again</string>
+    <string name="btn_dashboard">Back to Dashboard</string>
+    <string name="btn_pause">Pause</string>
+    <string name="btn_restart">Restart</string>
+
+    <!-- Wordle -->
+    <string name="wordle_config_title">Wordle Settings</string>
+    <string name="wordle_language">Language</string>
+    <string name="wordle_lang_id">Bahasa Indonesia</string>
+    <string name="wordle_lang_en">English</string>
+    <string name="wordle_letters">Word Length</string>
+    <string name="wordle_start">Mulai Wordle</string>
+    <string name="wordle_attempts">Attempts: %1$d/6</string>
+    <string name="wordle_not_in_dictionary">Word not in dictionary</string>
+    <string name="wordle_not_enough_letters">Not enough letters</string>
+    <string name="wordle_win_title">Brilliant!</string>
+    <string name="wordle_lose_title">Game Over</string>
+    <string name="wordle_answer_was">The word was: %1$s</string>
+
+    <!-- Sudoku -->
+    <string name="sudoku_select_diff">Select Difficulty</string>
+    <string name="diff_easy">Easy</string>
+    <string name="diff_medium">Medium</string>
+    <string name="diff_hard">Hard</string>
+    <string name="diff_expert">Expert</string>
+    <string name="diff_master">Master</string>
+    <string name="diff_extreme">Extreme</string>
+
+    <string name="sudoku_mistakes">Mistakes: %1$d/3</string>
+    <string name="sudoku_preparing_board">Menyiapkan papan…</string>
+    <string name="sudoku_hints">Hint %1$d/2</string>
+    <string name="sudoku_eraser">Eraser</string>
+    <string name="sudoku_pencil">Pencil</string>
+    <string name="sudoku_win_title">Sudoku Solved!</string>
+    <string name="sudoku_lose_title">Game Over</string>
+
+    <!-- Block Puzzle -->
+    <string name="bp_score">Score</string>
+    <string name="bp_best">Best</string>
+    <string name="bp_lines">Lines</string>
+    <string name="bp_level">Level</string>
+    <string name="bp_next_rise">Rising in: %1$ds</string>
+    <string name="bp_game_over">Game Over</string>
+</resources>

@@ -1,0 +1,335 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingStart="12dp"
+    android:paddingTop="4dp"
+    android:paddingEnd="12dp"
+    android:paddingBottom="4dp">
+
+    <!-- Outgoing (My Message) -->
+    <LinearLayout
+        android:id="@+id/layout_outgoing"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="end"
+        android:layout_marginStart="48dp"
+        android:background="@drawable/bg_chat_message_sent"
+        android:orientation="vertical"
+        android:paddingStart="12dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="12dp"
+        android:paddingBottom="8dp"
+        android:visibility="gone"
+        tools:visibility="visible">
+
+        <TextView
+            android:id="@+id/tv_text_outgoing"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-medium"
+            android:textColor="#000000"
+            android:textSize="14sp"
+            tools:text="Halo bro! Udah main Wordle hari ini?" />
+
+        <TextView
+            android:id="@+id/tv_time_outgoing"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:layout_marginTop="3dp"
+            android:fontFamily="sans-serif"
+            android:textColor="#3C5359"
+            android:textSize="11sp"
+            tools:text="15:42" />
+    </LinearLayout>
+
+    <!-- Outgoing Sticker (My Sticker) -->
+    <LinearLayout
+        android:id="@+id/layout_sticker_outgoing"
+        android:layout_width="152dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="end"
+        android:layout_marginStart="48dp"
+        android:orientation="vertical"
+        android:visibility="gone"
+        tools:visibility="gone">
+
+        <LinearLayout
+            android:id="@+id/card_sticker_outgoing"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_card"
+            android:backgroundTint="#B9E4E8"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="12dp">
+
+            <TextView
+                android:id="@+id/tv_sticker_emoji_outgoing"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="34sp"
+                tools:text="🏆" />
+
+            <TextView
+                android:id="@+id/tv_sticker_title_outgoing"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:fontFamily="sans-serif-black"
+                android:gravity="center"
+                android:textColor="#000000"
+                android:textSize="13sp"
+                tools:text="GG WP!" />
+
+            <TextView
+                android:id="@+id/tv_sticker_subtitle_outgoing"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:fontFamily="sans-serif-bold"
+                android:gravity="center"
+                android:textColor="#000000"
+                android:textSize="9sp"
+                tools:text="WELL PLAYED" />
+        </LinearLayout>
+
+        <!-- Outgoing Photo Sticker -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/card_sticker_image_outgoing"
+            android:layout_width="152dp"
+            android:layout_height="152dp"
+            android:visibility="gone"
+            app:cardCornerRadius="14dp"
+            app:cardElevation="0dp"
+            app:strokeColor="#000000"
+            app:strokeWidth="0dp"
+            app:cardBackgroundColor="@android:color/transparent"
+            tools:visibility="gone">
+
+            <ImageView
+                android:id="@+id/iv_sticker_image_outgoing"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="fitCenter" />
+        </com.google.android.material.card.MaterialCardView>
+
+        <TextView
+            android:id="@+id/tv_sticker_time_outgoing"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:layout_marginTop="2dp"
+            android:fontFamily="sans-serif"
+            android:textColor="#3C5359"
+            android:textSize="11sp"
+            tools:text="15:42" />
+    </LinearLayout>
+
+    <!-- Incoming (Friend's Message) -->
+    <LinearLayout
+        android:id="@+id/layout_incoming"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="start"
+        android:layout_marginEnd="48dp"
+        android:background="@drawable/bg_chat_message_received"
+        android:orientation="vertical"
+        android:paddingStart="12dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="12dp"
+        android:paddingBottom="8dp"
+        android:visibility="gone"
+        tools:visibility="visible">
+
+        <TextView
+            android:id="@+id/tv_sender_incoming"
+            android:visibility="gone"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-medium"
+            android:textColor="#000000"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            tools:text="@kareem" />
+
+        <TextView
+            android:id="@+id/tv_text_incoming"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:fontFamily="sans-serif"
+            android:textColor="#000000"
+            android:textSize="14sp"
+            tools:text="Udah dong, streak gue masih aman!" />
+
+        <TextView
+            android:id="@+id/tv_time_incoming"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:layout_marginTop="3dp"
+            android:fontFamily="sans-serif"
+            android:textColor="#3C5359"
+            android:textSize="11sp"
+            tools:text="15:43" />
+    </LinearLayout>
+
+    <!-- Incoming Sticker (Friend's Sticker) -->
+    <LinearLayout
+        android:id="@+id/layout_sticker_incoming"
+        android:layout_width="152dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="start"
+        android:layout_marginEnd="48dp"
+        android:orientation="vertical"
+        android:visibility="gone"
+        tools:visibility="gone">
+
+        <TextView
+            android:id="@+id/tv_sticker_sender_incoming"
+            android:visibility="gone"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="2dp"
+            android:fontFamily="sans-serif-medium"
+            android:textColor="#000000"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            tools:text="@kareem" />
+
+        <LinearLayout
+            android:id="@+id/card_sticker_incoming"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_card"
+            android:backgroundTint="#FFFFFF"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="12dp">
+
+            <TextView
+                android:id="@+id/tv_sticker_emoji_incoming"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="34sp"
+                tools:text="🎮" />
+
+            <TextView
+                android:id="@+id/tv_sticker_title_incoming"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:fontFamily="sans-serif-black"
+                android:gravity="center"
+                android:textColor="#000000"
+                android:textSize="13sp"
+                tools:text="AYO MABAR!" />
+
+            <TextView
+                android:id="@+id/tv_sticker_subtitle_incoming"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:fontFamily="sans-serif-bold"
+                android:gravity="center"
+                android:textColor="#000000"
+                android:textSize="9sp"
+                tools:text="LET'S PLAY" />
+        </LinearLayout>
+
+        <!-- Incoming Photo Sticker -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/card_sticker_image_incoming"
+            android:layout_width="152dp"
+            android:layout_height="152dp"
+            android:visibility="gone"
+            app:cardCornerRadius="14dp"
+            app:cardElevation="0dp"
+            app:strokeColor="#000000"
+            app:strokeWidth="0dp"
+            app:cardBackgroundColor="@android:color/transparent"
+            tools:visibility="gone">
+
+            <ImageView
+                android:id="@+id/iv_sticker_image_incoming"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="fitCenter" />
+        </com.google.android.material.card.MaterialCardView>
+
+        <TextView
+            android:id="@+id/tv_sticker_time_incoming"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="start"
+            android:layout_marginTop="2dp"
+            android:fontFamily="sans-serif"
+            android:textColor="#3C5359"
+            android:textSize="11sp"
+            tools:text="15:43" />
+    </LinearLayout>
+
+    <!-- Game Invite Card (Tic-Tac-Toe) -->
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/card_game_invite"
+        android:layout_width="260dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="6dp"
+        android:layout_marginBottom="6dp"
+        android:visibility="gone"
+        app:cardBackgroundColor="#B9E4E8"
+        app:cardCornerRadius="14dp"
+        app:cardElevation="0dp"
+        app:strokeColor="#000000"
+        app:strokeWidth="2.5dp"
+        tools:visibility="visible">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="14dp">
+
+            <TextView
+                android:id="@+id/tv_invite_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-black"
+                android:text="AJAKAN TIC-TAC-TOE"
+                android:textColor="#000000"
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/tv_invite_desc"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:fontFamily="sans-serif-medium"
+                android:text="Mengajakmu bermain duel Tic-Tac-Toe!"
+                android:textColor="#000000"
+                android:textSize="12sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_accept_invite"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:layout_marginTop="10dp"
+                android:fontFamily="sans-serif-black"
+                android:text="GABUNG PERMAINAN"
+                android:textColor="#000000"
+                android:textSize="12sp"
+                app:backgroundTint="#FFFFFF"
+                app:cornerRadius="10dp"
+                app:strokeColor="#000000"
+                app:strokeWidth="2dp" />
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+</LinearLayout>
+

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.MiniGames.Splash" parent="Theme.MiniGames">
+        <item name="android:windowSplashScreenBackground">@color/bg_main</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_controller</item>
+    </style>
+</resources>

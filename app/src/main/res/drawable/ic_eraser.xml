@@ -1,0 +1,10 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Solid, complete classic angled eraser with sleeve -->
+    <path
+        android:fillColor="@color/text_primary"
+        android:pathData="M16.24,3.56c-0.78,-0.78 -2.05,-0.78 -2.83,0L3.56,13.41c-0.78,0.78 -0.78,2.05 0,2.83l4.24,4.24c0.78,0.78 2.05,0.78 2.83,0l9.85,-9.85c0.78,-0.78 0.78,-2.05 0,-2.83L16.24,3.56zM8.51,19.07L4.98,15.54l4.24,-4.24 3.53,3.53 -4.24,4.24zm8.49,-8.49l-3.54,-3.54 2.12,-2.12 3.54,3.54 -2.12,2.12z" />
+</vector>
