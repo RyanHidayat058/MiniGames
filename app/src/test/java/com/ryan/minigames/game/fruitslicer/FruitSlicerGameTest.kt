@@ -18,18 +18,25 @@ class FruitSlicerGameTest {
         assertTrue(game.cut(fruit.x-.2f,fruit.y,fruit.x+.2f,fruit.y).isEmpty())
     }
 
-    @Test fun onlyTheThirdBombEndsTheRound() {
-        val game = FruitSlicerGame(true, Random(2))
+    @Test fun easyHasThreeLivesAndHardEndsOnFirstBomb() {
+        val easyGame = FruitSlicerGame(false, Random(2))
         repeat(FruitSlicerGame.MAX_LIVES) { index ->
-            val bomb = awaitTarget(game) { it.bomb }
-            val missedBeforeHit = game.missed
-            assertTrue(bomb in cut(game, bomb))
-            assertEquals(FruitSlicerGame.MAX_LIVES - index - 1, game.lives)
-            assertEquals(missedBeforeHit, game.missed)
-            assertEquals(index == FruitSlicerGame.MAX_LIVES - 1, game.lost)
-            cut(game, bomb)
-            assertEquals(index + 1, game.bombHits)
+            val bomb = awaitTarget(easyGame) { it.bomb }
+            val missedBeforeHit = easyGame.missed
+            assertTrue(bomb in cut(easyGame, bomb))
+            assertEquals(FruitSlicerGame.MAX_LIVES - index - 1, easyGame.lives)
+            assertEquals(missedBeforeHit, easyGame.missed)
+            assertEquals(index == FruitSlicerGame.MAX_LIVES - 1, easyGame.lost)
+            cut(easyGame, bomb)
+            assertEquals(index + 1, easyGame.bombHits)
         }
+
+        val hardGame = FruitSlicerGame(true, Random(2))
+        assertEquals(1, hardGame.lives)
+        val bomb = awaitTarget(hardGame) { it.bomb }
+        assertTrue(bomb in cut(hardGame, bomb))
+        assertEquals(0, hardGame.lives)
+        assertTrue(hardGame.lost)
     }
 
     @Test fun missedFruitResetsTheComboButNeverCostsLives() {

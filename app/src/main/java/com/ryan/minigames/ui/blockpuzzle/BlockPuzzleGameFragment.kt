@@ -88,23 +88,28 @@ class BlockPuzzleGameFragment : Fragment() {
             )
         }
 
-        // Controls
+        // Gamepad Controls (custom in-game SFX, no generic UI click)
+        val sound = MiniGamesApplication.instance.soundManager
         binding.btnBpLeft.setOnClickListener {
+            sound.playBpMove()
             viewModel.moveLeft()
             binding.bpBoardView.invalidate()
         }
 
         binding.btnBpRight.setOnClickListener {
+            sound.playBpMove()
             viewModel.moveRight()
             binding.bpBoardView.invalidate()
         }
 
         binding.btnBpRotate.setOnClickListener {
+            sound.playBpRotate()
             viewModel.rotate()
             binding.bpBoardView.invalidate()
         }
 
         binding.btnBpDown.setOnClickListener {
+            sound.playBpMove()
             viewModel.softDrop()
             binding.bpBoardView.invalidate()
         }
@@ -115,14 +120,20 @@ class BlockPuzzleGameFragment : Fragment() {
         }
 
         viewModel.engineState.observe(viewLifecycleOwner) { engine ->
+            engine.onPieceLockedListener = {
+                sound.playBpLock()
+            }
             engine.onLineClearListener = { event ->
+                sound.playBpClear(event.clearedRows.size, event.chainReactionCount)
                 binding.bpBoardView.triggerLineClearAnimation(event.clearedRows)
+            }
+            engine.onRisingRowListener = {
+                sound.playBpRise()
             }
             binding.bpBoardView.bindEngine(engine)
             binding.tvScore.text = "Score: ${engine.score}"
             binding.tvBestScore.text = "Best: ${engine.bestScore}"
             binding.tvLines.text = "Lines: ${engine.linesCleared}"
-            binding.tvLevel.text = "Lv. ${engine.level}"
 
             val riseSecs = engine.timeUntilNextRiseSeconds.coerceAtLeast(0)
             binding.tvRiseIndicator.text = getString(R.string.bp_next_rise, riseSecs)

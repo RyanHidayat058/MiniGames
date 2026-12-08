@@ -78,6 +78,11 @@ class ViewModelFactory(private val application: MiniGamesApplication) : ViewMode
                     application.preferences
                 ) as T
             }
+            modelClass.isAssignableFrom(com.ryan.minigames.ui.beadsort.BeadSortViewModel::class.java) -> {
+                com.ryan.minigames.ui.beadsort.BeadSortViewModel(
+                    application.preferences
+                ) as T
+            }
             else -> throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
         }
     }

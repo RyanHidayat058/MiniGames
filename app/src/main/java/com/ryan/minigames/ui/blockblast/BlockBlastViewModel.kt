@@ -72,6 +72,7 @@ class BlockBlastViewModel(
             val piece = engine.dock.getOrNull(index)
             if (piece != null) {
                 _selectedDockIndex.value = index
+                com.ryan.minigames.MiniGamesApplication.instance.soundManager.playBlockPickup()
             }
         }
     }
@@ -81,11 +82,19 @@ class BlockBlastViewModel(
         if (result.success) {
             _selectedDockIndex.value = -1
 
+            if (result.linesCleared > 0) {
+                com.ryan.minigames.MiniGamesApplication.instance.soundManager.playBlockClear(result.combo)
+            } else {
+                com.ryan.minigames.MiniGamesApplication.instance.soundManager.playBlockPlace()
+            }
+
             if (result.clearedCells.isNotEmpty()) {
                 _clearedCellsEvent.value = result.clearedCells
             }
 
-            if (result.combo > 1) {
+            if (result.themeChangedTo != null) {
+                _lastClearMessage.value = "TEMA BARU: ${result.themeChangedTo.displayName.uppercase()}!"
+            } else if (result.combo > 1) {
                 _lastClearMessage.value = "COMBO x${result.combo}!"
             } else if (result.linesCleared > 1) {
                 _lastClearMessage.value = "CLEARED ${result.linesCleared} LINES!"

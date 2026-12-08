@@ -18,6 +18,10 @@ class BlockBlastEngine {
         private set
     var linesClearedTotal: Int = 0
     var isGameOver: Boolean = false
+    var currentTheme: BlockBlastTheme = BlockBlastTheme.MARBLE
+        private set
+    var currentThemeTier: Int = 0
+        private set
 
     data class ClearedCell(
         val row: Int,
@@ -33,7 +37,8 @@ class BlockBlastEngine {
         val isGameOver: Boolean,
         val clearedRows: List<Int>,
         val clearedCols: List<Int>,
-        val clearedCells: List<ClearedCell> = emptyList()
+        val clearedCells: List<ClearedCell> = emptyList(),
+        val themeChangedTo: BlockBlastTheme? = null
     )
 
     init {
@@ -51,6 +56,8 @@ class BlockBlastEngine {
         bestCombo = 0
         linesClearedTotal = 0
         isGameOver = false
+        currentTheme = BlockBlastTheme.MARBLE
+        currentThemeTier = 0
         refillDock()
     }
 
@@ -61,6 +68,8 @@ class BlockBlastEngine {
         json.put("bestCombo", bestCombo)
         json.put("linesClearedTotal", linesClearedTotal)
         json.put("isGameOver", isGameOver)
+        json.put("theme", currentTheme.name)
+        json.put("themeTier", currentThemeTier)
 
         val boardArr = org.json.JSONArray()
         for (r in 0 until GRID_SIZE) {
@@ -110,6 +119,8 @@ class BlockBlastEngine {
             bestCombo = maxOf(comboCount, json.optInt("bestCombo", 0))
             linesClearedTotal = json.optInt("linesClearedTotal", 0)
             isGameOver = false
+            currentTheme = BlockBlastTheme.fromNameOrDefault(json.optString("theme", null))
+            currentThemeTier = json.optInt("themeTier", score / BlockBlastTheme.SCORE_STEP)
 
             val boardArr = json.getJSONArray("board")
             for (r in 0 until GRID_SIZE) {
@@ -369,6 +380,14 @@ class BlockBlastEngine {
 
         score += pointsEarned
 
+        val newTier = score / BlockBlastTheme.SCORE_STEP
+        var changedTheme: BlockBlastTheme? = null
+        if (newTier > currentThemeTier) {
+            currentThemeTier = newTier
+            currentTheme = BlockBlastTheme.randomDifferentFrom(currentTheme)
+            changedTheme = currentTheme
+        }
+
         // 3. Remove piece from dock
         dock[dockIndex] = null
 
@@ -388,7 +407,8 @@ class BlockBlastEngine {
             isGameOver = isGameOver,
             clearedRows = fullRows,
             clearedCols = fullCols,
-            clearedCells = clearedCellsList
+            clearedCells = clearedCellsList,
+            themeChangedTo = changedTheme
         )
     }
 

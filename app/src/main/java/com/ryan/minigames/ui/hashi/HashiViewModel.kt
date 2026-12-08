@@ -5,6 +5,7 @@ import com.ryan.minigames.MiniGamesApplication
 import com.ryan.minigames.data.preferences.GamePreferences
 import com.ryan.minigames.game.hashi.HashiDifficulty
 import com.ryan.minigames.game.hashi.HashiEngine
+import com.ryan.minigames.game.hashi.HashiStages
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
@@ -13,7 +14,7 @@ class HashiViewModel(
     private val preferences: GamePreferences
 ) : ViewModel() {
 
-    val engine = HashiEngine(HashiDifficulty.MEDIUM)
+    val engine = HashiEngine(HashiDifficulty.EASY)
 
     private val _engineState = MutableLiveData<HashiEngine>()
     val engineState: LiveData<HashiEngine> = _engineState
@@ -25,23 +26,30 @@ class HashiViewModel(
     private var recordedVictory = false
     private var isInitialized = false
 
-    fun initializeGame(diff: HashiDifficulty, continueExisting: Boolean) {
+    fun initializeStage(stageNumber: Int, continueExisting: Boolean, showcaseCompleted: Boolean) {
         if (isInitialized && continueExisting) return
         isInitialized = true
+        recordedVictory = showcaseCompleted
+        _gameWonEvent.value = null
 
         viewModelScope.launch {
             var restored = false
-            if (continueExisting) {
+            if (showcaseCompleted) {
+                engine.loadStage(stageNumber, showcase = true)
+                restored = true
+            } else if (continueExisting) {
                 val savedState = preferences.hashiSavedState.firstOrNull()
                 if (!savedState.isNullOrEmpty()) {
-                    restored = engine.restoreFromJson(savedState)
+                    val ok = engine.restoreFromJson(savedState)
+                    if (ok && engine.stageNumber == stageNumber) {
+                        restored = true
+                    }
                 }
             }
 
             if (!restored) {
-                engine.loadNewGame(diff)
-                preferences.saveHashiDifficulty(diff.name)
-                preferences.saveHashiSavedState(engine.toJson())
+                engine.loadStage(stageNumber, showcase = false)
+                preferences.saveHashiSavedState(null)
             }
 
             isRestored = true
@@ -53,11 +61,13 @@ class HashiViewModel(
         _engineState.value = engine
         saveCurrentState()
 
-        if (engine.isWon && !recordedVictory) {
+        if (engine.isWon && !engine.isShowcaseMode && !recordedVictory) {
             recordedVictory = true
+            val stageNum = engine.stageNumber
             val statMode = engine.difficulty.name
             val bridgeCount = engine.bridges.values.sum().toLong()
             MiniGamesApplication.instance.applicationScope.launch(start = CoroutineStart.UNDISPATCHED) {
+                preferences.saveHashiCompletedStage(stageNum)
                 preferences.saveHashiSavedState(null)
                 preferences.recordDailyCompletion()
                 preferences.recordHashiWin(statMode, bridgeCount)
@@ -68,6 +78,7 @@ class HashiViewModel(
     }
 
     fun undo() {
+        if (engine.isShowcaseMode) return
         if (engine.undo()) {
             _engineState.value = engine
             saveCurrentState()
@@ -76,28 +87,28 @@ class HashiViewModel(
 
     fun restart() {
         recordedVictory = false
-        engine.restart()
-        _engineState.value = engine
-        saveCurrentState()
-    }
-
-    fun selectDifficulty(diff: HashiDifficulty) {
-        recordedVictory = false
         _gameWonEvent.value = null
-        engine.loadNewGame(diff)
-        _engineState.value = engine
-        saveCurrentState()
-        viewModelScope.launch {
-            preferences.saveHashiDifficulty(diff.name)
+        if (engine.isShowcaseMode) {
+            engine.loadStage(engine.stageNumber, showcase = false)
+            MiniGamesApplication.instance.applicationScope.launch(start = CoroutineStart.UNDISPATCHED) {
+                preferences.saveHashiSavedState(null)
+            }
+        } else {
+            engine.restart()
+            saveCurrentState()
         }
+        _engineState.value = engine
     }
 
-    fun nextBoard() {
+    fun nextStage() {
         recordedVictory = false
         _gameWonEvent.value = null
-        engine.loadNewGame(engine.difficulty)
+        val next = if (engine.stageNumber < HashiStages.TOTAL_STAGES) engine.stageNumber + 1 else 1
+        engine.loadStage(next, showcase = false)
         _engineState.value = engine
-        saveCurrentState()
+        MiniGamesApplication.instance.applicationScope.launch(start = CoroutineStart.UNDISPATCHED) {
+            preferences.saveHashiSavedState(null)
+        }
     }
 
     fun clearGameWonEvent() {
@@ -105,10 +116,10 @@ class HashiViewModel(
     }
 
     fun saveCurrentState() {
-        if (!isRestored) return
-        if (!engine.isWon) {
+        if (!isRestored || engine.isShowcaseMode) return
+        if (!engine.isWon && engine.bridges.isNotEmpty()) {
             val json = engine.toJson()
-            MiniGamesApplication.instance.applicationScope.launch {
+            MiniGamesApplication.instance.applicationScope.launch(start = CoroutineStart.UNDISPATCHED) {
                 preferences.saveHashiSavedState(json)
             }
         }

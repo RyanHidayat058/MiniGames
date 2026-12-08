@@ -95,11 +95,11 @@ internal fun arcadeGuide(game: TrackedGame): ArcadeGuide = when (game) {
         )
     )
     TrackedGame.GAME_24 -> ArcadeGuide(
-        goal = "Gunakan keempat angka awal tepat satu kali hingga hanya tersisa satu nilai, yaitu 24.",
+        goal = "Susun 4 kartu angka dan 3 kartu kalibataku (+, −, ×, ÷) agar persamaan menghasilkan tepat 24.",
         steps = listOf(
-            "Ketuk angka pertama, pilih +, −, ×, atau ÷, lalu ketuk angka kedua. Untuk kurang dan bagi, urutan angka menentukan hasil.",
-            "Pakai hasilnya sebagai angka untuk operasi berikutnya. Pecahan boleh dipakai. Contoh, jika angkanya 8, 2, 3, dan 1, buat 8 − 2 = 6 dan 3 + 1 = 4, lalu kalikan 6 × 4.",
-            "Kalau hasil terakhir belum 24, tekan Ulang untuk mencoba lagi dengan empat angka yang sama."
+            "Seret kartu angka (kuning) ke 4 slot angka kuning dan kartu kalibataku (biru) ke 3 slot operator biru.",
+            "Gunakan bar KURUNG (◀ / ▶) di bawah papan persamaan untuk mengelompokkan operasi, dan tekan ✕ untuk menghapus kurung. Hasil antara boleh berupa pecahan.",
+            "Tersedia 100 Stage unik: Stage x1–x3 Mudah, Stage x4–x9 Menengah, dan kelipatan 10 (★) adalah Stage Sulit."
         )
     )
     TrackedGame.FLAPPY_DODGER -> ArcadeGuide(
@@ -124,6 +124,14 @@ internal fun arcadeGuide(game: TrackedGame): ArcadeGuide = when (game) {
             "Tekan Play, lalu gesek melintasi buah yang sedang melambung untuk memotongnya. Hindari bom. Setiap bom yang terpotong mengurangi satu nyawa.",
             "Potong buah berturut-turut untuk menaikkan pengali dari ×1 sampai ×5. Setiap potongan memberi 10 poin dikalikan pengali saat itu. Kamu boleh mengangkat jari di antara potongan.",
             "Buah yang jatuh hanya mereset kombo. Ronde baru berakhir saat kamu memotong bom ketiga."
+        )
+    )
+    TrackedGame.BEAD_SORT -> ArcadeGuide(
+        goal = "Susun seluruh blok manik pada posisi warna target yang tepat hingga pola mosaik selesai 100%.",
+        steps = listOf(
+            "Ketuk blok manik yang salah di papan untuk mengangkatnya ke salah satu dari 2 tray penampung.",
+            "Ketuk tray berisi manik lalu ketuk petak kosong di papan untuk menempatkannya kembali.",
+            "Manik yang ditempatkan di posisi yang benar akan berkilau dan terkunci. Selesaikan semua blok untuk menang!"
         )
     )
     else -> error("Missing arcade guide for ${game.title}")

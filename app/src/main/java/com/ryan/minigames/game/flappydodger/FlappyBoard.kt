@@ -7,10 +7,12 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.Shader
 import android.view.MotionEvent
+import com.ryan.minigames.MiniGamesApplication
+import com.ryan.minigames.audio.HasCustomTouchSound
 import com.ryan.minigames.ui.common.ActionBoard
 import kotlin.math.sin
 
-internal class FlappyBoard(context: Context, private val game: FlappyGame) : ActionBoard(context) {
+internal class FlappyBoard(context: Context, private val game: FlappyGame) : ActionBoard(context), HasCustomTouchSound {
     override val lost get() = game.lost
     private var lastScore = game.score
     private val sky = LinearGradient(0f,0f,0f,950f,0xFF365278.toInt(),0xFFFFC596.toInt(),Shader.TileMode.CLAMP)
@@ -27,12 +29,16 @@ internal class FlappyBoard(context: Context, private val game: FlappyGame) : Act
         if (lastScore == game.score && !lost) return
         if (lastScore != game.score) {
             burst(245f,game.y*1000f,0xFFB8F2DE.toInt(),9)
+            MiniGamesApplication.instance.soundManager.playFlappyScore()
             lastScore = game.score
         }
         onProgress?.invoke()
     }
 
-    override fun onImpact() = burst(240f,game.y*1000f,0xFFFFE5AD.toInt(),20)
+    override fun onImpact() {
+        MiniGamesApplication.instance.soundManager.playFlappyCrash()
+        burst(240f,game.y*1000f,0xFFFFE5AD.toInt(),20)
+    }
 
     override fun drawArena(canvas: Canvas) {
         paint.shader = sky
@@ -93,6 +99,7 @@ internal class FlappyBoard(context: Context, private val game: FlappyGame) : Act
         if (event.actionMasked == MotionEvent.ACTION_DOWN) {
             if (!acceptsInput) return false
             game.flap()
+            MiniGamesApplication.instance.soundManager.playFlappyWind()
         } else if (event.actionMasked == MotionEvent.ACTION_UP) performClick()
         return true
     }

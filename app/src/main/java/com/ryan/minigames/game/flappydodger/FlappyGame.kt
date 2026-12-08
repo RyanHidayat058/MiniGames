@@ -57,7 +57,7 @@ internal class FlappyGame(private val hard: Boolean, private val random: Random 
             lost = true
             return
         }
-        val speed = (if (hard) .35f else .29f) + score.coerceAtMost(36) * .004f
+        val speed = (if (hard) .34f else .29f) + score.coerceAtMost(50) * .0034f
         for (gate in gates) {
             gate.x -= speed * dt
             if (GLIDER_X + GLIDER_RADIUS > gate.x && GLIDER_X - GLIDER_RADIUS < gate.x + GATE_WIDTH &&
@@ -74,9 +74,20 @@ internal class FlappyGame(private val hard: Boolean, private val random: Random 
         }
         val tail = gates.last()
         if (tail.x < .43f) {
-            val center = (tail.center + (random.nextFloat() - .5f) * .32f).coerceIn(.24f,.68f)
-            val gap = ((if (hard) .29f else .34f) - score * .0022f).coerceAtLeast(if (hard) .22f else .25f)
-            gates.add(FlightGate(tail.x + .60f,center,gap))
+            val swingChance = if (score < 4) 0f else (.30f + score * .015f).coerceAtMost(.68f)
+            val center = if (random.nextFloat() < swingChance) {
+                // Exciting high-to-low or low-to-high zig-zag without hugging the floor/ceiling too tightly
+                if (tail.center < .45f) {
+                    (.55f + random.nextFloat() * .09f).coerceIn(.55f, .64f)
+                } else {
+                    (.26f + random.nextFloat() * .09f).coerceIn(.26f, .35f)
+                }
+            } else {
+                val delta = if (score < 4) .24f else .34f
+                (tail.center + (random.nextFloat() - .5f) * delta).coerceIn(.26f, .64f)
+            }
+            val gap = ((if (hard) .29f else .34f) - score * .0020f).coerceAtLeast(if (hard) .22f else .24f)
+            gates.add(FlightGate(tail.x + .60f, center, gap))
         }
         gates.removeAll { it.x < -.19f }
     }

@@ -26,6 +26,10 @@ class BlockBlastDragOverlayView @JvmOverloads constructor(
     var cellSize: Float = 0f
         private set
 
+    var blockTheme: BlockBlastTheme = BlockBlastTheme.MARBLE
+
+    private val tileRenderer = BlockBlastTileRenderer()
+
     private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
     }
@@ -96,7 +100,6 @@ class BlockBlastDragOverlayView @JvmOverloads constructor(
         }
 
         // Draw piece blocks
-        fillPaint.color = piece.color
         for (r in 0 until piece.height) {
             for (c in 0 until piece.width) {
                 if (piece.matrix[r][c] == 1) {
@@ -105,8 +108,14 @@ class BlockBlastDragOverlayView @JvmOverloads constructor(
                     val right = left + cellSize - 4f
                     val bottom = top + cellSize - 4f
                     val rect = RectF(left, top, right, bottom)
-                    canvas.drawRoundRect(rect, blockCornerRadius, blockCornerRadius, fillPaint)
-                    canvas.drawRoundRect(rect, blockCornerRadius, blockCornerRadius, strokePaint)
+                    tileRenderer.drawBlock(
+                        canvas = canvas,
+                        rect = rect,
+                        cornerRadius = blockCornerRadius,
+                        baseColor = piece.color,
+                        theme = blockTheme,
+                        seedKey = r * 11 + c * 5 + piece.id.hashCode()
+                    )
                 }
             }
         }

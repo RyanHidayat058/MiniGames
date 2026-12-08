@@ -88,10 +88,33 @@ class GamePreferences(private val context: Context) {
         val KEY_HASHI_WINS_MEDIUM = intPreferencesKey("hashi_wins_medium")
         val KEY_HASHI_WINS_HARD = intPreferencesKey("hashi_wins_hard")
 
+        val KEY_SFX_VOLUME = floatPreferencesKey("audio_sfx_volume")
+        val KEY_BGM_VOLUME = floatPreferencesKey("audio_bgm_volume")
+        val KEY_SFX_MUTED = booleanPreferencesKey("audio_sfx_muted")
+        val KEY_BGM_MUTED = booleanPreferencesKey("audio_bgm_muted")
+
+        val KEY_CIRCUIT_HIGHEST_UNLOCKED = intPreferencesKey("circuit_highest_unlocked")
+        val KEY_CIRCUIT_COMPLETED_STAGES = stringSetPreferencesKey("circuit_completed_stages")
+        val KEY_CIRCUIT_SAVED_STATE = stringPreferencesKey("circuit_saved_state")
+
+        val KEY_FLOW_FREE_HIGHEST_UNLOCKED = intPreferencesKey("flow_free_highest_unlocked")
+        val KEY_FLOW_FREE_COMPLETED_STAGES = stringSetPreferencesKey("flow_free_completed_stages")
+
+        val KEY_GAME24_HIGHEST_UNLOCKED = intPreferencesKey("game24_highest_unlocked")
+        val KEY_GAME24_COMPLETED_STAGES = stringSetPreferencesKey("game24_completed_stages")
+        val KEY_GAME24_SAVED_STATE = stringPreferencesKey("game24_saved_state")
+
+        val KEY_HASHI_HIGHEST_UNLOCKED = intPreferencesKey("hashi_highest_unlocked")
+        val KEY_HASHI_COMPLETED_STAGES = stringSetPreferencesKey("hashi_completed_stages")
+
         val KEY_MAHJONG_SAVED_STATE = stringPreferencesKey("mahjong_saved_state")
         val KEY_MAHJONG_LEVEL = intPreferencesKey("mahjong_level")
 
         val KEY_KILLER_SUDOKU_SAVED_STATE = stringPreferencesKey("killer_sudoku_saved_state")
+        val KEY_BEAD_SORT_SAVED_STATE = stringPreferencesKey("bead_sort_saved_state")
+        val KEY_BEAD_SORT_HIGHEST_UNLOCKED = intPreferencesKey("bead_sort_highest_unlocked")
+        val KEY_BEAD_SORT_COMPLETED_STAGES = stringSetPreferencesKey("bead_sort_completed_stages")
+        val KEY_BEAD_SORT_V2_RESET_DONE = booleanPreferencesKey("bead_sort_v2_reset_done")
 
         // Killer Sudoku Stats
         val KEY_KILLER_SUDOKU_WINS_EASY = intPreferencesKey("killer_sudoku_wins_easy")
@@ -354,6 +377,44 @@ class GamePreferences(private val context: Context) {
         context.dataStore.edit { it[KEY_FLOW_FREE_LEVEL] = level }
     }
 
+    // Bead Sort
+    val beadSortSavedState: Flow<String?> = context.dataStore.data.map { it[KEY_BEAD_SORT_SAVED_STATE] }
+    val beadSortHighestUnlocked: Flow<Int> = context.dataStore.data.map { it[KEY_BEAD_SORT_HIGHEST_UNLOCKED] ?: 1 }
+    val beadSortCompletedStages: Flow<Set<Int>> = context.dataStore.data.map { prefs ->
+        prefs[KEY_BEAD_SORT_COMPLETED_STAGES]?.mapNotNull { it.toIntOrNull() }?.toSet() ?: emptySet()
+    }
+
+    suspend fun saveBeadSortSavedState(stateJson: String?) {
+        context.dataStore.edit { prefs ->
+            if (stateJson != null) prefs[KEY_BEAD_SORT_SAVED_STATE] = stateJson
+            else prefs.remove(KEY_BEAD_SORT_SAVED_STATE)
+        }
+    }
+
+    suspend fun saveBeadSortCompletedStage(stage: Int) {
+        context.dataStore.edit { prefs ->
+            val currentCompleted = prefs[KEY_BEAD_SORT_COMPLETED_STAGES]?.toMutableSet() ?: mutableSetOf()
+            currentCompleted.add(stage.toString())
+            prefs[KEY_BEAD_SORT_COMPLETED_STAGES] = currentCompleted
+
+            val currentHighest = prefs[KEY_BEAD_SORT_HIGHEST_UNLOCKED] ?: 1
+            if (stage >= currentHighest) {
+                prefs[KEY_BEAD_SORT_HIGHEST_UNLOCKED] = (stage + 1).coerceAtMost(100)
+            }
+        }
+    }
+
+    suspend fun resetBeadSortProgressToStageOneOnce() {
+        context.dataStore.edit { prefs ->
+            if (prefs[KEY_BEAD_SORT_V2_RESET_DONE] != true) {
+                prefs.remove(KEY_BEAD_SORT_SAVED_STATE)
+                prefs[KEY_BEAD_SORT_HIGHEST_UNLOCKED] = 1
+                prefs[KEY_BEAD_SORT_COMPLETED_STAGES] = emptySet()
+                prefs[KEY_BEAD_SORT_V2_RESET_DONE] = true
+            }
+        }
+    }
+
     // Hashi (Bridges)
     val hashiSavedState: Flow<String?> = context.dataStore.data.map { it[KEY_HASHI_SAVED_STATE] }
     suspend fun saveHashiSavedState(stateJson: String?) {
@@ -552,6 +613,181 @@ class GamePreferences(private val context: Context) {
             val set = (prefs[KEY_CUSTOM_STICKERS] ?: emptySet<String>()).toMutableSet()
             set.add(stickerCode)
             prefs[KEY_CUSTOM_STICKERS] = set
+        }
+    }
+
+    // Audio Settings
+    val sfxVolume: Flow<Float> = context.dataStore.data.map { prefs ->
+        (prefs[KEY_SFX_VOLUME] ?: 0.85f).coerceIn(0f, 1f)
+    }
+
+    val bgmVolume: Flow<Float> = context.dataStore.data.map { prefs ->
+        (prefs[KEY_BGM_VOLUME] ?: 0.55f).coerceIn(0f, 1f)
+    }
+
+    val sfxMuted: Flow<Boolean> = context.dataStore.data.map { prefs ->
+        prefs[KEY_SFX_MUTED] ?: false
+    }
+
+    val bgmMuted: Flow<Boolean> = context.dataStore.data.map { prefs ->
+        prefs[KEY_BGM_MUTED] ?: false
+    }
+
+    suspend fun setSfxVolume(volume: Float) {
+        context.dataStore.edit { prefs ->
+            prefs[KEY_SFX_VOLUME] = volume.coerceIn(0f, 1f)
+        }
+    }
+
+    suspend fun setBgmVolume(volume: Float) {
+        context.dataStore.edit { prefs ->
+            prefs[KEY_BGM_VOLUME] = volume.coerceIn(0f, 1f)
+        }
+    }
+
+    suspend fun setSfxMuted(muted: Boolean) {
+        context.dataStore.edit { prefs ->
+            prefs[KEY_SFX_MUTED] = muted
+        }
+    }
+
+    suspend fun setBgmMuted(muted: Boolean) {
+        context.dataStore.edit { prefs ->
+            prefs[KEY_BGM_MUTED] = muted
+        }
+    }
+
+    // Circuit Rotate 100-Stage Progress & Save
+    val circuitHighestUnlocked: Flow<Int> = context.dataStore.data.map { prefs ->
+        (prefs[KEY_CIRCUIT_HIGHEST_UNLOCKED] ?: 1).coerceIn(1, 100)
+    }
+
+    val circuitCompletedStages: Flow<Set<Int>> = context.dataStore.data.map { prefs ->
+        (prefs[KEY_CIRCUIT_COMPLETED_STAGES] ?: emptySet())
+            .mapNotNull { it.toIntOrNull() }
+            .toSet()
+    }
+
+    val circuitSavedState: Flow<String?> = context.dataStore.data.map { prefs ->
+        prefs[KEY_CIRCUIT_SAVED_STATE]
+    }
+
+    suspend fun saveCircuitSavedState(json: String?) {
+        context.dataStore.edit { prefs ->
+            if (json.isNullOrEmpty()) {
+                prefs.remove(KEY_CIRCUIT_SAVED_STATE)
+            } else {
+                prefs[KEY_CIRCUIT_SAVED_STATE] = json
+            }
+        }
+    }
+
+    suspend fun saveCircuitCompletedStage(stageNumber: Int) {
+        val validStage = stageNumber.coerceIn(1, 100)
+        context.dataStore.edit { prefs ->
+            val currentCompleted = (prefs[KEY_CIRCUIT_COMPLETED_STAGES] ?: emptySet()).toMutableSet()
+            currentCompleted.add(validStage.toString())
+            prefs[KEY_CIRCUIT_COMPLETED_STAGES] = currentCompleted
+
+            val currentHighest = prefs[KEY_CIRCUIT_HIGHEST_UNLOCKED] ?: 1
+            val nextUnlocked = (validStage + 1).coerceAtMost(100)
+            if (nextUnlocked > currentHighest) {
+                prefs[KEY_CIRCUIT_HIGHEST_UNLOCKED] = nextUnlocked
+            }
+        }
+    }
+
+    // Flow Free 100-Stage Progress
+    val flowFreeHighestUnlocked: Flow<Int> = context.dataStore.data.map { prefs ->
+        val legacyLevel = prefs[KEY_FLOW_FREE_LEVEL] ?: 1
+        maxOf(prefs[KEY_FLOW_FREE_HIGHEST_UNLOCKED] ?: 1, legacyLevel).coerceIn(1, 100)
+    }
+
+    val flowFreeCompletedStages: Flow<Set<Int>> = context.dataStore.data.map { prefs ->
+        (prefs[KEY_FLOW_FREE_COMPLETED_STAGES] ?: emptySet())
+            .mapNotNull { it.toIntOrNull() }
+            .toSet()
+    }
+
+    suspend fun saveFlowFreeCompletedStage(stageNumber: Int) {
+        val validStage = stageNumber.coerceIn(1, 100)
+        context.dataStore.edit { prefs ->
+            val currentCompleted = (prefs[KEY_FLOW_FREE_COMPLETED_STAGES] ?: emptySet()).toMutableSet()
+            currentCompleted.add(validStage.toString())
+            prefs[KEY_FLOW_FREE_COMPLETED_STAGES] = currentCompleted
+
+            val currentHighest = prefs[KEY_FLOW_FREE_HIGHEST_UNLOCKED] ?: 1
+            val nextUnlocked = (validStage + 1).coerceAtMost(100)
+            if (nextUnlocked > currentHighest) {
+                prefs[KEY_FLOW_FREE_HIGHEST_UNLOCKED] = nextUnlocked
+                prefs[KEY_FLOW_FREE_LEVEL] = nextUnlocked
+            }
+        }
+    }
+
+    // Game 24 100-Stage Progress & Save
+    val game24HighestUnlocked: Flow<Int> = context.dataStore.data.map { prefs ->
+        (prefs[KEY_GAME24_HIGHEST_UNLOCKED] ?: 1).coerceIn(1, 100)
+    }
+
+    val game24CompletedStages: Flow<Set<Int>> = context.dataStore.data.map { prefs ->
+        (prefs[KEY_GAME24_COMPLETED_STAGES] ?: emptySet())
+            .mapNotNull { it.toIntOrNull() }
+            .toSet()
+    }
+
+    val game24SavedState: Flow<String?> = context.dataStore.data.map { prefs ->
+        prefs[KEY_GAME24_SAVED_STATE]
+    }
+
+    suspend fun saveGame24SavedState(json: String?) {
+        context.dataStore.edit { prefs ->
+            if (json.isNullOrEmpty()) {
+                prefs.remove(KEY_GAME24_SAVED_STATE)
+            } else {
+                prefs[KEY_GAME24_SAVED_STATE] = json
+            }
+        }
+    }
+
+    suspend fun saveGame24CompletedStage(stageNumber: Int) {
+        val validStage = stageNumber.coerceIn(1, 100)
+        context.dataStore.edit { prefs ->
+            val currentCompleted = (prefs[KEY_GAME24_COMPLETED_STAGES] ?: emptySet()).toMutableSet()
+            currentCompleted.add(validStage.toString())
+            prefs[KEY_GAME24_COMPLETED_STAGES] = currentCompleted
+
+            val currentHighest = prefs[KEY_GAME24_HIGHEST_UNLOCKED] ?: 1
+            val nextUnlocked = (validStage + 1).coerceAtMost(100)
+            if (nextUnlocked > currentHighest) {
+                prefs[KEY_GAME24_HIGHEST_UNLOCKED] = nextUnlocked
+            }
+        }
+    }
+
+    // Hashi Bridges 100-Stage Progress
+    val hashiHighestUnlocked: Flow<Int> = context.dataStore.data.map { prefs ->
+        (prefs[KEY_HASHI_HIGHEST_UNLOCKED] ?: 1).coerceIn(1, 100)
+    }
+
+    val hashiCompletedStages: Flow<Set<Int>> = context.dataStore.data.map { prefs ->
+        (prefs[KEY_HASHI_COMPLETED_STAGES] ?: emptySet())
+            .mapNotNull { it.toIntOrNull() }
+            .toSet()
+    }
+
+    suspend fun saveHashiCompletedStage(stageNumber: Int) {
+        val validStage = stageNumber.coerceIn(1, 100)
+        context.dataStore.edit { prefs ->
+            val currentCompleted = (prefs[KEY_HASHI_COMPLETED_STAGES] ?: emptySet()).toMutableSet()
+            currentCompleted.add(validStage.toString())
+            prefs[KEY_HASHI_COMPLETED_STAGES] = currentCompleted
+
+            val currentHighest = prefs[KEY_HASHI_HIGHEST_UNLOCKED] ?: 1
+            val nextUnlocked = (validStage + 1).coerceAtMost(100)
+            if (nextUnlocked > currentHighest) {
+                prefs[KEY_HASHI_HIGHEST_UNLOCKED] = nextUnlocked
+            }
         }
     }
 }

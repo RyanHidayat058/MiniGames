@@ -12,6 +12,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
+import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
@@ -63,9 +64,13 @@ class SettingsFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        val hasBackStack = parentFragmentManager.backStackEntryCount > 0
+        binding.btnSettingsBack.visibility = if (hasBackStack) View.VISIBLE else View.GONE
         binding.btnSettingsBack.setOnClickListener {
             parentFragmentManager.popBackStack()
         }
+
+        setupAudioControls()
 
         binding.cardSettingPermissions.setOnClickListener {
             showPermissionsDialog()
@@ -84,6 +89,90 @@ class SettingsFragment : Fragment() {
 
         binding.cardSettingAbout.setOnClickListener {
             showAboutDialog()
+        }
+    }
+
+    private fun setupAudioControls() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            val bgmVol = app.preferences.bgmVolume.firstOrNull() ?: 0.55f
+            val sfxVol = app.preferences.sfxVolume.firstOrNull() ?: 0.85f
+            val bgmMuted = app.preferences.bgmMuted.firstOrNull() ?: false
+            val sfxMuted = app.preferences.sfxMuted.firstOrNull() ?: false
+
+            val bgmPct = (bgmVol * 100f).toInt().coerceIn(0, 100)
+            val sfxPct = (sfxVol * 100f).toInt().coerceIn(0, 100)
+
+            binding.seekbarBgmVolume.progress = bgmPct
+            binding.tvBgmPercent.text = if (bgmMuted) "Mute" else "$bgmPct%"
+            binding.switchMuteBgm.isChecked = bgmMuted
+            binding.seekbarBgmVolume.isEnabled = !bgmMuted
+            binding.seekbarBgmVolume.alpha = if (bgmMuted) 0.45f else 1f
+
+            binding.seekbarSfxVolume.progress = sfxPct
+            binding.tvSfxPercent.text = if (sfxMuted) "Mute" else "$sfxPct%"
+            binding.switchMuteSfx.isChecked = sfxMuted
+            binding.seekbarSfxVolume.isEnabled = !sfxMuted
+            binding.seekbarSfxVolume.alpha = if (sfxMuted) 0.45f else 1f
+
+            binding.switchMuteBgm.setOnCheckedChangeListener { _, isChecked ->
+                binding.seekbarBgmVolume.isEnabled = !isChecked
+                binding.seekbarBgmVolume.alpha = if (isChecked) 0.45f else 1f
+                binding.tvBgmPercent.text = if (isChecked) "Mute" else "${binding.seekbarBgmVolume.progress}%"
+                app.soundManager.updateSettings(isBgmMuted = isChecked)
+                viewLifecycleOwner.lifecycleScope.launch {
+                    app.preferences.setBgmMuted(isChecked)
+                }
+            }
+
+            binding.seekbarBgmVolume.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
+                    if (!fromUser) return
+                    val v = progress / 100f
+                    binding.tvBgmPercent.text = "$progress%"
+                    app.soundManager.updateSettings(bgmVol = v)
+                }
+
+                override fun onStartTrackingTouch(seekBar: SeekBar?) {}
+
+                override fun onStopTrackingTouch(seekBar: SeekBar?) {
+                    val v = (seekBar?.progress ?: 55) / 100f
+                    viewLifecycleOwner.lifecycleScope.launch {
+                        app.preferences.setBgmVolume(v)
+                    }
+                }
+            })
+
+            binding.switchMuteSfx.setOnCheckedChangeListener { _, isChecked ->
+                binding.seekbarSfxVolume.isEnabled = !isChecked
+                binding.seekbarSfxVolume.alpha = if (isChecked) 0.45f else 1f
+                binding.tvSfxPercent.text = if (isChecked) "Mute" else "${binding.seekbarSfxVolume.progress}%"
+                app.soundManager.updateSettings(isSfxMuted = isChecked)
+                if (!isChecked) {
+                    app.soundManager.playBeadSelect()
+                }
+                viewLifecycleOwner.lifecycleScope.launch {
+                    app.preferences.setSfxMuted(isChecked)
+                }
+            }
+
+            binding.seekbarSfxVolume.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
+                    if (!fromUser) return
+                    val v = progress / 100f
+                    binding.tvSfxPercent.text = "$progress%"
+                    app.soundManager.updateSettings(sfxVol = v)
+                }
+
+                override fun onStartTrackingTouch(seekBar: SeekBar?) {}
+
+                override fun onStopTrackingTouch(seekBar: SeekBar?) {
+                    val v = (seekBar?.progress ?: 85) / 100f
+                    app.soundManager.playBeadSelect()
+                    viewLifecycleOwner.lifecycleScope.launch {
+                        app.preferences.setSfxVolume(v)
+                    }
+                }
+            })
         }
     }
 

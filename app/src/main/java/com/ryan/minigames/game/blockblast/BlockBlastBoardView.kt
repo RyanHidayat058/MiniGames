@@ -8,6 +8,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.animation.DecelerateInterpolator
 import androidx.core.animation.doOnEnd
+import com.ryan.minigames.audio.HasCustomTouchSound
 import kotlin.math.roundToInt
 
 data class BlastParticle(
@@ -26,7 +27,7 @@ class BlockBlastBoardView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0
-) : View(context, attrs, defStyleAttr) {
+) : View(context, attrs, defStyleAttr), HasCustomTouchSound {
 
     var engine: BlockBlastEngine? = null
         set(value) {
@@ -95,6 +96,7 @@ class BlockBlastBoardView @JvmOverloads constructor(
 
     private val cellCornerRadius = 8f
     private val padding = 8f
+    private val tileRenderer = BlockBlastTileRenderer()
 
     private val activeParticles = mutableListOf<BlastParticle>()
     private var blastAnimator: ValueAnimator? = null
@@ -266,9 +268,14 @@ class BlockBlastBoardView @JvmOverloads constructor(
 
                 val cellColor = eng.board[r][c]
                 if (cellColor != 0) {
-                    fillPaint.color = cellColor
-                    canvas.drawRoundRect(cellRect, cellCornerRadius, cellCornerRadius, fillPaint)
-                    canvas.drawRoundRect(cellRect, cellCornerRadius, cellCornerRadius, strokePaint)
+                    tileRenderer.drawBlock(
+                        canvas = canvas,
+                        rect = cellRect,
+                        cornerRadius = cellCornerRadius,
+                        baseColor = cellColor,
+                        theme = eng.currentTheme,
+                        seedKey = r * 13 + c * 7
+                    )
                 } else {
                     canvas.drawRoundRect(cellRect, cellCornerRadius, cellCornerRadius, emptyCellPaint)
                     canvas.drawRoundRect(cellRect, cellCornerRadius, cellCornerRadius, emptyCellStrokePaint)

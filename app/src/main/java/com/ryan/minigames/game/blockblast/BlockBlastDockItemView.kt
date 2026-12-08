@@ -4,12 +4,23 @@ import android.content.Context
 import android.graphics.*
 import android.util.AttributeSet
 import android.view.View
+import com.ryan.minigames.audio.HasCustomTouchSound
 
 class BlockBlastDockItemView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0
-) : View(context, attrs, defStyleAttr) {
+) : View(context, attrs, defStyleAttr), HasCustomTouchSound {
+
+    var blockTheme: BlockBlastTheme = BlockBlastTheme.MARBLE
+        set(value) {
+            if (field != value) {
+                field = value
+                invalidate()
+            }
+        }
+
+    private val tileRenderer = BlockBlastTileRenderer()
 
     var piece: BlockBlastPiece? = null
         set(value) {
@@ -98,10 +109,6 @@ class BlockBlastDockItemView @JvmOverloads constructor(
         val startX = (w - totalShapeW) / 2f
         val startY = (h - totalShapeH) / 2f
 
-        fillPaint.color = p.color
-        fillPaint.alpha = alpha
-        strokePaint.alpha = alpha
-
         for (r in 0 until p.height) {
             for (c in 0 until p.width) {
                 if (p.matrix[r][c] == 1) {
@@ -111,8 +118,15 @@ class BlockBlastDockItemView @JvmOverloads constructor(
                     val bottom = top + cellSize - 4f
                     val blockRect = RectF(left, top, right, bottom)
 
-                    canvas.drawRoundRect(blockRect, blockCornerRadius, blockCornerRadius, fillPaint)
-                    canvas.drawRoundRect(blockRect, blockCornerRadius, blockCornerRadius, strokePaint)
+                    tileRenderer.drawBlock(
+                        canvas = canvas,
+                        rect = blockRect,
+                        cornerRadius = blockCornerRadius,
+                        baseColor = p.color,
+                        theme = blockTheme,
+                        seedKey = r * 11 + c * 5 + p.id.hashCode(),
+                        alpha = alpha
+                    )
                 }
             }
         }

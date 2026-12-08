@@ -22,6 +22,9 @@ class FlowFreeEngine(initialLevel: Int = 1) {
     var isWon: Boolean = false
         private set
 
+    var isShowcaseMode: Boolean = false
+        private set
+
     private val undoStack = mutableListOf<Map<Int, List<FlowCell>>>()
 
     init {
@@ -29,8 +32,9 @@ class FlowFreeEngine(initialLevel: Int = 1) {
     }
 
     fun loadLevel(levelNum: Int) {
-        currentLevel = levelNum.coerceIn(1, FlowFreeLevels.ALL_LEVELS.size)
+        currentLevel = levelNum.coerceIn(1, FlowFreeLevels.TOTAL_STAGES)
         level = FlowFreeLevels.getLevel(currentLevel)
+        isShowcaseMode = false
         paths.clear()
         val distinctColors = level.dots.map { it.colorId }.distinct()
         for (c in distinctColors) {
@@ -41,11 +45,24 @@ class FlowFreeEngine(initialLevel: Int = 1) {
         undoStack.clear()
     }
 
+    fun loadCompletedShowcase(levelNum: Int) {
+        currentLevel = levelNum.coerceIn(1, FlowFreeLevels.TOTAL_STAGES)
+        level = FlowFreeLevels.getLevel(currentLevel)
+        isShowcaseMode = true
+        paths.clear()
+        for ((cId, solPath) in level.solutionPaths) {
+            paths[cId] = solPath.toMutableList()
+        }
+        activeColorId = null
+        isWon = true
+        undoStack.clear()
+    }
+
     fun restart() {
         loadLevel(currentLevel)
     }
 
-    fun canUndo(): Boolean = undoStack.isNotEmpty() && !isWon
+    fun canUndo(): Boolean = undoStack.isNotEmpty() && !isWon && !isShowcaseMode
 
     fun undo(): Boolean {
         if (!canUndo()) return false
@@ -88,7 +105,7 @@ class FlowFreeEngine(initialLevel: Int = 1) {
     }
 
     fun startPath(r: Int, c: Int): Boolean {
-        if (isWon) return false
+        if (isWon || isShowcaseMode) return false
         val dot = getDotAt(r, c)
         val colorId = dot?.colorId ?: getColorAt(r, c) ?: return false
 
@@ -108,7 +125,7 @@ class FlowFreeEngine(initialLevel: Int = 1) {
     }
 
     fun extendPath(targetR: Int, targetC: Int): Boolean {
-        if (isWon) return false
+        if (isWon || isShowcaseMode) return false
         val colorId = activeColorId ?: return false
         val path = paths[colorId] ?: return false
         if (path.isEmpty()) return false
@@ -214,7 +231,15 @@ class FlowFreeEngine(initialLevel: Int = 1) {
 
     fun checkWinCondition(): Boolean {
         val distinctColors = level.dots.map { it.colorId }.distinct()
-        return distinctColors.all { isConnected(it) }
+        if (!distinctColors.all { isConnected(it) }) return false
+        val totalCells = level.size * level.size
+        val covered = HashSet<Pair<Int, Int>>(totalCells * 2)
+        for ((_, path) in paths) {
+            for (cell in path) {
+                covered.add(cell.row to cell.col)
+            }
+        }
+        return covered.size == totalCells
     }
 
     private fun saveSnapshot() {

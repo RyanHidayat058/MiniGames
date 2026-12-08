@@ -1,13 +1,13 @@
 package com.ryan.minigames.game.blockpuzzle
 
 enum class TetrominoType(val colorHex: Int) {
-    I(0xFF38BDF8.toInt()), // Cyan
-    O(0xFFFBBF24.toInt()), // Yellow
-    T(0xFFA855F7.toInt()), // Purple
-    S(0xFF34D399.toInt()), // Green
-    Z(0xFFF87171.toInt()), // Red
-    J(0xFF60A5FA.toInt()), // Blue
-    L(0xFFFB923C.toInt()); // Orange
+    I(0xFF00E5FF.toInt()), // Electric Cyan
+    O(0xFFFFD60A.toInt()), // Vibrant Gold Yellow
+    T(0xFFB366FF.toInt()), // Neon Amethyst
+    S(0xFF10E88A.toInt()), // Emerald Mint
+    Z(0xFFFF4D6D.toInt()), // Crimson Coral
+    J(0xFF3B82F6.toInt()), // Royal Cobalt
+    L(0xFFFF8C00.toInt()); // Tangerine Orange
 
     companion object {
         fun random(): TetrominoType {

@@ -17,8 +17,9 @@ import com.google.android.material.button.MaterialButton
 import com.ryan.minigames.MiniGamesApplication
 import com.ryan.minigames.R
 import com.ryan.minigames.databinding.FragmentHashiGameBinding
-import com.ryan.minigames.game.hashi.HashiDifficulty
+import com.ryan.minigames.game.hashi.HashiStages
 import com.ryan.minigames.ui.ViewModelFactory
+import com.ryan.minigames.ui.common.GameGuideHelper
 
 class HashiGameFragment : Fragment() {
 
@@ -30,7 +31,6 @@ class HashiGameFragment : Fragment() {
     }
 
     private var activeVictoryDialog: Dialog? = null
-    private var activeDiffDialog: Dialog? = null
     private var previousSystemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_DEFAULT
 
     override fun onCreateView(
@@ -45,14 +45,10 @@ class HashiGameFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        val diffName = arguments?.getString(ARG_DIFFICULTY) ?: "MEDIUM"
-        val continueExisting = arguments?.getBoolean(ARG_CONTINUE, true) ?: true
-        val diff = try {
-            HashiDifficulty.valueOf(diffName)
-        } catch (e: Exception) {
-            HashiDifficulty.MEDIUM
-        }
-        viewModel.initializeGame(diff, continueExisting)
+        val stageNum = arguments?.getInt(ARG_STAGE, 1) ?: 1
+        val continueExisting = arguments?.getBoolean(ARG_CONTINUE, false) ?: false
+        val showcaseCompleted = arguments?.getBoolean(ARG_SHOWCASE, false) ?: false
+        viewModel.initializeStage(stageNum, continueExisting, showcaseCompleted)
 
         setupButtons()
         observeViewModel()
@@ -78,31 +74,31 @@ class HashiGameFragment : Fragment() {
 
     private fun setupButtons() {
         binding.btnBack.setOnClickListener {
+            viewModel.saveCurrentState()
             parentFragmentManager.popBackStack()
         }
 
-        binding.btnDifficulty.setOnClickListener {
-            showDifficultyDialog()
-        }
+        binding.btnDifficulty.isClickable = false
+        binding.btnDifficulty.isFocusable = false
 
         binding.btnUndo.setOnClickListener {
             viewModel.undo()
         }
 
         binding.btnReset.setOnClickListener {
+            val wasShowcase = viewModel.engine.isShowcaseMode
             viewModel.restart()
-            android.widget.Toast.makeText(
-                requireContext(),
-                "Jembatan direset! Garis telah diputus.",
-                android.widget.Toast.LENGTH_SHORT
-            ).show()
+            if (!wasShowcase) {
+                android.widget.Toast.makeText(
+                    requireContext(),
+                    "Jembatan direset! Garis telah diputus.",
+                    android.widget.Toast.LENGTH_SHORT
+                ).show()
+            }
         }
 
         binding.btnGuide.setOnClickListener {
-            com.ryan.minigames.ui.common.GameGuideHelper.showGuideDialog(
-                requireContext(),
-                com.ryan.minigames.ui.common.GameGuideHelper.GameType.HASHI
-            )
+            GameGuideHelper.showGuideDialog(requireContext(), GameGuideHelper.GameType.HASHI)
         }
 
         binding.boardView.onBridgeToggledListener = {
@@ -112,12 +108,26 @@ class HashiGameFragment : Fragment() {
 
     private fun observeViewModel() {
         viewModel.engineState.observe(viewLifecycleOwner) { engine ->
-            binding.tvDifficultyBadge.text = "Tingkat: ${engine.difficulty.displayName} • ${engine.level.rows}x${engine.level.cols} ▾"
+            val star = if (HashiStages.isExtremeStage(engine.stageNumber)) " ★" else ""
+            binding.tvDifficultyBadge.text =
+                "Stage ${engine.stageNumber}$star • ${engine.difficulty.displayName} • ${engine.level.rows}×${engine.level.cols}"
 
             val satisfied = engine.level.islands.count { engine.getConnectedBridgesCount(it.id) == it.requiredBridges }
-            binding.tvIslandsStatus.text = "$satisfied/${engine.level.islands.size} Pulau Terpenuhi"
+            binding.tvIslandsStatus.text = if (engine.isShowcaseMode) {
+                "SELESAI ✓ • ${engine.level.islands.size}/${engine.level.islands.size} Pulau"
+            } else {
+                "$satisfied/${engine.level.islands.size} Pulau Terpenuhi"
+            }
 
-            binding.btnUndo.isEnabled = engine.canUndo()
+            if (engine.isShowcaseMode) {
+                binding.btnUndo.visibility = View.GONE
+                binding.btnReset.text = "COBA LAGI"
+            } else {
+                binding.btnUndo.visibility = View.VISIBLE
+                binding.btnUndo.isEnabled = engine.canUndo()
+                binding.btnReset.text = "RESET JEMBATAN"
+            }
+
             binding.boardView.engine = engine
         }
 
@@ -128,86 +138,37 @@ class HashiGameFragment : Fragment() {
         }
     }
 
-    private fun showDifficultyDialog() {
-        if (!isAdded) return
-        activeDiffDialog?.dismiss()
-
-        val dialog = Dialog(requireContext())
-        dialog.setContentView(R.layout.dialog_hashi_difficulty)
-        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-        dialog.setCancelable(true)
-
-        val btnEasy = dialog.findViewById<MaterialButton>(R.id.btn_hashi_diff_easy)
-        val btnMedium = dialog.findViewById<MaterialButton>(R.id.btn_hashi_diff_medium)
-        val btnHard = dialog.findViewById<MaterialButton>(R.id.btn_hashi_diff_hard)
-        val btnCancel = dialog.findViewById<MaterialButton>(R.id.btn_cancel_hashi_diff)
-
-        btnEasy.setOnClickListener {
-            dialog.dismiss()
-            activeDiffDialog = null
-            viewModel.selectDifficulty(HashiDifficulty.EASY)
-        }
-
-        btnMedium.setOnClickListener {
-            dialog.dismiss()
-            activeDiffDialog = null
-            viewModel.selectDifficulty(HashiDifficulty.MEDIUM)
-        }
-
-        btnHard.setOnClickListener {
-            dialog.dismiss()
-            activeDiffDialog = null
-            viewModel.selectDifficulty(HashiDifficulty.HARD)
-        }
-
-        btnCancel.setOnClickListener {
-            dialog.dismiss()
-            activeDiffDialog = null
-        }
-
-        dialog.show()
-        val dialogWidth = (resources.displayMetrics.widthPixels * 0.88).toInt().coerceIn(
-            (310 * resources.displayMetrics.density).toInt(),
-            (420 * resources.displayMetrics.density).toInt()
-        )
-        dialog.window?.setLayout(dialogWidth, ViewGroup.LayoutParams.WRAP_CONTENT)
-        activeDiffDialog = dialog
-    }
-
     private fun showVictoryDialog() {
         if (!isAdded || isStateSaved) return
         activeVictoryDialog?.dismiss()
 
+        val stageNum = viewModel.engine.stageNumber
         val dialog = Dialog(requireContext())
-        dialog.setContentView(R.layout.dialog_hashi_victory)
+        dialog.setContentView(R.layout.dialog_game_result)
         dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
         dialog.setCancelable(false)
 
-        val tvTitle = dialog.findViewById<TextView>(R.id.dialog_hashi_victory_title)
-        val tvMessage = dialog.findViewById<TextView>(R.id.dialog_hashi_victory_message)
-        val btnContinue = dialog.findViewById<MaterialButton>(R.id.btn_hashi_victory_continue)
-        val btnChangeDiff = dialog.findViewById<MaterialButton>(R.id.btn_hashi_victory_change_diff)
-        val btnDashboard = dialog.findViewById<MaterialButton>(R.id.btn_hashi_victory_dashboard)
+        val tvTitle = dialog.findViewById<TextView>(R.id.dialog_title)
+        val tvMessage = dialog.findViewById<TextView>(R.id.dialog_message)
+        val btnPrimary = dialog.findViewById<MaterialButton>(R.id.dialog_btn_primary)
+        val btnSecondary = dialog.findViewById<MaterialButton>(R.id.dialog_btn_secondary)
 
-        tvTitle.text = "SEMUA JEMBATAN TERHUBUNG!"
-        tvMessage.text = "Hebat! Semua pulau pada tingkat ${viewModel.engine.difficulty.displayName} berhasil terhubung sempurna sesuai jumlah jembatannya!\n\nStreak harianmu tetap terjaga!"
+        tvTitle.text = "STAGE $stageNum SELESAI!"
+        tvTitle.setTextColor(Color.BLACK)
+        tvMessage.text =
+            "Semua ${viewModel.engine.level.islands.size} pulau (${viewModel.engine.difficulty.displayName}) terhubung sempurna!\n\nStreak harianmu bertambah!"
 
-        // 1. Lanjut Main: round berikutnya dengan tingkat kesulitan sama
-        btnContinue.setOnClickListener {
+        btnPrimary.text = if (stageNum < HashiStages.TOTAL_STAGES) "STAGE BERIKUTNYA" else "MAIN LAGI STAGE 1"
+        btnSecondary.text = "PILIH STAGE"
+        btnSecondary.visibility = View.VISIBLE
+
+        btnPrimary.setOnClickListener {
             dialog.dismiss()
             activeVictoryDialog = null
-            viewModel.nextBoard()
+            viewModel.nextStage()
         }
 
-        // 2. Pilih Tingkat: ganti tingkat kesulitan
-        btnChangeDiff.setOnClickListener {
-            dialog.dismiss()
-            activeVictoryDialog = null
-            showDifficultyDialog()
-        }
-
-        // 3. Ke Dashboard: keluar ke halaman utama
-        btnDashboard.setOnClickListener {
+        btnSecondary.setOnClickListener {
             dialog.dismiss()
             activeVictoryDialog = null
             viewModel.clearGameWonEvent()
@@ -227,20 +188,24 @@ class HashiGameFragment : Fragment() {
         super.onDestroyView()
         activeVictoryDialog?.dismiss()
         activeVictoryDialog = null
-        activeDiffDialog?.dismiss()
-        activeDiffDialog = null
         _binding = null
     }
 
     companion object {
-        private const val ARG_DIFFICULTY = "arg_difficulty"
+        private const val ARG_STAGE = "arg_stage"
         private const val ARG_CONTINUE = "arg_continue"
+        private const val ARG_SHOWCASE = "arg_showcase"
 
-        fun newInstance(difficulty: String? = null, continueExisting: Boolean = true): HashiGameFragment =
+        fun newInstance(
+            stage: Int = 1,
+            continueExisting: Boolean = false,
+            showcaseCompleted: Boolean = false
+        ): HashiGameFragment =
             HashiGameFragment().apply {
                 arguments = Bundle().apply {
-                    difficulty?.let { putString(ARG_DIFFICULTY, it) }
+                    putInt(ARG_STAGE, stage)
                     putBoolean(ARG_CONTINUE, continueExisting)
+                    putBoolean(ARG_SHOWCASE, showcaseCompleted)
                 }
             }
     }

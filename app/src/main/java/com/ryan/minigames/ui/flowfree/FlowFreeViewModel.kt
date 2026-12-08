@@ -1,11 +1,11 @@
 package com.ryan.minigames.ui.flowfree
 
-import com.ryan.minigames.data.preferences.RoundMetric
-import com.ryan.minigames.data.preferences.RoundOutcome
-import com.ryan.minigames.data.preferences.TrackedGame
 import androidx.lifecycle.*
 import com.ryan.minigames.MiniGamesApplication
 import com.ryan.minigames.data.preferences.GamePreferences
+import com.ryan.minigames.data.preferences.RoundMetric
+import com.ryan.minigames.data.preferences.RoundOutcome
+import com.ryan.minigames.data.preferences.TrackedGame
 import com.ryan.minigames.game.flowfree.FlowFreeEngine
 import com.ryan.minigames.game.flowfree.FlowFreeLevels
 import kotlinx.coroutines.CoroutineStart
@@ -27,36 +27,50 @@ class FlowFreeViewModel(
     private var isRestored = false
     private var recordedVictory = false
 
-    init {
+    fun initGame(
+        requestedLevel: Int = 1,
+        continueExisting: Boolean = true,
+        showcaseCompleted: Boolean = false
+    ) {
         viewModelScope.launch {
-            val savedLevel = preferences.flowFreeLevel.firstOrNull() ?: 1
-            val savedState = preferences.flowFreeSavedState.firstOrNull()
-
-            if (!savedState.isNullOrEmpty() && engine.restoreFromJson(savedState)) {
-                // Restored successfully
-            } else {
-                engine.loadLevel(savedLevel)
-                preferences.saveFlowFreeSavedState(engine.toJson())
+            if (showcaseCompleted) {
+                recordedVictory = false
+                _gameWonEvent.value = null
+                engine.loadCompletedShowcase(requestedLevel)
+                isRestored = true
+                _engineState.value = engine
+                return@launch
             }
+
+            if (continueExisting) {
+                val savedState = preferences.flowFreeSavedState.firstOrNull()
+                if (!savedState.isNullOrEmpty() && engine.restoreFromJson(savedState)) {
+                    isRestored = true
+                    _engineState.value = engine
+                    return@launch
+                }
+            }
+
+            preferences.saveFlowFreeSavedState(null)
+            engine.loadLevel(requestedLevel)
             isRestored = true
             _engineState.value = engine
         }
-        _engineState.value = engine
     }
 
     fun onPipeUpdated() {
         _engineState.value = engine
         saveCurrentState()
 
-        if (engine.isWon && !recordedVictory) {
+        if (engine.isWon && !engine.isShowcaseMode && !recordedVictory) {
             recordedVictory = true
+            val completedStage = engine.currentLevel
             val statMode = "${engine.level.size}x${engine.level.size}"
             val statMetrics = mapOf(RoundMetric.COVERAGE to (engine.getGridCoverage() * 100).toLong())
-            val nextLevel = engine.currentLevel + 1
             MiniGamesApplication.instance.applicationScope.launch(start = CoroutineStart.UNDISPATCHED) {
-                preferences.gameResults.record(TrackedGame.FLOW, RoundOutcome.WON, statMode, statMetrics)
+                preferences.saveFlowFreeCompletedStage(completedStage)
                 preferences.saveFlowFreeSavedState(null)
-                preferences.saveFlowFreeLevel(nextLevel)
+                preferences.gameResults.record(TrackedGame.FLOW, RoundOutcome.WON, statMode, statMetrics)
                 preferences.recordDailyCompletion()
                 MiniGamesApplication.instance.authAndSocialRepository.syncCurrentStreakToCloud()
             }
@@ -73,40 +87,43 @@ class FlowFreeViewModel(
 
     fun restart() {
         recordedVictory = false
+        _gameWonEvent.value = null
         engine.restart()
         _engineState.value = engine
-        saveCurrentState()
+        MiniGamesApplication.instance.applicationScope.launch(start = CoroutineStart.UNDISPATCHED) {
+            preferences.saveFlowFreeSavedState(null)
+        }
     }
 
     fun nextLevel() {
         recordedVictory = false
-        val next = (engine.currentLevel % FlowFreeLevels.ALL_LEVELS.size) + 1
+        _gameWonEvent.value = null
+        val next = if (engine.currentLevel < FlowFreeLevels.TOTAL_STAGES) engine.currentLevel + 1 else 1
         engine.loadLevel(next)
         _engineState.value = engine
-        saveCurrentState()
-        viewModelScope.launch {
-            preferences.saveFlowFreeLevel(next)
+        MiniGamesApplication.instance.applicationScope.launch(start = CoroutineStart.UNDISPATCHED) {
+            preferences.saveFlowFreeSavedState(null)
         }
     }
 
     fun selectLevel(level: Int) {
         recordedVictory = false
+        _gameWonEvent.value = null
         engine.loadLevel(level)
         _engineState.value = engine
-        saveCurrentState()
-        viewModelScope.launch {
-            preferences.saveFlowFreeLevel(level)
-        }
     }
 
     fun saveCurrentState() {
-        if (!isRestored) return
-        if (!engine.isWon) {
-            val json = engine.toJson()
-            MiniGamesApplication.instance.applicationScope.launch {
+        if (!isRestored || engine.isShowcaseMode) return
+        val won = engine.isWon
+        val hasProgress = engine.paths.values.any { it.size >= 2 }
+        val json = if (!won && hasProgress) engine.toJson() else null
+        MiniGamesApplication.instance.applicationScope.launch(start = CoroutineStart.UNDISPATCHED) {
+            if (won) {
+                preferences.saveFlowFreeSavedState(null)
+            } else if (json != null) {
                 preferences.saveFlowFreeSavedState(json)
             }
         }
     }
 }
-

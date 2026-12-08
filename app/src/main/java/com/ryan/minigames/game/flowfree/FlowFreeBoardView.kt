@@ -9,12 +9,14 @@ import android.view.View
 import android.view.animation.AccelerateDecelerateInterpolator
 import android.view.animation.DecelerateInterpolator
 import androidx.core.animation.doOnEnd
+import com.ryan.minigames.MiniGamesApplication
+import com.ryan.minigames.audio.HasCustomTouchSound
 
 class FlowFreeBoardView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0
-) : View(context, attrs, defStyleAttr) {
+) : View(context, attrs, defStyleAttr), HasCustomTouchSound {
 
     var engine: FlowFreeEngine? = null
         set(value) {
@@ -257,9 +259,10 @@ class FlowFreeBoardView @JvmOverloads constructor(
 
         when (event.action) {
             MotionEvent.ACTION_DOWN -> {
-                if (eng.isWon || event.x < pad || event.y < pad) return false
+                if (eng.isWon || eng.isShowcaseMode || event.x < pad || event.y < pad) return false
                 if (row in 0 until eng.level.size && col in 0 until eng.level.size) {
                     if (eng.startPath(row, col)) {
+                        MiniGamesApplication.instance.soundManager.playFlowStep(1)
                         parent?.requestDisallowInterceptTouchEvent(true)
                         invalidate()
                         onPipeChangedListener?.invoke()
@@ -272,14 +275,24 @@ class FlowFreeBoardView @JvmOverloads constructor(
                 if (colorId != null) {
                     val targetR = row.coerceIn(0, eng.level.size - 1)
                     val targetC = col.coerceIn(0, eng.level.size - 1)
+                    val sound = MiniGamesApplication.instance.soundManager
                     if (eng.extendPath(targetR, targetC)) {
+                        val pathLen = eng.paths[colorId]?.size ?: 1
                         if (eng.isConnected(colorId)) {
                             if (!completedColors.contains(colorId)) {
                                 completedColors.add(colorId)
                                 triggerCompletionRipple(colorId, palette, pad)
+                                if (eng.isWon) {
+                                    sound.playFlowWin()
+                                } else {
+                                    sound.playFlowConnect()
+                                }
+                            } else {
+                                sound.playFlowStep(pathLen)
                             }
                         } else {
                             completedColors.remove(colorId)
+                            sound.playFlowStep(pathLen)
                         }
                         invalidate()
                         onPipeChangedListener?.invoke()
@@ -289,14 +302,25 @@ class FlowFreeBoardView @JvmOverloads constructor(
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                 val colorId = eng.activeColorId ?: return false
+                val wasWon = eng.isWon
                 eng.endPath()
+                val sound = MiniGamesApplication.instance.soundManager
                 if (eng.isConnected(colorId)) {
-                    if (completedColors.add(colorId)) triggerCompletionRipple(colorId, palette, pad)
+                    if (completedColors.add(colorId)) {
+                        triggerCompletionRipple(colorId, palette, pad)
+                        if (eng.isWon) {
+                            sound.playFlowWin()
+                        } else {
+                            sound.playFlowConnect()
+                        }
+                    } else if (!wasWon && eng.isWon) {
+                        sound.playFlowWin()
+                    }
                 } else {
                     completedColors.remove(colorId)
                 }
                 invalidate()
-                if (!eng.isWon) onPipeChangedListener?.invoke()
+                if (!eng.isWon || !wasWon) onPipeChangedListener?.invoke()
                 parent?.requestDisallowInterceptTouchEvent(false)
                 return true
             }

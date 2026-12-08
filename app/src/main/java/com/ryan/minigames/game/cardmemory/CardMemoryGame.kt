@@ -9,8 +9,8 @@ import kotlin.random.Random
 internal class CardMemoryGame(
     val pairCount: Int, random: Random = Random.Default, saved: JSONObject? = null
 ) {
-    val columns = if (pairCount == 15) 6 else 5
-    val cards = saved?.getJSONArray("cards")?.toIntArray() ?: (0..14).shuffled(random).take(pairCount)
+    val columns = if (pairCount == 14) 7 else 5
+    val cards = saved?.getJSONArray("cards")?.toIntArray() ?: (0..13).shuffled(random).take(pairCount)
         .flatMap { rank ->
             // Keep the saved card encoding. The low two bits were previously the suit.
             val face = rank * 4
@@ -33,8 +33,8 @@ internal class CardMemoryGame(
     val result get() = if (pairs == pairCount) ArcadeResult.WON else ArcadeResult.PLAYING
 
     init {
-        require(pairCount in listOf(10, 15))
-        require(cards.size == pairCount * 2 && cards.all { it in 0..59 })
+        require(pairCount in listOf(10, 14))
+        require(cards.size == pairCount * 2 && cards.all { it in 0..55 })
         require(cards.groupBy { it / 4 }.values.all { it.size == 2 })
         require(opened in -1 until cards.size && second in -1 until cards.size)
         require(matchedMask in 0 until (1 shl cards.size))

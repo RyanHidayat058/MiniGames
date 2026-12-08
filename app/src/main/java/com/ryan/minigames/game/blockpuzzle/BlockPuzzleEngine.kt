@@ -27,6 +27,7 @@ class BlockPuzzleEngine {
     var elapsedTimeSeconds: Long = 0
 
     // Callback listeners for UI animations/sound
+    var onPieceLockedListener: (() -> Unit)? = null
     var onLineClearListener: ((LineClearEvent) -> Unit)? = null
     var onRisingRowListener: (() -> Unit)? = null
     var onGameOverListener: (() -> Unit)? = null
@@ -177,6 +178,7 @@ class BlockPuzzleEngine {
             }
         }
         currentPiece = null
+        onPieceLockedListener?.invoke()
 
         // Process line clears and per-cell gravity chain reactions
         processLineClearsAndGravity()

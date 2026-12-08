@@ -1,6 +1,10 @@
 package com.ryan.minigames
 
+import android.app.Activity
 import android.app.Application
+import android.os.Bundle
+import com.ryan.minigames.audio.SoundManager
+import com.ryan.minigames.audio.UiClickSoundHelper
 import com.ryan.minigames.data.database.MiniGamesDatabase
 import com.ryan.minigames.data.preferences.GamePreferences
 import com.ryan.minigames.data.repository.AuthAndSocialRepository
@@ -14,6 +18,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -26,8 +31,10 @@ class MiniGamesApplication : Application() {
     val preferences by lazy { GamePreferences(this) }
     val dictionaryManager by lazy { DictionaryManager(this) }
     val authAndSocialRepository by lazy { AuthAndSocialRepository(this, preferences, database) }
+    val soundManager by lazy { SoundManager(this) }
 
     val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private var startedActivityCount = 0
 
     override fun onCreate() {
         super.onCreate()
@@ -39,12 +46,64 @@ class MiniGamesApplication : Application() {
 
         androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_NO)
 
+        registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
+            override fun onActivityStarted(activity: Activity) {
+                startedActivityCount++
+                if (startedActivityCount == 1) {
+                    soundManager.onAppForeground()
+                }
+            }
+
+            override fun onActivityStopped(activity: Activity) {
+                startedActivityCount = (startedActivityCount - 1).coerceAtLeast(0)
+                if (startedActivityCount == 0) {
+                    soundManager.onAppBackground()
+                }
+            }
+
+            override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {
+                UiClickSoundHelper.attachToWindow(activity.window) {
+                    soundManager.playUiClick()
+                }
+            }
+            override fun onActivityResumed(activity: Activity) {}
+            override fun onActivityPaused(activity: Activity) {}
+            override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) {}
+            override fun onActivityDestroyed(activity: Activity) {}
+        })
+
+        applicationScope.launch(Dispatchers.Main) {
+            combine(
+                preferences.sfxVolume,
+                preferences.bgmVolume,
+                preferences.sfxMuted,
+                preferences.bgmMuted
+            ) { sfxVol, bgmVol, sfxMute, bgmMute ->
+                AudioSettingsTuple(sfxVol, bgmVol, sfxMute, bgmMute)
+            }.distinctUntilChanged().collectLatest { cfg ->
+                soundManager.updateSettings(
+                    sfxVol = cfg.sfxVol,
+                    bgmVol = cfg.bgmVol,
+                    isSfxMuted = cfg.sfxMute,
+                    isBgmMuted = cfg.bgmMute
+                )
+            }
+        }
+
         applicationScope.launch {
+            preferences.resetBeadSortProgressToStageOneOnce()
             preferences.userSession.map { it?.userId }.distinctUntilChanged().collectLatest { userId ->
                 if (userId != null) ChatNotifications.listen(this@MiniGamesApplication, userId)
             }
         }
     }
+
+    private data class AudioSettingsTuple(
+        val sfxVol: Float,
+        val bgmVol: Float,
+        val sfxMute: Boolean,
+        val bgmMute: Boolean
+    )
 
     companion object {
         lateinit var instance: MiniGamesApplication

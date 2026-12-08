@@ -25,7 +25,9 @@ object GameGuideHelper {
         FLOW_FREE,
         HASHI,
         MAHJONG,
-        KILLER_SUDOKU
+        KILLER_SUDOKU,
+        BEAD_SORT,
+        CIRCUIT_ROTATE
     }
 
     fun showGuideDialog(context: Context, gameType: GameType) {
@@ -268,6 +270,36 @@ Tips Bermain:
 • Manfaatkan kombinasi jumlah unik (misalnya: 3 dari 2 sel pasti 1+2; 4 dari 2 sel pasti 1+3; 17 dari 2 sel pasti 8+9).
 • Gunakan Mode Catatan Pensil untuk menandai angka kemungkinan sebelum memutuskan jawaban pasti.
 • Garis kandang akan berkedip hijau saat jumlah angka di dalamnya tepat dan valid!
+                """.trimIndent()
+            }
+            GameType.BEAD_SORT -> {
+                tvTitle.text = "Panduan Bead Sort"
+                tvGameName.text = "Susun Manik Pixel Art"
+                tvContent.text = """
+Aturan Bermain:
+1. Setiap stage menampilkan gambar pixel art yang tersusun dari manik-manik warna.
+2. Di awal permainan, bola-bola manik berada di posisi warna yang salah (warna dasar kotak di bawahnya adalah warna target yang seharusnya).
+3. Tersedia 2 wadah sementara berukuran 3x3 di bagian bawah layar (masing-masing menampung hingga 9 bola dengan warna yang sama).
+4. Ketuk kelompok manik yang salah posisi di papan untuk mengangkat semua manik berwarna sama yang saling terhubung dalam area 3x3 (termasuk arah diagonal).
+5. Saat manik sudah terangkat, ketuk salah satu wadah sementara 3x3 untuk menaruhnya di wadah, atau langsung ketuk lubang kosong berwarna sama di papan untuk memindahkannya secara manual.
+6. Untuk memindahkan manik dari wadah ke papan, ketuk wadah lalu ketuk lubang kosong berwarna sama di papan.
+7. Saat manik masuk ke posisi target yang benar, manik akan berkilau dan terkunci menjadi gambar pixel art yang utuh!
+
+Tips Strategi:
+• Jangan penuhi kedua wadah dengan warna yang lubang targetnya masih tertutup.
+• Pilih kelompok warna yang membuka banyak lubang kosong untuk warna yang sedang ada di wadahmu.
+                """.trimIndent()
+            }
+            GameType.CIRCUIT_ROTATE -> {
+                tvTitle.text = "Panduan Circuit Rotate"
+                tvGameName.text = "Sambung Jaringan Listrik"
+                tvContent.text = """
+Aturan Bermain:
+1. Ketuk keping sirkuit untuk memutarnya 90 derajat searah jarum jam.
+2. Sambungkan aliran listrik dari sumber kuning di tengah ke seluruh terminal hingga semua menyala.
+3. Pastikan tidak ada ujung kabel yang bocor (titik merah) agar rangkaian sempurna.
+4. Tersedia 100 stage unik: tiap blok 1-9 meningkat dari Mudah ke Menengah, dan kelipatan 10 (10, 20, ..., 100) adalah stage Sulit!
+5. Stage yang sudah selesai dapat dilihat kembali wujud sempurnanya dan dimainkan ulang kapan saja lewat tombol COBA LAGI.
                 """.trimIndent()
             }
         }

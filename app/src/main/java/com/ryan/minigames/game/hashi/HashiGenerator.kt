@@ -35,6 +35,7 @@ object HashiGenerator {
             HashiDifficulty.EASY -> GenerationConfig(5, 5, 4, 6, 1, 2)
             HashiDifficulty.MEDIUM -> GenerationConfig(7, 7, 7, 9, 2, 4)
             HashiDifficulty.HARD -> GenerationConfig(9, 9, 10, 13, 3, 5)
+            HashiDifficulty.EXTREME -> GenerationConfig(12, 9, 16, 22, 5, 8)
         }
 
         for (attempt in 1..maxAttempts) {

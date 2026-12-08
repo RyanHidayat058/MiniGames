@@ -17,7 +17,7 @@ internal class CardMemoryFragment : ArcadeFragment() {
     override val instructions = "Semua kartu bersimbol hati dan mulai tertutup. Buka dua kartu dengan angka atau huruf yang sama."
 
     override fun createRound(context: Context, mode: Int, stage: Int, saved: JSONObject?): ArcadeRound {
-        val game = CardMemoryGame(if (mode == 0) 10 else 15, saved = saved)
+        val game = CardMemoryGame(if (mode == 0) 10 else 14, saved = saved)
         val board = CardMemoryBoard(context, game)
         return ArcadeRound(
             board = board,

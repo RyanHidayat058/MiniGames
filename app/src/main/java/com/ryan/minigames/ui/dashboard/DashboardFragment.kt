@@ -66,6 +66,8 @@ class DashboardFragment : Fragment() {
     private var hasActiveHashi = false
     private var hasActiveMahjong = false
     private var hasActiveKillerSudoku = false
+    private var hasActiveBeadSort = false
+    private var hasActiveCircuitRotate = false
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -97,6 +99,8 @@ class DashboardFragment : Fragment() {
             hasActiveHashi = !prefs.hashiSavedState.firstOrNull().isNullOrEmpty()
             hasActiveMahjong = !prefs.mahjongSavedState.firstOrNull().isNullOrEmpty()
             hasActiveKillerSudoku = !prefs.killerSudokuSavedState.firstOrNull().isNullOrEmpty()
+            hasActiveBeadSort = !prefs.beadSortSavedState.firstOrNull().isNullOrEmpty()
+            hasActiveCircuitRotate = !prefs.circuitSavedState.firstOrNull().isNullOrEmpty()
             updateGameList()
         }
     }
@@ -197,6 +201,39 @@ class DashboardFragment : Fragment() {
         val bpActive = activeBlockPuzzleState != null && activeBlockPuzzleState?.status != "GAME_OVER"
 
         val games = listOf(
+            // 0. Bead Sort
+            DashboardGameItem(
+                id = "bead_sort",
+                title = "Bead Sort",
+                iconResId = R.drawable.dashboard_game_bead_sort,
+                accentColor = Color.parseColor("#B9E4E8"),
+                isPlayable = true,
+                hasActiveGame = hasActiveBeadSort,
+                badgeText = if (hasActiveBeadSort) getString(R.string.btn_resume).uppercase() else getString(R.string.btn_play).uppercase(),
+                onPlayClick = {
+                    val prefs = (requireActivity().application as MiniGamesApplication).preferences
+                    viewLifecycleOwner.lifecycleScope.launch {
+                        val saved = prefs.beadSortSavedState.firstOrNull()
+                        val hasSaved = !saved.isNullOrEmpty()
+                        hasActiveBeadSort = hasSaved
+                        if (hasSaved) {
+                            showBeadSortResumeDialog(
+                                title = "Circuit Rotate",
+                                onResume = {
+                                    navigateTo(com.ryan.minigames.ui.beadsort.BeadSortGameFragment.newInstance(continueExisting = true))
+                                },
+                                onSelectStage = {
+                                    navigateTo(com.ryan.minigames.ui.beadsort.BeadSortStageSelectFragment.newInstance())
+                                }
+                            )
+                        } else {
+                            navigateTo(com.ryan.minigames.ui.beadsort.BeadSortStageSelectFragment.newInstance())
+                        }
+                    }
+                },
+                onStatsClick = null
+            ),
+
             // 1. Block Blast
             DashboardGameItem(
                 id = "block_blast",
@@ -251,7 +288,25 @@ class DashboardFragment : Fragment() {
                 hasActiveGame = hasActiveFlowFree,
                 badgeText = if (hasActiveFlowFree) getString(R.string.btn_resume).uppercase() else getString(R.string.btn_play).uppercase(),
                 onPlayClick = {
-                    navigateTo(com.ryan.minigames.ui.flowfree.FlowFreeGameFragment.newInstance())
+                    val prefs = (requireActivity().application as MiniGamesApplication).preferences
+                    viewLifecycleOwner.lifecycleScope.launch {
+                        val saved = prefs.flowFreeSavedState.firstOrNull()
+                        val hasSaved = !saved.isNullOrEmpty()
+                        hasActiveFlowFree = hasSaved
+                        if (hasSaved) {
+                            showBeadSortResumeDialog(
+                                title = "Flow Free",
+                                onResume = {
+                                    navigateTo(com.ryan.minigames.ui.flowfree.FlowFreeGameFragment.newInstance(continueExisting = true))
+                                },
+                                onSelectStage = {
+                                    navigateTo(com.ryan.minigames.ui.flowfree.FlowFreeStageSelectFragment.newInstance())
+                                }
+                            )
+                        } else {
+                            navigateTo(com.ryan.minigames.ui.flowfree.FlowFreeStageSelectFragment.newInstance())
+                        }
+                    }
                 },
                 onStatsClick = null
             ),
@@ -266,20 +321,7 @@ class DashboardFragment : Fragment() {
                 hasActiveGame = hasActiveHashi,
                 badgeText = if (hasActiveHashi) getString(R.string.btn_resume).uppercase() else getString(R.string.btn_play).uppercase(),
                 onPlayClick = {
-                    if (hasActiveHashi) {
-                        showResumeOrNewGameDialog(
-                            title = "Hashi Bridges",
-                            message = "Ditemukan permainan tersimpan. Ingin melanjutkan atau mulai permainan baru?",
-                            onResume = {
-                                navigateTo(com.ryan.minigames.ui.hashi.HashiGameFragment.newInstance(continueExisting = true))
-                            },
-                            onNewGame = {
-                                showHashiDifficultyDialog()
-                            }
-                        )
-                    } else {
-                        showHashiDifficultyDialog()
-                    }
+                    navigateTo(com.ryan.minigames.ui.hashi.HashiStageSelectFragment.newInstance())
                 },
                 onStatsClick = null
             ),
@@ -461,7 +503,7 @@ class DashboardFragment : Fragment() {
                 title = com.ryan.minigames.data.preferences.TrackedGame.GAME_24.title,
                 iconResId = R.drawable.dashboard_game_game24,
                 accentColor = com.ryan.minigames.data.preferences.TrackedGame.GAME_24.color,
-                onPlayClick = { navigateTo(com.ryan.minigames.ui.game24.Game24Fragment()) }
+                onPlayClick = { navigateTo(com.ryan.minigames.ui.game24.Game24StageSelectFragment.newInstance()) }
             ),
             DashboardGameItem(
                 id = "flappy_dodger",
@@ -496,7 +538,29 @@ class DashboardFragment : Fragment() {
                 title = "Circuit Rotate",
                 iconResId = R.drawable.dashboard_game_circuit_rotate,
                 accentColor = 0xFF83DCD9.toInt(),
-                onPlayClick = { navigateTo(com.ryan.minigames.ui.circuitrotate.CircuitRotateFragment()) }
+                hasActiveGame = hasActiveCircuitRotate,
+                badgeText = if (hasActiveCircuitRotate) getString(R.string.btn_resume).uppercase() else getString(R.string.btn_play).uppercase(),
+                onPlayClick = {
+                    val prefs = (requireActivity().application as MiniGamesApplication).preferences
+                    viewLifecycleOwner.lifecycleScope.launch {
+                        val saved = prefs.circuitSavedState.firstOrNull()
+                        val hasSaved = !saved.isNullOrEmpty()
+                        hasActiveCircuitRotate = hasSaved
+                        if (hasSaved) {
+                            showBeadSortResumeDialog(
+                                title = "Circuit Rotate",
+                                onResume = {
+                                    navigateTo(com.ryan.minigames.ui.circuitrotate.CircuitRotateGameFragment.newInstance(continueExisting = true))
+                                },
+                                onSelectStage = {
+                                    navigateTo(com.ryan.minigames.ui.circuitrotate.CircuitStageSelectFragment.newInstance())
+                                }
+                            )
+                        } else {
+                            navigateTo(com.ryan.minigames.ui.circuitrotate.CircuitStageSelectFragment.newInstance())
+                        }
+                    }
+                }
             ),
             DashboardGameItem(
                 id = "memory_grid",
@@ -653,15 +717,15 @@ class DashboardFragment : Fragment() {
 
         btnEasy.setOnClickListener {
             dialog.dismiss()
-            navigateTo(com.ryan.minigames.ui.hashi.HashiGameFragment.newInstance(com.ryan.minigames.game.hashi.HashiDifficulty.EASY.name, continueExisting = false))
+            navigateTo(com.ryan.minigames.ui.hashi.HashiStageSelectFragment.newInstance())
         }
         btnMedium.setOnClickListener {
             dialog.dismiss()
-            navigateTo(com.ryan.minigames.ui.hashi.HashiGameFragment.newInstance(com.ryan.minigames.game.hashi.HashiDifficulty.MEDIUM.name, continueExisting = false))
+            navigateTo(com.ryan.minigames.ui.hashi.HashiStageSelectFragment.newInstance())
         }
         btnHard.setOnClickListener {
             dialog.dismiss()
-            navigateTo(com.ryan.minigames.ui.hashi.HashiGameFragment.newInstance(com.ryan.minigames.game.hashi.HashiDifficulty.HARD.name, continueExisting = false))
+            navigateTo(com.ryan.minigames.ui.hashi.HashiStageSelectFragment.newInstance())
         }
         btnCancel.setOnClickListener {
             dialog.dismiss()
@@ -853,6 +917,47 @@ class DashboardFragment : Fragment() {
 
         dialog.show()
 
+        val dialogWidth = (resources.displayMetrics.widthPixels * 0.88).toInt().coerceIn(
+            (310 * resources.displayMetrics.density).toInt(),
+            (420 * resources.displayMetrics.density).toInt()
+        )
+        dialog.window?.setLayout(dialogWidth, ViewGroup.LayoutParams.WRAP_CONTENT)
+    }
+
+    private fun showBeadSortResumeDialog(
+        title: String = "Bead Sort",
+        onResume: () -> Unit,
+        onSelectStage: () -> Unit
+    ) {
+        val dialog = Dialog(requireContext())
+        dialog.setContentView(R.layout.dialog_game_result)
+        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        dialog.setCancelable(true)
+
+        val tvTitle = dialog.findViewById<TextView>(R.id.dialog_title)
+        val tvMessage = dialog.findViewById<TextView>(R.id.dialog_message)
+        val btnPrimary = dialog.findViewById<MaterialButton>(R.id.dialog_btn_primary)
+        val btnSecondary = dialog.findViewById<MaterialButton>(R.id.dialog_btn_secondary)
+
+        tvTitle.text = title
+        tvTitle.setTextColor(Color.BLACK)
+        tvMessage.text = "Ditemukan stage yang belum selesai. Ingin melanjutkan permainan atau memilih stage?"
+
+        btnPrimary.text = "LANJUT STAGE"
+        btnSecondary.text = "PILIH STAGE"
+        btnSecondary.visibility = View.VISIBLE
+
+        btnPrimary.setOnClickListener {
+            dialog.dismiss()
+            onResume()
+        }
+
+        btnSecondary.setOnClickListener {
+            dialog.dismiss()
+            onSelectStage()
+        }
+
+        dialog.show()
         val dialogWidth = (resources.displayMetrics.widthPixels * 0.88).toInt().coerceIn(
             (310 * resources.displayMetrics.density).toInt(),
             (420 * resources.displayMetrics.density).toInt()

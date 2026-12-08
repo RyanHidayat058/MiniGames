@@ -196,6 +196,7 @@
 
     <!-- Action Buttons -->
     <LinearLayout
+        android:id="@+id/layout_play_actions"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
@@ -222,7 +223,7 @@
             android:layout_height="48dp"
             android:layout_weight="1"
             android:fontFamily="sans-serif-black"
-            android:text="LEVEL BARU"
+            android:text="PILIH STAGE"
             android:textColor="#000000"
             android:textSize="12sp"
             app:backgroundTint="#B9E4E8"
@@ -230,6 +231,23 @@
             app:strokeColor="@color/border_color"
             app:strokeWidth="2.5dp" />
     </LinearLayout>
+
+    <!-- Bottom Retry Button (shown only in completed showcase mode) -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btn_retry_stage"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:layout_marginTop="10dp"
+        android:layout_marginBottom="4dp"
+        android:fontFamily="sans-serif-black"
+        android:text="COBA LAGI"
+        android:textColor="#000000"
+        android:textSize="16sp"
+        android:visibility="gone"
+        app:backgroundTint="#FFFFFF"
+        app:cornerRadius="14dp"
+        app:strokeColor="#000000"
+        app:strokeWidth="3dp" />
 
 </LinearLayout>
 

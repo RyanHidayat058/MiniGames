@@ -40,9 +40,16 @@ class FlowFreeGameFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        val forceLevel = arguments?.getInt(ARG_LEVEL, -1) ?: -1
-        if (savedInstanceState == null && forceLevel > 0) {
-            viewModel.selectLevel(forceLevel)
+        val targetLevel = arguments?.getInt(ARG_LEVEL, 1)?.coerceAtLeast(1) ?: 1
+        val continueExisting = arguments?.getBoolean(ARG_CONTINUE, false) ?: false
+        val showcaseCompleted = arguments?.getBoolean(ARG_SHOWCASE, false) ?: false
+
+        if (savedInstanceState == null) {
+            viewModel.initGame(
+                requestedLevel = targetLevel,
+                continueExisting = continueExisting,
+                showcaseCompleted = showcaseCompleted
+            )
         }
 
         setupButtons()
@@ -56,6 +63,7 @@ class FlowFreeGameFragment : Fragment() {
 
     private fun setupButtons() {
         binding.btnBack.setOnClickListener {
+            viewModel.saveCurrentState()
             parentFragmentManager.popBackStack()
         }
 
@@ -68,7 +76,20 @@ class FlowFreeGameFragment : Fragment() {
         }
 
         binding.btnNextLevel.setOnClickListener {
-            viewModel.nextLevel()
+            viewModel.saveCurrentState()
+            parentFragmentManager.beginTransaction()
+                .setCustomAnimations(
+                    android.R.anim.fade_in,
+                    android.R.anim.fade_out,
+                    android.R.anim.fade_in,
+                    android.R.anim.fade_out
+                )
+                .replace(R.id.nav_host_fragment, FlowFreeStageSelectFragment.newInstance())
+                .commit()
+        }
+
+        binding.btnRetryStage.setOnClickListener {
+            viewModel.restart()
         }
 
         binding.btnGuide.setOnClickListener {
@@ -85,7 +106,7 @@ class FlowFreeGameFragment : Fragment() {
 
     private fun observeViewModel() {
         viewModel.engineState.observe(viewLifecycleOwner) { engine ->
-            binding.tvLevelBadge.text = "Level ${engine.currentLevel} • ${engine.level.size}x${engine.level.size} Grid"
+            binding.tvLevelBadge.text = "Stage ${engine.currentLevel} • ${engine.level.difficulty.label} • ${engine.level.size}×${engine.level.size}"
 
             val distinctColors = engine.level.dots.map { it.colorId }.distinct()
             val connected = distinctColors.count { engine.isConnected(it) }
@@ -94,7 +115,14 @@ class FlowFreeGameFragment : Fragment() {
             val covPercent = (engine.getGridCoverage() * 100).toInt()
             binding.tvCoverage.text = "$covPercent%"
 
-            binding.btnUndo.isEnabled = engine.canUndo()
+            if (engine.isShowcaseMode) {
+                binding.layoutPlayActions.visibility = View.GONE
+                binding.btnRetryStage.visibility = View.VISIBLE
+            } else {
+                binding.layoutPlayActions.visibility = View.VISIBLE
+                binding.btnRetryStage.visibility = View.GONE
+                binding.btnUndo.isEnabled = engine.canUndo()
+            }
             binding.boardView.engine = engine
         }
 
@@ -119,19 +147,13 @@ class FlowFreeGameFragment : Fragment() {
         val btnPrimary = dialog.findViewById<MaterialButton>(R.id.dialog_btn_primary)
         val btnSecondary = dialog.findViewById<MaterialButton>(R.id.dialog_btn_secondary)
 
-        val covPercent = (viewModel.engine.getGridCoverage() * 100).toInt()
-        if (covPercent >= 100) {
-            tvTitle.text = "SEMPURNA (100% FLOW)!"
-            tvTitle.setTextColor(Color.parseColor("#000000"))
-            tvMessage.text = "Luar biasa! Semua titik warna terhubung dan seluruh papan terisi penuh!\n\nStreak harianmu tetap terjaga!"
-        } else {
-            tvTitle.text = "LEVEL SELESAI!"
-            tvTitle.setTextColor(Color.parseColor("#000000"))
-            tvMessage.text = "Bagus sekali! Semua pipa warna berhasil terhubung dengan $covPercent% papan terisi!\n\nStreak harianmu tetap terjaga!"
-        }
+        val stageNum = viewModel.engine.currentLevel
+        tvTitle.text = "STAGE $stageNum SELESAI!"
+        tvTitle.setTextColor(Color.BLACK)
+        tvMessage.text = "Luar biasa! Seluruh pipa terhubung dan 100% kotak papan terisi penuh!\n\nStreak harianmu bertambah!"
 
-        btnPrimary.text = "LEVEL BERIKUTNYA"
-        btnSecondary.text = "DASHBOARD"
+        btnPrimary.text = if (stageNum < FlowFreeLevels.TOTAL_STAGES) "STAGE BERIKUTNYA" else "MAIN LAGI STAGE 1"
+        btnSecondary.text = "PILIH STAGE"
         btnSecondary.visibility = View.VISIBLE
 
         btnPrimary.setOnClickListener {
@@ -143,7 +165,15 @@ class FlowFreeGameFragment : Fragment() {
         btnSecondary.setOnClickListener {
             dialog.dismiss()
             activeVictoryDialog = null
-            parentFragmentManager.popBackStack()
+            parentFragmentManager.beginTransaction()
+                .setCustomAnimations(
+                    android.R.anim.fade_in,
+                    android.R.anim.fade_out,
+                    android.R.anim.fade_in,
+                    android.R.anim.fade_out
+                )
+                .replace(R.id.nav_host_fragment, FlowFreeStageSelectFragment.newInstance())
+                .commit()
         }
 
         dialog.show()
@@ -164,13 +194,20 @@ class FlowFreeGameFragment : Fragment() {
 
     companion object {
         private const val ARG_LEVEL = "arg_level"
+        private const val ARG_CONTINUE = "arg_continue"
+        private const val ARG_SHOWCASE = "arg_showcase"
 
-        fun newInstance(level: Int? = null): FlowFreeGameFragment =
+        fun newInstance(
+            level: Int = 1,
+            continueExisting: Boolean = false,
+            showcaseCompleted: Boolean = false
+        ): FlowFreeGameFragment =
             FlowFreeGameFragment().apply {
                 arguments = Bundle().apply {
-                    level?.let { putInt(ARG_LEVEL, it) }
+                    putInt(ARG_LEVEL, level)
+                    putBoolean(ARG_CONTINUE, continueExisting)
+                    putBoolean(ARG_SHOWCASE, showcaseCompleted)
                 }
             }
     }
 }
-

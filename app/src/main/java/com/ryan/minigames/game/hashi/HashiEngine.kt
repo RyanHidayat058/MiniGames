@@ -13,6 +13,12 @@ class HashiEngine(initialDifficulty: HashiDifficulty = HashiDifficulty.MEDIUM) {
     var boardIndex: Int = 0
         private set
 
+    var stageNumber: Int = 1
+        private set
+
+    var isShowcaseMode: Boolean = false
+        private set
+
     lateinit var level: HashiLevel
         private set
 
@@ -32,9 +38,27 @@ class HashiEngine(initialDifficulty: HashiDifficulty = HashiDifficulty.MEDIUM) {
         difficulty = diff
         level = HashiGenerator.generate(diff)
         boardIndex = -1
+        isShowcaseMode = false
         bridges.clear()
         isWon = false
         undoStack.clear()
+    }
+
+    fun loadStage(stage: Int, showcase: Boolean = false) {
+        val def = HashiStages.getStage(stage)
+        stageNumber = def.stageNumber
+        difficulty = def.difficulty
+        level = def.level
+        boardIndex = def.stageNumber
+        isShowcaseMode = showcase
+        bridges.clear()
+        undoStack.clear()
+        if (showcase) {
+            bridges.putAll(def.solutionBridges)
+            isWon = true
+        } else {
+            isWon = false
+        }
     }
 
     fun loadSpecificBoard(diff: HashiDifficulty, index: Int) {
@@ -192,6 +216,7 @@ class HashiEngine(initialDifficulty: HashiDifficulty = HashiDifficulty.MEDIUM) {
 
     fun toJson(): String {
         val obj = JSONObject()
+        obj.put("stage", stageNumber)
         obj.put("difficulty", difficulty.name)
         obj.put("boardIndex", boardIndex)
         obj.put("isWon", isWon)
@@ -238,6 +263,8 @@ class HashiEngine(initialDifficulty: HashiDifficulty = HashiDifficulty.MEDIUM) {
                 HashiDifficulty.MEDIUM
             }
             difficulty = diff
+            stageNumber = obj.optInt("stage", obj.optJSONObject("level")?.optInt("levelNumber", 1) ?: 1)
+            isShowcaseMode = false
 
             if (obj.has("level")) {
                 val lvlObj = obj.getJSONObject("level")

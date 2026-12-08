@@ -6,11 +6,11 @@ import org.junit.Test
 import kotlin.random.Random
 
 class CardMemoryGameTest {
-    @Test fun hardHasAllFifteenRanksIncludingTwoJokerPairs() {
-        val game = CardMemoryGame(15, Random(21))
+    @Test fun hardHasAllFourteenRanksIncludingSingleJokerPair() {
+        val game = CardMemoryGame(14, Random(21))
         val pairs = game.cards.indices.groupBy(game::rank)
-        assertEquals(30, game.cards.size)
-        assertEquals((0..14).toSet(), pairs.keys)
+        assertEquals(28, game.cards.size)
+        assertEquals((0..13).toSet(), pairs.keys)
         assertEquals(-1, game.opened)
         for (pair in pairs.values) {
             assertEquals(2, pair.size)
@@ -19,7 +19,7 @@ class CardMemoryGameTest {
             assertTrue(game.select(pair[1]))
         }
         assertEquals(ArcadeResult.WON, game.result)
-        assertEquals(15, game.tries)
+        assertEquals(14, game.tries)
     }
 
     @Test fun mediumHasTwentyCardsAndWrongPairClosesAgain() {

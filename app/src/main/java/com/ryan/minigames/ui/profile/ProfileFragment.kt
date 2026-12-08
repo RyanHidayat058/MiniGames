@@ -74,12 +74,6 @@ class ProfileFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        binding.btnProfileSettings.setOnClickListener {
-            parentFragmentManager.beginTransaction()
-                .replace(R.id.nav_host_fragment, SettingsFragment.newInstance())
-                .addToBackStack(null)
-                .commit()
-        }
         binding.btnProfileLogout.setOnClickListener {
             confirmLogout()
         }

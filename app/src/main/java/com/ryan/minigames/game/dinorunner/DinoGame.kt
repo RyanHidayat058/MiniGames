@@ -31,7 +31,8 @@ internal class DinoGame(private val hard: Boolean, private val random: Random = 
     val airborne get() = feet < GROUND
     val ducking get() = !airborne && (held || duckRemaining > 0f)
     val score get() = (distance * 100).toInt()
-    val speed get() = (if (hard) .51f else .43f) + (distance * .012f).coerceAtMost(.42f)
+    // Starts at a comfortable pace and accelerates smoothly and gradually as distance grows
+    val speed get() = (if (hard) .48f else .43f) + (distance * .0055f).coerceAtMost(.48f)
 
     private val obstacles = mutableListOf<RunnerObstacle>()
     val course: List<RunnerObstacle> get() = obstacles

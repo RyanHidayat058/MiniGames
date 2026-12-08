@@ -5,12 +5,14 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
 import androidx.core.graphics.ColorUtils
+import com.ryan.minigames.MiniGamesApplication
+import com.ryan.minigames.audio.HasCustomTouchSound
 import com.ryan.minigames.ui.common.ArcadeResult
 import com.ryan.minigames.ui.common.PuzzleGridBoard
 import kotlin.math.exp
 import kotlin.math.abs
 
-internal class CircuitBoard(context: Context, private val game: CircuitGame) : PuzzleGridBoard(context, game.size) {
+internal class CircuitBoard(context: Context, private val game: CircuitGame) : PuzzleGridBoard(context, game.size), HasCustomTouchSound {
     override val result get() = game.result
     override val resultDelay = .92f
     private val offsets = FloatArray(game.tiles.size)
@@ -28,17 +30,25 @@ internal class CircuitBoard(context: Context, private val game: CircuitGame) : P
     }
 
     override fun tapCell(index: Int) {
+        if (game.isShowcaseMode) return
         val before = game.powered.copyOf()
         if (!game.turn(index)) return
         offsets[index] -= 90f
+        var litTerminal = false
         for (i in game.powered.indices) {
             if (game.powered[i] && !before[i]) {
                 litAt[i] = elapsed
                 if (terminal[i]) {
+                    litTerminal = true
                     val bounds = tileRect(i)
                     burst(bounds.centerX(), bounds.centerY(), 0xFF78F0D1.toInt(), 5)
                 }
             }
+        }
+        if (game.result == ArcadeResult.WON) {
+            MiniGamesApplication.instance.soundManager.playCrWin()
+        } else {
+            MiniGamesApplication.instance.soundManager.playCrRotate(litTerminal)
         }
         onProgress?.invoke()
     }

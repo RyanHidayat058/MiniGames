@@ -8,11 +8,13 @@ import android.graphics.Path
 import android.graphics.Shader
 import android.graphics.Typeface
 import android.view.MotionEvent
+import com.ryan.minigames.MiniGamesApplication
+import com.ryan.minigames.audio.HasCustomTouchSound
 import com.ryan.minigames.ui.common.ActionBoard
 import kotlin.math.abs
 import kotlin.math.hypot
 
-internal class FruitSlicerBoard(context: Context, private val game: FruitSlicerGame) : ActionBoard(context) {
+internal class FruitSlicerBoard(context: Context, private val game: FruitSlicerGame) : ActionBoard(context), HasCustomTouchSound {
     override val lost get() = game.lost
     override val resultDelay = .83f
     private var pointerId = MotionEvent.INVALID_POINTER_ID
@@ -58,20 +60,30 @@ internal class FruitSlicerBoard(context: Context, private val game: FruitSlicerG
         val scoreBefore = game.score
         val hits = game.cut(lastX,lastY,x,y)
         val vertical = abs(x-lastX)<abs(y-lastY)
+        val sound = MiniGamesApplication.instance.soundManager
+        var slicedBomb = false
+        var slicedFruit = false
         for (hit in hits) {
             val fx = hit.x*1000f
             val fy = hit.y*1000f
             if (hit.bomb) {
+                slicedBomb = true
                 flashAt=elapsed
                 flashX=fx
                 flashY=fy
                 flashColor=0xFFFF6757.toInt()
                 burst(fx,fy,0xFFFF9E72.toInt(),28)
             } else {
+                slicedFruit = true
                 if (halves.size >= 24) repeat(2) { halves.removeAt(0) }
                 for (side in listOf(-1,1)) halves.add(Half(hit.kind,fx,fy,hit.angle,side,vertical,elapsed))
                 burst(fx,fy,colors[hit.kind],10)
             }
+        }
+        if (slicedBomb) {
+            sound.playFruitBomb()
+        } else if (slicedFruit) {
+            sound.playFruitSlice(game.combo)
         }
         if (game.score > scoreBefore) {
             val fruit = hits.last { !it.bomb }

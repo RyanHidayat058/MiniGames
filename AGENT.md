@@ -4,6 +4,18 @@ Dokumen ini berisi panduan arsitektur, batasan desain, aturan pengkodean, dan pr
 
 ---
 
+## 0. Protokol Komunikasi & Konfirmasi Sebelum Eksekusi (WAJIB)
+
+> [!IMPORTANT]
+> **DISKUSI DULU, EKSEKUSI HANYA SETELAH PERINTAH EKSPLISIT PENGGUNA**:
+> - Setiap kali pengguna mengajukan fitur baru, perubahan game, revisi, atau tambahan detail di tengah diskusi, **JANGAN PERNAH langsung mengeksekusi / mengedit kode / build / install**!
+> - Selalu **diskusikan dulu** dan berikan pemahaman atau rancangan perubahan kepada pengguna.
+> - **Tunggu konfirmasi eksplisit** dari pengguna (misalnya: *"eksekusi"*, *"oke gas"*, *"silahkan kerjakan"*) sebelum mulai mengubah file kode, membuat aset, menjalankan build, atau menginstal APK.
+> - Jika pengguna hanya menambahkan poin/catatan di tengah diskusi tanpa menyuruh eksekusi, perbarui pemahaman dan tanyakan lagi apakah sudah siap dieksekusi.
+> - **JANGAN PERNAH `git push` otomatis** setelah setiap update/build! Hanya lakukan `git push` ke GitHub ketika pengguna secara eksplisit memerintahkannya (misalnya: *"push ke github"*).
+
+---
+
 ## 1. Aturan Desain Wajib (Non-Negotiable Design Rules)
 
 ### A. Palet 3 Warna Wajib (Strict 3-Color Policy)

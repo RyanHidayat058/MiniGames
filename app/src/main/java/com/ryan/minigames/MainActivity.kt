@@ -17,6 +17,7 @@ import com.ryan.minigames.databinding.ActivityMainBinding
 import com.ryan.minigames.ui.dashboard.DashboardFragment
 import com.ryan.minigames.ui.friends.FriendsFragment
 import com.ryan.minigames.ui.profile.ProfileFragment
+import com.ryan.minigames.ui.profile.SettingsFragment
 import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
@@ -80,6 +81,10 @@ class MainActivity : AppCompatActivity() {
                 }
                 R.id.nav_profile -> {
                     switchToFragment(ProfileFragment())
+                    true
+                }
+                R.id.nav_settings -> {
+                    switchToFragment(SettingsFragment.newInstance())
                     true
                 }
                 else -> false

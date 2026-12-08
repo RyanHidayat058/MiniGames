@@ -6,16 +6,67 @@ import com.ryan.minigames.ui.common.toJsonArray
 import org.json.JSONObject
 import kotlin.random.Random
 
-internal class CircuitGame(val size: Int, private val random: Random = Random.Default, saved: JSONObject? = null) {
+internal class CircuitGame(
+    val size: Int,
+    private val random: Random = Random.Default,
+    saved: JSONObject? = null,
+    val stageNumber: Int = 1,
+    val isShowcaseMode: Boolean = false,
+    val scrambleSeed: Int = 0,
+    fixedSolution: IntArray? = null,
+    initialTiles: IntArray? = null
+) {
     companion object {
         private val dx = intArrayOf(0, 1, 0, -1)
         private val dy = intArrayOf(-1, 0, 1, 0)
         fun rotate(mask: Int): Int = (mask shl 1 and 15) or (mask shr 3)
+
+        fun forStage(
+            stageNumber: Int,
+            scrambleSeed: Int? = null,
+            showcase: Boolean = false
+        ): CircuitGame {
+            val def = CircuitStages.getStage(stageNumber)
+            val effSeed = scrambleSeed ?: def.defaultScrambleSeed
+            val startTiles = if (showcase) {
+                def.solution.copyOf()
+            } else {
+                CircuitStages.scrambleRotations(def.solution, def.scrambleRatio, effSeed)
+            }
+            return CircuitGame(
+                size = def.size,
+                stageNumber = def.stageNumber,
+                isShowcaseMode = showcase,
+                scrambleSeed = effSeed,
+                fixedSolution = def.solution.copyOf(),
+                initialTiles = startTiles
+            )
+        }
+
+        fun fromSavedJson(jsonStr: String): CircuitGame? {
+            return try {
+                val obj = JSONObject(jsonStr)
+                val stage = obj.optInt("stageNumber", 1).coerceIn(1, CircuitStages.TOTAL_STAGES)
+                val def = CircuitStages.getStage(stage)
+                val savedSeed = obj.optInt("scrambleSeed", def.defaultScrambleSeed)
+                val savedSize = obj.optInt("size", def.size)
+                if (savedSize != def.size) return null
+                CircuitGame(
+                    size = savedSize,
+                    saved = obj,
+                    stageNumber = stage,
+                    isShowcaseMode = false,
+                    scrambleSeed = savedSeed
+                )
+            } catch (_: Exception) {
+                null
+            }
+        }
     }
 
     val source = size * (size / 2) + size / 2
-    val solution = saved?.getJSONArray("solution")?.toIntArray() ?: generateTree()
-    val tiles = saved?.getJSONArray("tiles")?.toIntArray() ?: scramble()
+    val solution = fixedSolution ?: saved?.getJSONArray("solution")?.toIntArray() ?: generateTree()
+    val tiles = initialTiles ?: saved?.getJSONArray("tiles")?.toIntArray() ?: scramble()
     var moves = saved?.getInt("moves") ?: 0
         private set
     val powered = BooleanArray(size * size)
@@ -29,7 +80,7 @@ internal class CircuitGame(val size: Int, private val random: Random = Random.De
         require(solution.size == size * size && tiles.size == solution.size && moves >= 0)
         require(solution.all { it in 1..15 } && tiles.all { it in 1..15 })
         analyze()
-        if (saved == null && result == ArcadeResult.WON) {
+        if (saved == null && !isShowcaseMode && result == ArcadeResult.WON) {
             val terminal = terminals.first()
             tiles[terminal] = rotate(tiles[terminal])
             analyze()
@@ -37,6 +88,7 @@ internal class CircuitGame(val size: Int, private val random: Random = Random.De
     }
 
     fun turn(index: Int): Boolean {
+        if (isShowcaseMode) return false
         if (index !in tiles.indices || result == ArcadeResult.WON) return false
         val next = rotate(tiles[index])
         if (next == tiles[index]) return false
@@ -46,8 +98,13 @@ internal class CircuitGame(val size: Int, private val random: Random = Random.De
         return true
     }
 
-    fun snapshot(): JSONObject = JSONObject().put("solution", solution.toJsonArray())
-        .put("tiles", tiles.toJsonArray()).put("moves", moves)
+    fun snapshot(): JSONObject = JSONObject()
+        .put("stageNumber", stageNumber)
+        .put("size", size)
+        .put("scrambleSeed", scrambleSeed)
+        .put("solution", solution.toJsonArray())
+        .put("tiles", tiles.toJsonArray())
+        .put("moves", moves)
 
     private fun nearby(cell: Int, direction: Int): Int {
         val x = cell % size + dx[direction]

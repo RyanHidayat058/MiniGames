@@ -2,8 +2,9 @@ package com.ryan.minigames.game.hashi
 
 enum class HashiDifficulty(val displayName: String, val subtitle: String) {
     EASY("Mudah", "Grid 5x5 - 6x6 • 4 - 6 Pulau"),
-    MEDIUM("Sedang", "Grid 7x7 - 8x8 • 7 - 10 Pulau"),
-    HARD("Sulit", "Grid 9x9 - 10x10 • 10 - 15 Pulau")
+    MEDIUM("Sedang", "Grid 7x7 - 9x8 • 7 - 12 Pulau"),
+    HARD("Sulit", "Grid 9x9 - 10x10 • 10 - 15 Pulau"),
+    EXTREME("Extreme", "Grid Portrait • 16 - 30 Pulau")
 }
 
 data class HashiIsland(
@@ -367,7 +368,7 @@ object HashiLevels {
     fun getPool(diff: HashiDifficulty): List<HashiLevel> = when (diff) {
         HashiDifficulty.EASY -> EASY_LEVELS
         HashiDifficulty.MEDIUM -> MEDIUM_LEVELS
-        HashiDifficulty.HARD -> HARD_LEVELS
+        HashiDifficulty.HARD, HashiDifficulty.EXTREME -> HARD_LEVELS
     }
 
     fun getPuzzle(diff: HashiDifficulty, index: Int = -1, excludeIndex: Int = -1): Pair<Int, HashiLevel> {

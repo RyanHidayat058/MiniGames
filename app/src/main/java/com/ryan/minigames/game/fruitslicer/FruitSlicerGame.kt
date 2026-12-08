@@ -34,13 +34,14 @@ internal class FruitSlicerGame(private val hard: Boolean, private val random: Ra
         private set
     var bombHits = saved?.optInt("bombHits") ?: 0
         private set
-    val lives get() = MAX_LIVES - bombHits
+    val maxLives get() = if (hard) 1 else MAX_LIVES
+    val lives get() = (maxLives - bombHits).coerceAtLeast(0)
     val multiplier get() = combo.coerceIn(1, MAX_MULTIPLIER)
     val lost get() = lives == 0
 
     init {
         require(sliced >= 0 && missed >= 0 && score >= 0 && bestCombo in 0..sliced &&
-            combo in 0..bestCombo && bombHits in 0 until MAX_LIVES && wave >= 0 && wait in 0f..1.5f)
+            combo in 0..bestCombo && bombHits in 0 until maxLives && wave >= 0 && wait in 0f..1.5f)
         saved?.getJSONArray("air")?.let {
             require(it.length() <= 20)
             for (i in 0 until it.length()) {

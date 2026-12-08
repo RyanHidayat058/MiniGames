@@ -14,7 +14,7 @@ internal class FruitSlicerFragment : ArcadeFragment() {
     override val icon = R.drawable.dashboard_game_fruit_slicer
     override val modeMenuTitle = "Pilih tingkat"
     override val modes = trackedGame.modes
-    override val instructions = "Gesek untuk memotong buah. Potong berturut-turut untuk pengali hingga x5. Buah jatuh mereset kombo. Setiap bom yang kena mengurangi satu dari tiga nyawa."
+    override val instructions = "Gesek untuk memotong buah. Potong berturut-turut untuk pengali hingga x5. Mode Mudah memiliki 3 nyawa, sedangkan mode Sulit hanya 1 nyawa (sekali kena bom langsung kalah)."
     override val startsPaused = true
     override val isEndless = true
 
@@ -35,4 +35,3 @@ internal class FruitSlicerFragment : ArcadeFragment() {
         )
     }
 }
-

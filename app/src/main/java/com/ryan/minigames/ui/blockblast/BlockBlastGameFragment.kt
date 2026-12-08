@@ -110,6 +110,8 @@ class BlockBlastGameFragment : Fragment() {
                     if (!isDragging && dist > 8f * density) {
                         isDragging = true
                         dView.isBeingDragged = true
+                        MiniGamesApplication.instance.soundManager.playBlockPickup()
+                        binding.dragOverlayView.blockTheme = viewModel.engine.currentTheme
 
                         val overlayLoc = IntArray(2)
                         binding.dragOverlayView.getLocationOnScreen(overlayLoc)
@@ -181,11 +183,13 @@ class BlockBlastGameFragment : Fragment() {
         viewModel.engineState.observe(viewLifecycleOwner) { engine ->
             binding.tvScore.text = engine.score.toString()
             binding.boardView.engine = engine
+            binding.dragOverlayView.blockTheme = engine.currentTheme
 
             val dockViews = listOf(binding.dockItem0, binding.dockItem1, binding.dockItem2)
             for (i in 0 until 3) {
                 val piece = engine.dock[i]
                 val dView = dockViews[i]
+                dView.blockTheme = engine.currentTheme
                 dView.piece = piece
 
                 if (piece != null) {

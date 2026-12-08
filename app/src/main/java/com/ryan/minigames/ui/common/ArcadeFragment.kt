@@ -42,6 +42,7 @@ internal abstract class ArcadeFragment : Fragment() {
     protected open val showResumeButton = false
     protected open val startsPaused = false
     protected open val isEndless = false
+    protected open val skipModeMenu = false
     protected abstract fun createRound(context: Context, mode: Int, stage: Int, saved: JSONObject?): ArcadeRound
 
     protected data class Control(
@@ -49,6 +50,7 @@ internal abstract class ArcadeFragment : Fragment() {
         val description: String = label,
         val whilePressed: ((Boolean) -> Unit)? = null,
         val isActive: (() -> Boolean)? = null,
+        val customSound: Boolean = false,
         val action: () -> Unit
     )
     protected data class ArcadeRound(
@@ -85,12 +87,18 @@ internal abstract class ArcadeFragment : Fragment() {
         val root = LinearLayout(requireContext()).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(resources.getColor(R.color.bg_main, context.theme))
-            setPadding(dp(16), dp(12), dp(16), dp(12))
+            setPadding(dp(16), dp(16), dp(16), dp(12))
         }
         val header = row()
-        header.addView(button("\u2190", Color.WHITE) { close() }.apply {
-            textSize = 22f
+        header.addView(button("", Color.WHITE) { close() }.apply {
             contentDescription = "Kembali ke dashboard"
+            setIconResource(R.drawable.ic_back)
+            iconTint = ColorStateList.valueOf(Color.BLACK)
+            iconGravity = MaterialButton.ICON_GRAVITY_TEXT_START
+            iconPadding = 0
+            iconSize = dp(22)
+            setPadding(0, 0, 0, 0)
+            strokeWidth = (2.5f * resources.displayMetrics.density).toInt()
         }, LinearLayout.LayoutParams(dp(48), dp(48)))
         val labels = LinearLayout(requireContext()).apply { orientation = LinearLayout.VERTICAL }
         labels.addView(text(trackedGame.title, 21f, bold = true))
@@ -124,7 +132,7 @@ internal abstract class ArcadeFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        showMenu()
+        if (skipModeMenu) beginMode(0) else showMenu()
     }
 
     override fun onResume() {
@@ -463,10 +471,14 @@ internal abstract class ArcadeFragment : Fragment() {
         val nextStage = hasStages && result == ArcadeResult.WON
         val actions = buildList {
             add(Control("MAIN LAGI") { startRound(selectedMode, if (nextStage) stage + 1 else stage) })
-            add(Control(current.menuTitle ?: "PILIH MODE", action = ::showMenu))
-            if (current.menuTitle != null) add(Control("DASHBOARD", action = ::close))
+            if (skipModeMenu) {
+                add(Control("KEMBALI KE MENU", action = ::close))
+            } else {
+                add(Control(current.menuTitle ?: "PILIH MODE", action = ::showMenu))
+                if (current.menuTitle != null) add(Control("DASHBOARD", action = ::close))
+            }
         }
-        if (current.menuTitle != null) {
+        if (skipModeMenu || current.menuTitle != null) {
             score.visibility = View.INVISIBLE
             showCenteredResult(message, actions)
         } else {
@@ -513,6 +525,7 @@ internal abstract class ArcadeFragment : Fragment() {
                 refreshActiveControls()
             }.apply {
                 contentDescription = control.description
+                if (control.customSound) tag = "no_ui_click"
                 if (controls.size == 4) textSize = 22f
                 control.isActive?.let { isActive ->
                     isCheckable = true
