@@ -41,9 +41,18 @@ class TicTacToeActivity : AppCompatActivity() {
     private var lobbyId: String = ""
     private var isHost: Boolean = true
     private var myUserId: String = ""
+    private var myUsername: String = ""
 
     private var lobbyListener: ListenerRegistration? = null
     private var currentLobby: TicTacToeLobby? = null
+    private var lastObservedBoard: List<String> = List(9) { "" }
+    private var lastObservedRoundId: String = ""
+    private var lastFinishedSoundRoundId: String = ""
+    private var isSendingMove: Boolean = false
+    private var guestMarkedEntered: Boolean = false
+    private var guestWaitingForHostRematch: Boolean = false
+    private var hasNotifiedLeave: Boolean = false
+    private var lastGuestInRoom: Boolean = false
 
     // Local Bot Game State
     private var botBoard = MutableList(9) { "" }
@@ -116,6 +125,7 @@ class TicTacToeActivity : AppCompatActivity() {
         lifecycleScope.launch {
             val session = app.preferences.userSession.firstOrNull()
             myUserId = session?.userId ?: ""
+            myUsername = session?.username ?: "Pemain"
 
             if (mode == MODE_BOT) {
                 setupBotMode()
@@ -123,11 +133,17 @@ class TicTacToeActivity : AppCompatActivity() {
                 setupOnlineMode()
             }
         }
+
+        onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                requestLeaveActivity()
+            }
+        })
     }
 
     private fun setupButtons() {
         binding.btnBack.setOnClickListener {
-            finish()
+            requestLeaveActivity()
         }
 
         binding.btnGuide.setOnClickListener {
@@ -138,16 +154,12 @@ class TicTacToeActivity : AppCompatActivity() {
         }
 
         binding.btnGameLeave.setOnClickListener {
-            finish()
+            requestLeaveActivity()
         }
 
         binding.btnGameRestart.setOnClickListener {
             if (mode == MODE_BOT) {
                 showBotTurnChoiceDialog()
-            } else {
-                lifecycleScope.launch {
-                    app.authAndSocialRepository.rematchLobby(lobbyId)
-                }
             }
         }
 
@@ -165,6 +177,7 @@ class TicTacToeActivity : AppCompatActivity() {
         binding.tvModeSubtitle.text = "Lawan Komputer (Bot)"
         binding.layoutLobby.visibility = View.GONE
         binding.layoutGame.visibility = View.VISIBLE
+        binding.btnGameRestart.visibility = View.VISIBLE
         showBotTurnChoiceDialog()
     }
 
@@ -253,6 +266,7 @@ class TicTacToeActivity : AppCompatActivity() {
             val botIndex = TicTacToeEngine.getBestBotMove(botBoard, botAiSymbol)
             if (botIndex in 0 until 9 && botBoard[botIndex].isEmpty()) {
                 botBoard[botIndex] = botAiSymbol
+                app.soundManager.playTttMove(botAiSymbol)
                 updateBoardUI(botBoard)
 
                 val botWinner = TicTacToeEngine.checkWinner(botBoard)
@@ -272,6 +286,7 @@ class TicTacToeActivity : AppCompatActivity() {
 
         // Player move
         botBoard[index] = botPlayerSymbol
+        app.soundManager.playTttMove(botPlayerSymbol)
         updateBoardUI(botBoard)
 
         val winner = TicTacToeEngine.checkWinner(botBoard)
@@ -290,16 +305,70 @@ class TicTacToeActivity : AppCompatActivity() {
     private fun handleBotGameEnd(winner: String) {
         recordMatch(winner, botPlayerSymbol, "Bot", botBoard.count { it.isNotEmpty() })
         if (winner == botPlayerSymbol) {
+            app.soundManager.playTttWin()
             lifecycleScope.launch {
                 app.preferences.recordDailyCompletion()
                 app.authAndSocialRepository.syncCurrentStreakToCloud()
             }
             showResultDialog("KAMU MENANG!", "#000000", "Hebat! Kamu berhasil mengalahkan Bot Pintar!")
         } else if (winner == "DRAW") {
+            app.soundManager.playTttDraw()
             showResultDialog("PERMAINAN SERI!", "#000000", "Pertandingan yang sengit, tidak ada pemenang.")
         } else {
+            app.soundManager.playTttLose()
             showResultDialog("KAMU KALAH!", "#000000", "Jangan menyerah, coba lagi strategi lain!")
         }
+    }
+
+    private fun requestLeaveActivity() {
+        if (mode == MODE_ONLINE && currentLobby?.status == "PLAYING") {
+            val dialog = Dialog(this)
+            dialog.setContentView(R.layout.dialog_game_result)
+            dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+            dialog.setCancelable(true)
+
+            val tvTitle = dialog.findViewById<TextView>(R.id.dialog_title)
+            val tvMessage = dialog.findViewById<TextView>(R.id.dialog_message)
+            val btnPrimary = dialog.findViewById<MaterialButton>(R.id.dialog_btn_primary)
+            val btnSecondary = dialog.findViewById<MaterialButton>(R.id.dialog_btn_secondary)
+
+            tvTitle.text = "KELUAR PERMAINAN?"
+            tvTitle.setTextColor(Color.BLACK)
+            tvMessage.text = "Jika kamu keluar sekarang, lawan akan otomatis dinyatakan menang."
+            btnPrimary.text = "KELUAR"
+            btnSecondary.text = "BATAL"
+            btnSecondary.visibility = View.VISIBLE
+
+            btnPrimary.setOnClickListener {
+                dialog.dismiss()
+                notifyLeaveAndFinish()
+            }
+            btnSecondary.setOnClickListener {
+                dialog.dismiss()
+            }
+            dialog.show()
+            val width = (resources.displayMetrics.widthPixels * 0.88).toInt().coerceIn(
+                (300 * resources.displayMetrics.density).toInt(),
+                (420 * resources.displayMetrics.density).toInt()
+            )
+            dialog.window?.setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT)
+        } else {
+            notifyLeaveAndFinish()
+        }
+    }
+
+    private fun notifyLeaveAndFinish() {
+        if (mode == MODE_ONLINE && lobbyId.isNotEmpty() && !hasNotifiedLeave) {
+            hasNotifiedLeave = true
+            val closingId = lobbyId
+            val uid = myUserId
+            val uname = myUsername
+            val hostFlag = isHost
+            app.applicationScope.launch {
+                app.authAndSocialRepository.leaveLobby(closingId, uid, uname, hostFlag)
+            }
+        }
+        finish()
     }
 
     // ==========================================
@@ -307,38 +376,123 @@ class TicTacToeActivity : AppCompatActivity() {
     // ==========================================
     private fun setupOnlineMode() {
         binding.tvModeSubtitle.text = "Duel Teman Online"
-        binding.tvLobbyIdBanner.text = "Kode Ruangan: #$lobbyId"
+        binding.btnGameRestart.visibility = View.GONE
+        binding.tvLobbyIdBanner.text = "Kode Room: #$lobbyId • Ketuk untuk salin"
+        binding.tvLobbyIdBanner.setOnClickListener {
+            val cm = getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+            cm.setPrimaryClip(android.content.ClipData.newPlainText("Room Code", lobbyId))
+            Toast.makeText(this, "Kode Room #$lobbyId disalin!", Toast.LENGTH_SHORT).show()
+        }
 
-        if (isHost) {
-            binding.btnHostStart.visibility = View.VISIBLE
-            binding.btnGuestReady.visibility = View.GONE
-            binding.btnHostStart.setOnClickListener {
-                lifecycleScope.launch {
-                    app.authAndSocialRepository.startLobbyGame(lobbyId)
+        binding.btnHostStart.setOnClickListener {
+            val lobby = currentLobby ?: return@setOnClickListener
+            if (!lobby.guestInRoom || !lobby.guestReady) {
+                Toast.makeText(this, "Tunggu teman masuk & menekan SIAP terlebih dahulu!", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            lifecycleScope.launch {
+                val res = app.authAndSocialRepository.startLobbyGame(lobbyId)
+                if (res is com.ryan.minigames.data.repository.OperationResult.Error) {
+                    Toast.makeText(this@TicTacToeActivity, "Gagal memulai: ${res.message}", Toast.LENGTH_LONG).show()
                 }
             }
-        } else {
-            binding.btnHostStart.visibility = View.GONE
-            binding.btnGuestReady.visibility = View.VISIBLE
-            binding.btnGuestReady.setOnClickListener {
-                val currentReady = currentLobby?.guestReady ?: false
-                lifecycleScope.launch {
-                    app.authAndSocialRepository.setGuestReady(lobbyId, !currentReady)
+        }
+        binding.btnGuestReady.setOnClickListener {
+            val lobby = currentLobby ?: return@setOnClickListener
+            if (lobby.status != "WAITING" || !lobby.hostInRoom) return@setOnClickListener
+            lifecycleScope.launch {
+                val res = app.authAndSocialRepository.setGuestReady(lobbyId, !lobby.guestReady)
+                if (res is com.ryan.minigames.data.repository.OperationResult.Error) {
+                    Toast.makeText(this@TicTacToeActivity, "Gagal update siap: ${res.message}", Toast.LENGTH_LONG).show()
                 }
             }
         }
 
-        listenLobby()
+        lifecycleScope.launch {
+            app.authAndSocialRepository.ensureFirebaseReady()
+            if (!isFinishing && !isDestroyed) {
+                listenLobby()
+            }
+        }
     }
 
     private fun listenLobby() {
         lobbyListener?.remove()
-        lobbyListener = app.authAndSocialRepository.observeLobby(lobbyId) { lobby ->
+        lobbyListener = app.authAndSocialRepository.observeLobby(lobbyId) { lobby, errorMsg ->
+            if (errorMsg != null) {
+                Toast.makeText(this, "Koneksi room bermasalah: $errorMsg", Toast.LENGTH_LONG).show()
+                return@observeLobby
+            }
             if (lobby == null) {
-                Toast.makeText(this, "Lobby tidak ditemukan atau telah ditutup", Toast.LENGTH_SHORT).show()
+                hasNotifiedLeave = true
+                Toast.makeText(this, "Room telah ditutup oleh Host.", Toast.LENGTH_SHORT).show()
                 finish()
                 return@observeLobby
             }
+            if (lobby.status == "DECLINED") {
+                hasNotifiedLeave = true
+                Toast.makeText(this, "Undangan ditolak oleh teman.", Toast.LENGTH_SHORT).show()
+                finish()
+                return@observeLobby
+            }
+
+            // Always resolve host vs guest authoritatively from Firestore hostUid
+            if (myUserId.isNotEmpty() && lobby.hostUid.isNotEmpty()) {
+                isHost = (lobby.hostUid == myUserId)
+            }
+
+            // If Host closed the room, immediately inform Guest and return to Dashboard
+            if (!isHost && (lobby.status == "CLOSED" || (!lobby.hostInRoom && lobby.status == "WAITING"))) {
+                hasNotifiedLeave = true
+                val hostLabel = if (lobby.hostUsername.isNotEmpty()) "@${lobby.hostUsername}" else "Host"
+                Toast.makeText(this, "Host ($hostLabel) telah keluar, room ditutup.", Toast.LENGTH_LONG).show()
+                finish()
+                return@observeLobby
+            }
+
+            // If Guest was waiting for Host after FINISHED and Host chose to leave -> kick Guest cleanly
+            if (!isHost && guestWaitingForHostRematch && !lobby.hostInRoom) {
+                hasNotifiedLeave = true
+                val hostLabel = if (lobby.hostUsername.isNotEmpty()) "@${lobby.hostUsername}" else "Host"
+                Toast.makeText(this, "Host ($hostLabel) memilih keluar dari room.", Toast.LENGTH_LONG).show()
+                finish()
+                return@observeLobby
+            }
+
+            // Notify Host when Guest leaves the room
+            if (isHost && lastGuestInRoom && !lobby.guestInRoom && lobby.status != "PLAYING") {
+                val leftName = lobby.leftByUsername.ifEmpty { lobby.guestUsername.ifEmpty { "Teman" } }
+                Toast.makeText(this, "@$leftName telah keluar dari room.", Toast.LENGTH_SHORT).show()
+            }
+            lastGuestInRoom = lobby.guestInRoom
+
+            // Mark Guest presence in Firestore once upon entering
+            if (!isHost && !guestMarkedEntered && myUserId.isNotEmpty() && lobby.status == "WAITING") {
+                guestMarkedEntered = true
+                lifecycleScope.launch {
+                    app.authAndSocialRepository.markGuestEnteredLobby(lobbyId, myUserId, myUsername)
+                }
+            }
+
+            // Reset guest waiting flag once Host returns room to WAITING
+            if (lobby.status == "WAITING") {
+                guestWaitingForHostRematch = false
+            }
+
+            // Play SFX whenever a new X or O appears on the board (mine or opponent's)
+            if (lobby.roundId != lastObservedRoundId) {
+                lastObservedRoundId = lobby.roundId
+                lastObservedBoard = List(9) { "" }
+            }
+            for (i in 0 until 9) {
+                val prev = lastObservedBoard.getOrElse(i) { "" }
+                val curr = lobby.board.getOrElse(i) { "" }
+                if (prev.isEmpty() && curr.isNotEmpty()) {
+                    app.soundManager.playTttMove(curr)
+                }
+            }
+            lastObservedBoard = lobby.board.toList()
+
             currentLobby = lobby
             updateLobbyAndGameUI(lobby)
         }
@@ -347,33 +501,72 @@ class TicTacToeActivity : AppCompatActivity() {
     private fun updateLobbyAndGameUI(lobby: TicTacToeLobby) {
         val mySymbol = if (isHost) "X" else "O"
 
+        binding.btnHostStart.visibility = if (isHost) View.VISIBLE else View.GONE
+        binding.btnGuestReady.visibility = if (isHost) View.GONE else View.VISIBLE
+
         // Update Lobby views
         binding.tvHostName.text = "@${lobby.hostUsername} (Host - X)"
-        binding.tvGuestName.text = if (lobby.guestUsername.isNotEmpty()) "@${lobby.guestUsername} (Tamu - O)" else "Menunggu teman bergabung..."
 
-        if (lobby.guestReady) {
-            binding.tvGuestReadyStatus.text = "SIAP"
-            binding.tvGuestReadyStatus.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#B9E4E8"))
-            binding.tvGuestReadyStatus.setTextColor(Color.parseColor("#000000"))
-            binding.btnHostStart.isEnabled = true
-            binding.tvLobbyHint.text = "Teman sudah siap! Host dapat memulai permainan."
-        } else {
-            binding.tvGuestReadyStatus.text = "BELUM SIAP"
-            binding.tvGuestReadyStatus.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#FFFFFF"))
-            binding.tvGuestReadyStatus.setTextColor(Color.parseColor("#000000"))
-            binding.btnHostStart.isEnabled = false
-            binding.tvLobbyHint.text = "Menunggu teman menekan tombol siap..."
+        val guestLeft = !lobby.guestInRoom && lobby.leftByUid.isNotEmpty() && lobby.leftByUid != lobby.hostUid
+        when {
+            !lobby.guestInRoom && guestLeft -> {
+                binding.tvGuestName.text = "@${lobby.leftByUsername} (Keluar)"
+                binding.tvGuestReadyStatus.text = "KELUAR"
+                binding.tvGuestReadyStatus.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#FFB4B4"))
+                binding.tvGuestReadyStatus.setTextColor(Color.BLACK)
+                binding.btnHostStart.isEnabled = false
+                binding.btnHostStart.alpha = 0.45f
+                binding.tvLobbyHint.text = "@${lobby.leftByUsername} keluar. Bagikan Kode Room #$lobbyId untuk ajak teman lain."
+            }
+            !lobby.guestInRoom -> {
+                val targetName = if (lobby.guestUsername.isNotEmpty()) "@${lobby.guestUsername}" else "teman"
+                binding.tvGuestName.text = "Menunggu $targetName masuk..."
+                binding.tvGuestReadyStatus.text = "BELUM MASUK"
+                binding.tvGuestReadyStatus.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#FFFFFF"))
+                binding.tvGuestReadyStatus.setTextColor(Color.BLACK)
+                binding.btnHostStart.isEnabled = false
+                binding.btnHostStart.alpha = 0.45f
+                binding.tvLobbyHint.text = "Menunggu $targetName bergabung ke room..."
+            }
+            lobby.guestReady -> {
+                binding.tvGuestName.text = "@${lobby.guestUsername} (Tamu - O)"
+                binding.tvGuestReadyStatus.text = "SIAP ✓"
+                binding.tvGuestReadyStatus.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#A7E9AF"))
+                binding.tvGuestReadyStatus.setTextColor(Color.BLACK)
+                binding.btnHostStart.isEnabled = true
+                binding.btnHostStart.alpha = 1f
+                binding.tvLobbyHint.text = "@${lobby.guestUsername} sudah siap! Host bisa mulai permainan."
+            }
+            else -> {
+                binding.tvGuestName.text = "@${lobby.guestUsername} (Tamu - O)"
+                binding.tvGuestReadyStatus.text = "BELUM SIAP"
+                binding.tvGuestReadyStatus.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#FFE58F"))
+                binding.tvGuestReadyStatus.setTextColor(Color.BLACK)
+                binding.btnHostStart.isEnabled = false
+                binding.btnHostStart.alpha = 0.45f
+                binding.tvLobbyHint.text = "Menunggu @${lobby.guestUsername} menekan tombol SIAP..."
+            }
         }
 
         if (!isHost) {
-            binding.btnGuestReady.text = if (lobby.guestReady) "BATALKAN SIAP" else "SAYA SIAP (READY)"
-            binding.btnGuestReady.backgroundTintList = ColorStateList.valueOf(
-                Color.parseColor(if (lobby.guestReady) "#FFFFFF" else "#B9E4E8")
-            )
+            if (guestWaitingForHostRematch && lobby.status == "FINISHED") {
+                binding.btnGuestReady.isEnabled = false
+                binding.btnGuestReady.alpha = 0.45f
+                binding.btnGuestReady.text = "MENUNGGU HOST..."
+                binding.btnGuestReady.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#FFFFFF"))
+                binding.tvLobbyHint.text = "Menunggu @${lobby.hostUsername} memilih lanjut bermain atau keluar..."
+            } else {
+                binding.btnGuestReady.isEnabled = lobby.hostInRoom && lobby.status == "WAITING"
+                binding.btnGuestReady.alpha = if (binding.btnGuestReady.isEnabled) 1f else 0.45f
+                binding.btnGuestReady.text = if (lobby.guestReady) "BATALKAN SIAP" else "SAYA SIAP (READY)"
+                binding.btnGuestReady.backgroundTintList = ColorStateList.valueOf(
+                    Color.parseColor(if (lobby.guestReady) "#FFFFFF" else "#A7E9AF")
+                )
+            }
         }
 
         // Switch between Lobby and Game Board
-        if (lobby.status == "WAITING") {
+        if (lobby.status == "WAITING" || (!isHost && guestWaitingForHostRematch && lobby.status == "FINISHED")) {
             binding.layoutLobby.visibility = View.VISIBLE
             binding.layoutGame.visibility = View.GONE
             activeResultDialog?.dismiss()
@@ -390,12 +583,13 @@ class TicTacToeActivity : AppCompatActivity() {
                 val turnText = if (isMyTurn) "Giliranmu ($mySymbol)" else "Giliran Lawan (${lobby.currentTurn})..."
                 updateTurnBanner(isMyTurn, lobby.currentTurn, turnText)
             } else if (lobby.status == "FINISHED") {
-                handleOnlineGameEnd(lobby.winner, mySymbol, lobby.board.count { it.isNotEmpty() }, lobby.roundId)
+                handleOnlineGameEnd(lobby, mySymbol)
             }
         }
     }
 
     private fun onOnlineCellClicked(index: Int) {
+        if (isSendingMove) return
         val lobby = currentLobby ?: return
         if (lobby.status != "PLAYING") return
 
@@ -408,32 +602,130 @@ class TicTacToeActivity : AppCompatActivity() {
         val nextTurn = if (mySymbol == "X") "O" else "X"
         val winner = TicTacToeEngine.checkWinner(newBoard)
 
+        isSendingMove = true
         lifecycleScope.launch {
-            app.authAndSocialRepository.makeLobbyMove(
+            val res = app.authAndSocialRepository.makeLobbyMove(
                 lobbyId = lobbyId,
                 board = newBoard,
                 nextTurn = nextTurn,
                 winner = winner ?: "",
                 isFinished = (winner != null)
             )
+            isSendingMove = false
+            if (res is com.ryan.minigames.data.repository.OperationResult.Error) {
+                Toast.makeText(this@TicTacToeActivity, "Gagal kirim langkah: ${res.message}", Toast.LENGTH_SHORT).show()
+            }
         }
     }
 
-    private fun handleOnlineGameEnd(winner: String, mySymbol: String, moves: Int, roundId: String) {
-        recordMatch(winner, mySymbol, "Online", moves, "$myUserId/$lobbyId/$roundId")
+    private fun handleOnlineGameEnd(lobby: TicTacToeLobby, mySymbol: String) {
+        val moves = lobby.board.count { it.isNotEmpty() }
+        recordMatch(lobby.winner, mySymbol, "Online", moves, "$myUserId/$lobbyId/${lobby.roundId}")
+        if (lastFinishedSoundRoundId != lobby.roundId) {
+            lastFinishedSoundRoundId = lobby.roundId
+            when (lobby.winner) {
+                mySymbol -> app.soundManager.playTttWin()
+                "DRAW" -> app.soundManager.playTttDraw()
+                else -> app.soundManager.playTttLose()
+            }
+        }
         if (activeResultDialog?.isShowing == true) return
 
-        if (winner == mySymbol) {
+        val opponentLeftMidGame = lobby.leftByUid.isNotEmpty() && lobby.leftByUid != myUserId
+        val leftName = lobby.leftByUsername.ifEmpty { if (isHost) lobby.guestUsername else lobby.hostUsername }
+
+        val (title, msg) = when {
+            opponentLeftMidGame && lobby.winner == mySymbol ->
+                "KAMU MENANG!" to "@$leftName keluar dari permainan.\nKamu otomatis dinyatakan menang!"
+            lobby.winner == mySymbol ->
+                "KAMU MENANG!" to "Selamat! Kamu berhasil mengalahkan temanmu!"
+            lobby.winner == "DRAW" ->
+                "PERMAINAN SERI!" to "Pertandingan berakhir dengan hasil seri!"
+            else ->
+                "KAMU KALAH!" to "Temanmu berhasil memenangkan pertandingan ini!"
+        }
+
+        if (lobby.winner == mySymbol) {
             lifecycleScope.launch {
                 app.preferences.recordDailyCompletion()
                 app.authAndSocialRepository.syncCurrentStreakToCloud()
             }
-            showResultDialog("KAMU MENANG!", "#000000", "Selamat! Kamu berhasil mengalahkan temanmu!")
-        } else if (winner == "DRAW") {
-            showResultDialog("PERMAINAN SERI!", "#000000", "Pertandingan berakhir dengan hasil seri!")
-        } else {
-            showResultDialog("KAMU KALAH!", "#000000", "Temanmu berhasil memenangkan pertandingan ini!")
         }
+
+        showOnlineResultDialog(title, msg, hostStillInRoom = lobby.hostInRoom)
+    }
+
+    private fun showOnlineResultDialog(title: String, message: String, hostStillInRoom: Boolean) {
+        activeResultDialog?.dismiss()
+
+        val dialog = Dialog(this)
+        dialog.setContentView(R.layout.dialog_game_result)
+        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        dialog.setCancelable(false)
+
+        val tvTitle = dialog.findViewById<TextView>(R.id.dialog_title)
+        val tvMessage = dialog.findViewById<TextView>(R.id.dialog_message)
+        val btnPrimary = dialog.findViewById<MaterialButton>(R.id.dialog_btn_primary)
+        val btnSecondary = dialog.findViewById<MaterialButton>(R.id.dialog_btn_secondary)
+
+        tvTitle.text = title
+        tvTitle.setTextColor(Color.BLACK)
+
+        if (!isHost && !hostStillInRoom) {
+            tvMessage.text = "$message\n\nHost telah keluar dari room."
+            btnPrimary.text = "KELUAR KE MENU"
+            btnSecondary.visibility = View.GONE
+            btnPrimary.setOnClickListener {
+                dialog.dismiss()
+                activeResultDialog = null
+                notifyLeaveAndFinish()
+            }
+        } else {
+            tvMessage.text = message
+            btnPrimary.text = "KEMBALI KE LOBBY"
+            btnSecondary.text = "KELUAR"
+            btnSecondary.visibility = View.VISIBLE
+
+            btnPrimary.setOnClickListener {
+                dialog.dismiss()
+                activeResultDialog = null
+                val latest = currentLobby
+                if (isHost) {
+                    lifecycleScope.launch {
+                        val res = app.authAndSocialRepository.returnHostToLobby(lobbyId)
+                        if (res is com.ryan.minigames.data.repository.OperationResult.Error) {
+                            Toast.makeText(this@TicTacToeActivity, "Gagal kembali ke lobby: ${res.message}", Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                } else {
+                    if (latest == null || !latest.hostInRoom || latest.status == "CLOSED") {
+                        Toast.makeText(this, "Host telah keluar, room ditutup.", Toast.LENGTH_LONG).show()
+                        notifyLeaveAndFinish()
+                    } else if (latest.status == "WAITING") {
+                        guestWaitingForHostRematch = false
+                        updateLobbyAndGameUI(latest)
+                    } else {
+                        // Host hasn't clicked "Kembali ke Lobby" yet -> show waiting state in Lobby!
+                        guestWaitingForHostRematch = true
+                        updateLobbyAndGameUI(latest)
+                    }
+                }
+            }
+
+            btnSecondary.setOnClickListener {
+                dialog.dismiss()
+                activeResultDialog = null
+                notifyLeaveAndFinish()
+            }
+        }
+
+        dialog.show()
+        val dialogWidth = (resources.displayMetrics.widthPixels * 0.88).toInt().coerceIn(
+            (310 * resources.displayMetrics.density).toInt(),
+            (420 * resources.displayMetrics.density).toInt()
+        )
+        dialog.window?.setLayout(dialogWidth, ViewGroup.LayoutParams.WRAP_CONTENT)
+        activeResultDialog = dialog
     }
 
     private fun recordMatch(winner: String, player: String, mode: String, moves: Int, id: String? = null) {
@@ -528,6 +820,16 @@ class TicTacToeActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
+        if (mode == MODE_ONLINE && lobbyId.isNotEmpty() && !hasNotifiedLeave && isFinishing) {
+            hasNotifiedLeave = true
+            val closingId = lobbyId
+            val uid = myUserId
+            val uname = myUsername
+            val hostFlag = isHost
+            app.applicationScope.launch {
+                app.authAndSocialRepository.leaveLobby(closingId, uid, uname, hostFlag)
+            }
+        }
         activeResultDialog?.dismiss()
         activeResultDialog = null
         activeTurnChoiceDialog?.dismiss()

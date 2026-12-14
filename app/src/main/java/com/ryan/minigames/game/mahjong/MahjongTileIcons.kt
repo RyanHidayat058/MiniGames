@@ -1,95 +1,273 @@
 package com.ryan.minigames.game.mahjong
 
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.Paint
-import android.graphics.Path
+import android.graphics.Rect
+import android.graphics.RectF
+import android.graphics.Typeface
 
 internal class MahjongTileIcons {
-    private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+    private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+    private val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        strokeWidth = 1.9f
         strokeCap = Paint.Cap.ROUND
         strokeJoin = Paint.Join.ROUND
     }
-    private val bamboo = Path().apply {
-        moveTo(5f, 21f)
-        quadTo(8f, 13f, 6f, 5f)
-        moveTo(11f, 21f)
-        quadTo(14f, 12f, 12f, 3f)
-        moveTo(17f, 21f)
-        quadTo(18f, 14f, 20f, 7f)
-        moveTo(5f, 13f)
-        lineTo(9f, 13f)
-        moveTo(10f, 9f)
-        lineTo(14f, 9f)
-        moveTo(15f, 15f)
-        lineTo(20f, 15f)
-        moveTo(16f, 7f)
-        quadTo(17f, 4f, 21f, 3f)
+    private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        textAlign = Paint.Align.CENTER
+        typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
     }
-    private val rings = Path().apply {
-        addCircle(12f, 12f, 8.8f, Path.Direction.CW)
-        addCircle(12f, 12f, 4f, Path.Direction.CW)
+    private val cornerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        textAlign = Paint.Align.LEFT
+        typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
     }
-    private val character = Path().apply {
-        moveTo(10f, 3f)
-        lineTo(13f, 6f)
-        moveTo(3f, 8f)
-        lineTo(21f, 8f)
-        moveTo(17f, 8f)
-        quadTo(14f, 17f, 4f, 21f)
-        moveTo(7f, 10f)
-        quadTo(10f, 17f, 21f, 21f)
-    }
-    private val compass = Path().apply {
-        addCircle(12f, 12f, 9f, Path.Direction.CW)
-        moveTo(12f, 5f)
-        lineTo(16f, 15f)
-        lineTo(12f, 13f)
-        lineTo(8f, 15f)
-        close()
-    }
-    private val dragon = Path().apply {
-        moveTo(5f, 21f)
-        lineTo(7f, 15f)
-        lineTo(4f, 11f)
-        lineTo(8f, 10f)
-        lineTo(8f, 4f)
-        lineTo(12f, 7f)
-        lineTo(15f, 3f)
-        lineTo(15f, 8f)
-        lineTo(20f, 11f)
-        lineTo(22f, 15f)
-        lineTo(17f, 16f)
-        lineTo(14f, 14f)
-        quadTo(12f, 17f, 15f, 20f)
-        lineTo(11f, 21f)
-        moveTo(14f, 10.8f)
-        lineTo(15f, 11.1f)
+    private val textBounds = Rect()
+    private val rectTmp = RectF()
+
+    private val green = Color.rgb(22, 128, 72)
+    private val darkGreen = Color.rgb(15, 86, 48)
+    private val red = Color.rgb(198, 36, 46)
+    private val blue = Color.rgb(28, 78, 168)
+    private val gold = Color.rgb(214, 152, 24)
+
+    fun drawTileFaceArt(canvas: Canvas, symbol: MahjongSymbol, face: RectF) {
+        val w = face.width()
+        val h = face.height()
+        val padX = w * 0.11f
+        val padTop = h * 0.10f
+        val padBottom = h * 0.09f
+
+        // Corner index label (clear at a glance for all suits)
+        val cornerText = when (symbol.suit) {
+            MahjongSuit.DRAGON -> when (symbol.valueStr) {
+                "R" -> "中"
+                "G" -> "發"
+                else -> "白"
+            }
+            else -> symbol.valueStr
+        }
+        cornerPaint.color = symbol.ink
+        cornerPaint.textSize = (w * 0.24f).coerceAtLeast(8f)
+        canvas.drawText(cornerText, face.left + w * 0.11f, face.top + h * 0.22f, cornerPaint)
+
+        // Main art box
+        val artLeft = face.left + padX
+        val artRight = face.right - padX
+        val artTop = face.top + h * 0.22f
+        val artBottom = face.bottom - padBottom
+        val artW = artRight - artLeft
+        val artH = artBottom - artTop
+        val cx = (artLeft + artRight) / 2f
+        val cy = (artTop + artBottom) / 2f
+
+        when (symbol.suit) {
+            MahjongSuit.BAMBOO -> drawBamboo(canvas, symbol.valueStr.toIntOrNull() ?: 1, artLeft, artTop, artW, artH)
+            MahjongSuit.CIRCLE -> drawCircles(canvas, symbol.valueStr.toIntOrNull() ?: 1, artLeft, artTop, artW, artH)
+            MahjongSuit.CHAR -> drawChar(canvas, symbol.valueStr.toIntOrNull() ?: 1, cx, cy, artW, artH)
+            MahjongSuit.WIND -> drawWind(canvas, symbol.valueStr, cx, cy, artW, artH)
+            MahjongSuit.DRAGON -> drawDragon(canvas, symbol.valueStr, artLeft, artTop, artW, artH)
+        }
     }
 
-    fun draw(canvas: Canvas, symbol: MahjongSymbol, color: Int, cx: Float, cy: Float, size: Float) {
-        val path = when (symbol.suit) {
-            MahjongSuit.BAMBOO -> bamboo
-            MahjongSuit.CIRCLE -> rings
-            MahjongSuit.CHAR -> character
-            MahjongSuit.WIND -> compass
-            MahjongSuit.DRAGON -> dragon
+    private fun drawBamboo(canvas: Canvas, num: Int, left: Float, top: Float, w: Float, h: Float) {
+        if (num == 1) {
+            // Classic Bamboo-1 stylized emerald & crimson bird/medallion
+            val cx = left + w / 2f
+            val cy = top + h / 2f
+            val r = minOf(w, h) * 0.42f
+            fillPaint.color = Color.argb(38, 22, 128, 72)
+            canvas.drawCircle(cx, cy, r, fillPaint)
+            strokePaint.color = green
+            strokePaint.strokeWidth = (w * 0.06f).coerceAtLeast(1.5f)
+            canvas.drawCircle(cx, cy, r * 0.86f, strokePaint)
+            // Bird body + wing + crest
+            fillPaint.color = green
+            canvas.drawOval(cx - r * 0.45f, cy - r * 0.18f, cx + r * 0.48f, cy + r * 0.44f, fillPaint)
+            fillPaint.color = red
+            canvas.drawCircle(cx - r * 0.18f, cy - r * 0.34f, r * 0.22f, fillPaint)
+            fillPaint.color = gold
+            canvas.drawCircle(cx - r * 0.42f, cy - r * 0.34f, r * 0.09f, fillPaint)
+            // Tail feathers
+            strokePaint.color = blue
+            strokePaint.strokeWidth = (w * 0.07f).coerceAtLeast(1.6f)
+            canvas.drawLine(cx + r * 0.32f, cy + r * 0.12f, cx + r * 0.65f, cy - r * 0.28f, strokePaint)
+            canvas.drawLine(cx + r * 0.36f, cy + r * 0.24f, cx + r * 0.68f, cy + r * 0.04f, strokePaint)
+            return
         }
-        paint.color = color
-        canvas.save()
-        canvas.translate(cx - size / 2, cy - size / 2)
-        canvas.scale(size / 24f, size / 24f)
-        if (symbol.suit == MahjongSuit.WIND) {
-            val direction = when (symbol.valueStr) {
-                "E" -> 90f
-                "S" -> 180f
-                "W" -> 270f
-                else -> 0f
+
+        // Authentic bamboo stick coordinates (normalized 0..1) + colors
+        val sticks: List<Triple<Float, Float, Int>> = when (num) {
+            2 -> listOf(Triple(0.5f, 0.26f, blue), Triple(0.5f, 0.74f, green))
+            3 -> listOf(Triple(0.5f, 0.24f, blue), Triple(0.28f, 0.74f, green), Triple(0.72f, 0.74f, green))
+            4 -> listOf(Triple(0.28f, 0.26f, blue), Triple(0.72f, 0.26f, green), Triple(0.28f, 0.74f, green), Triple(0.72f, 0.74f, blue))
+            5 -> listOf(Triple(0.24f, 0.24f, green), Triple(0.76f, 0.24f, blue), Triple(0.50f, 0.50f, red), Triple(0.24f, 0.76f, blue), Triple(0.76f, 0.76f, green))
+            6 -> listOf(
+                Triple(0.24f, 0.26f, green), Triple(0.50f, 0.26f, green), Triple(0.76f, 0.26f, green),
+                Triple(0.24f, 0.74f, blue), Triple(0.50f, 0.74f, blue), Triple(0.76f, 0.74f, blue)
+            )
+            7 -> listOf(
+                Triple(0.50f, 0.17f, red),
+                Triple(0.24f, 0.50f, green), Triple(0.50f, 0.50f, blue), Triple(0.76f, 0.50f, green),
+                Triple(0.24f, 0.82f, green), Triple(0.50f, 0.82f, blue), Triple(0.76f, 0.82f, green)
+            )
+            8 -> listOf(
+                Triple(0.22f, 0.22f, green), Triple(0.50f, 0.22f, green), Triple(0.78f, 0.22f, green),
+                Triple(0.35f, 0.50f, blue), Triple(0.65f, 0.50f, blue),
+                Triple(0.22f, 0.78f, green), Triple(0.50f, 0.78f, green), Triple(0.78f, 0.78f, green)
+            )
+            else -> listOf( // 9
+                Triple(0.22f, 0.18f, red), Triple(0.50f, 0.18f, blue), Triple(0.78f, 0.18f, green),
+                Triple(0.22f, 0.50f, red), Triple(0.50f, 0.50f, blue), Triple(0.78f, 0.50f, green),
+                Triple(0.22f, 0.82f, red), Triple(0.50f, 0.82f, blue), Triple(0.78f, 0.82f, green)
+            )
+        }
+
+        val stickH = if (num >= 7) h * 0.24f else h * 0.34f
+        val stickW = if (num >= 6) w * 0.13f else w * 0.16f
+        for ((nx, ny, col) in sticks) {
+            val sx = left + nx * w
+            val sy = top + ny * h
+            drawSingleBambooStick(canvas, sx, sy, stickW, stickH, col)
+        }
+    }
+
+    private fun drawSingleBambooStick(canvas: Canvas, cx: Float, cy: Float, w: Float, h: Float, color: Int) {
+        val halfW = w / 2f
+        val halfH = h / 2f
+        fillPaint.color = color
+        rectTmp.set(cx - halfW, cy - halfH, cx + halfW, cy + halfH)
+        canvas.drawRoundRect(rectTmp, halfW, halfW, fillPaint)
+        // Center bamboo joint notch
+        strokePaint.color = Color.rgb(255, 250, 236)
+        strokePaint.strokeWidth = (w * 0.26f).coerceAtLeast(1f)
+        canvas.drawLine(cx - halfW * 0.9f, cy, cx + halfW * 0.9f, cy, strokePaint)
+    }
+
+    private fun drawCircles(canvas: Canvas, num: Int, left: Float, top: Float, w: Float, h: Float) {
+        if (num == 1) {
+            // Ornate large 1-Circle flower coin
+            val cx = left + w / 2f
+            val cy = top + h / 2f
+            val r = minOf(w, h) * 0.44f
+            fillPaint.color = green
+            canvas.drawCircle(cx, cy, r, fillPaint)
+            fillPaint.color = Color.rgb(255, 251, 240)
+            canvas.drawCircle(cx, cy, r * 0.72f, fillPaint)
+            fillPaint.color = red
+            canvas.drawCircle(cx, cy, r * 0.46f, fillPaint)
+            fillPaint.color = Color.WHITE
+            canvas.drawCircle(cx, cy, r * 0.18f, fillPaint)
+            return
+        }
+
+        val coins: List<Triple<Float, Float, Int>> = when (num) {
+            2 -> listOf(Triple(0.5f, 0.27f, green), Triple(0.5f, 0.73f, blue))
+            3 -> listOf(Triple(0.26f, 0.22f, blue), Triple(0.50f, 0.50f, red), Triple(0.74f, 0.78f, green))
+            4 -> listOf(Triple(0.28f, 0.26f, blue), Triple(0.72f, 0.26f, green), Triple(0.28f, 0.74f, green), Triple(0.72f, 0.74f, blue))
+            5 -> listOf(Triple(0.25f, 0.24f, blue), Triple(0.75f, 0.24f, green), Triple(0.50f, 0.50f, red), Triple(0.25f, 0.76f, green), Triple(0.75f, 0.76f, blue))
+            6 -> listOf(
+                Triple(0.30f, 0.20f, green), Triple(0.70f, 0.20f, green),
+                Triple(0.30f, 0.52f, red), Triple(0.70f, 0.52f, red),
+                Triple(0.30f, 0.82f, red), Triple(0.70f, 0.82f, red)
+            )
+            7 -> listOf(
+                Triple(0.24f, 0.16f, green), Triple(0.50f, 0.25f, green), Triple(0.76f, 0.34f, green),
+                Triple(0.30f, 0.62f, red), Triple(0.70f, 0.62f, red),
+                Triple(0.30f, 0.86f, red), Triple(0.70f, 0.86f, red)
+            )
+            8 -> listOf(
+                Triple(0.30f, 0.15f, blue), Triple(0.70f, 0.15f, blue),
+                Triple(0.30f, 0.38f, blue), Triple(0.70f, 0.38f, blue),
+                Triple(0.30f, 0.62f, blue), Triple(0.70f, 0.62f, blue),
+                Triple(0.30f, 0.85f, blue), Triple(0.70f, 0.85f, blue)
+            )
+            else -> listOf( // 9
+                Triple(0.22f, 0.20f, green), Triple(0.50f, 0.20f, green), Triple(0.78f, 0.20f, green),
+                Triple(0.22f, 0.50f, red), Triple(0.50f, 0.50f, red), Triple(0.78f, 0.50f, red),
+                Triple(0.22f, 0.80f, blue), Triple(0.50f, 0.80f, blue), Triple(0.78f, 0.80f, blue)
+            )
+        }
+
+        val r = when {
+            num <= 3 -> minOf(w, h) * 0.21f
+            num <= 5 -> minOf(w, h) * 0.18f
+            num <= 7 -> minOf(w, h) * 0.145f
+            else -> minOf(w, h) * 0.13f
+        }
+        for ((nx, ny, col) in coins) {
+            val cx = left + nx * w
+            val cy = top + ny * h
+            fillPaint.color = col
+            canvas.drawCircle(cx, cy, r, fillPaint)
+            fillPaint.color = Color.rgb(255, 251, 240)
+            canvas.drawCircle(cx, cy, r * 0.44f, fillPaint)
+            fillPaint.color = col
+            canvas.drawCircle(cx, cy, r * 0.20f, fillPaint)
+        }
+    }
+
+    private fun drawChar(canvas: Canvas, num: Int, cx: Float, cy: Float, w: Float, h: Float) {
+        val kanji = arrayOf("一", "二", "三", "四", "五", "六", "七", "八", "九")[(num - 1).coerceIn(0, 8)]
+        textPaint.color = Color.rgb(22, 46, 98)
+        textPaint.textSize = minOf(w * 0.62f, h * 0.46f)
+        drawCentered(canvas, kanji, cx, cy - h * 0.20f)
+
+        textPaint.color = red
+        textPaint.textSize = minOf(w * 0.68f, h * 0.50f)
+        drawCentered(canvas, "萬", cx, cy + h * 0.26f)
+    }
+
+    private fun drawWind(canvas: Canvas, dir: String, cx: Float, cy: Float, w: Float, h: Float) {
+        val kanji = when (dir) {
+            "E" -> "東"
+            "S" -> "南"
+            "W" -> "西"
+            else -> "北"
+        }
+        val r = minOf(w, h) * 0.44f
+        fillPaint.color = Color.argb(24, 29, 53, 87)
+        canvas.drawCircle(cx, cy, r, fillPaint)
+        strokePaint.color = Color.argb(120, 29, 53, 87)
+        strokePaint.strokeWidth = (w * 0.045f).coerceAtLeast(1.2f)
+        canvas.drawCircle(cx, cy, r, strokePaint)
+
+        textPaint.color = Color.rgb(25, 42, 74)
+        textPaint.textSize = minOf(w * 0.72f, h * 0.66f)
+        drawCentered(canvas, kanji, cx, cy)
+    }
+
+    private fun drawDragon(canvas: Canvas, type: String, left: Float, top: Float, w: Float, h: Float) {
+        val cx = left + w / 2f
+        val cy = top + h / 2f
+        when (type) {
+            "R" -> {
+                textPaint.color = red
+                textPaint.textSize = minOf(w * 0.80f, h * 0.74f)
+                drawCentered(canvas, "中", cx, cy)
             }
-            canvas.rotate(direction, 12f, 12f)
+            "G" -> {
+                textPaint.color = darkGreen
+                textPaint.textSize = minOf(w * 0.78f, h * 0.72f)
+                drawCentered(canvas, "發", cx, cy)
+            }
+            else -> {
+                // Classic White Dragon ornate blue double frame
+                val padX = w * 0.14f
+                val padY = h * 0.12f
+                strokePaint.color = blue
+                strokePaint.strokeWidth = (w * 0.075f).coerceAtLeast(2f)
+                rectTmp.set(left + padX, top + padY, left + w - padX, top + h - padY)
+                canvas.drawRoundRect(rectTmp, w * 0.10f, w * 0.10f, strokePaint)
+                strokePaint.strokeWidth = (w * 0.035f).coerceAtLeast(1f)
+                rectTmp.inset(w * 0.10f, h * 0.09f)
+                canvas.drawRoundRect(rectTmp, w * 0.06f, w * 0.06f, strokePaint)
+            }
         }
-        canvas.drawPath(path, paint)
-        canvas.restore()
+    }
+
+    private fun drawCentered(canvas: Canvas, text: String, cx: Float, cy: Float) {
+        textPaint.getTextBounds(text, 0, text.length, textBounds)
+        canvas.drawText(text, cx, cy - textBounds.exactCenterY(), textPaint)
     }
 }

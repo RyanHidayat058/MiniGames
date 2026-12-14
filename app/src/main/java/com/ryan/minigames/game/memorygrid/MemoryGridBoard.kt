@@ -3,11 +3,14 @@ package com.ryan.minigames.game.memorygrid
 import android.content.Context
 import android.graphics.Canvas
 import androidx.core.graphics.ColorUtils
+import com.ryan.minigames.MiniGamesApplication
+import com.ryan.minigames.audio.HasCustomTouchSound
 import com.ryan.minigames.ui.common.ArcadeResult
 import com.ryan.minigames.ui.common.PuzzleGridBoard
 import kotlin.math.sin
 
-internal class MemoryGridBoard(context: Context, private val game: MemoryGridGame) : PuzzleGridBoard(context, game.size) {
+internal class MemoryGridBoard(context: Context, private val game: MemoryGridGame) : PuzzleGridBoard(context, game.size), HasCustomTouchSound {
+    private val sound by lazy { (context.applicationContext as MiniGamesApplication).soundManager }
     override val result get() = game.result
     override val resultDelay get() = if (result == ArcadeResult.LOST) .72f else .84f
     private var lastCorrectCell = -1
@@ -27,6 +30,13 @@ internal class MemoryGridBoard(context: Context, private val game: MemoryGridGam
             lastCorrectAt = elapsed
             val bounds = tileRect(index)
             burst(bounds.centerX(), bounds.centerY(), 0xFFBDF0CF.toInt(), 8)
+            if (game.result == ArcadeResult.WON) {
+                sound.playMgWin()
+            } else {
+                sound.playMgCorrect(game.next)
+            }
+        } else if (game.result == ArcadeResult.LOST) {
+            sound.playMgWrong()
         }
         onProgress?.invoke()
     }

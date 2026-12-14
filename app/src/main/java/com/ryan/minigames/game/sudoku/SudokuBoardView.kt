@@ -11,13 +11,14 @@ import android.view.View
 import androidx.core.animation.doOnEnd
 import androidx.core.content.ContextCompat
 import com.ryan.minigames.R
+import com.ryan.minigames.audio.HasCustomTouchSound
 import kotlin.math.min
 
 class SudokuBoardView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0
-) : View(context, attrs, defStyleAttr) {
+) : View(context, attrs, defStyleAttr), HasCustomTouchSound {
 
     private var engine: SudokuEngine? = null
     var onCellSelectedListener: ((row: Int, col: Int) -> Unit)? = null

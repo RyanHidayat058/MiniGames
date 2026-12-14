@@ -101,9 +101,13 @@
             android:id="@+id/tv_lobby_id_banner"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:fontFamily="sans-serif-medium"
-            android:text="Kode Ruangan: #ABCD"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_auth_tab_active"
+            android:backgroundTint="#FFFFFF"
+            android:fontFamily="sans-serif-black"
+            android:paddingHorizontal="14dp"
+            android:paddingVertical="6dp"
+            android:text="Kode Room: #ABCD • Salin"
             android:textColor="#000000"
             android:textSize="13sp" />
 

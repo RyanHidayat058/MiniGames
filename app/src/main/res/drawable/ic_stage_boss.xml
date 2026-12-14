@@ -1,0 +1,31 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Horned Boss Crown / Emblem -->
+    <path
+        android:fillColor="#E63946"
+        android:strokeColor="#111111"
+        android:strokeWidth="1.6"
+        android:strokeLineJoin="round"
+        android:pathData="M3,17 L1.8,6.5 L7.2,10.5 L12,3.2 L16.8,10.5 L22.2,6.5 L21,17 Z" />
+    <!-- Crown Base Band -->
+    <path
+        android:fillColor="#FFD166"
+        android:strokeColor="#111111"
+        android:strokeWidth="1.5"
+        android:strokeLineJoin="round"
+        android:pathData="M3,17 L21,17 L20.2,20.5 L3.8,20.5 Z" />
+    <!-- Fierce Boss Eyes -->
+    <path
+        android:fillColor="#111111"
+        android:pathData="M7.4,12.8 L10.2,14.2 L7.8,15.1 Z" />
+    <path
+        android:fillColor="#111111"
+        android:pathData="M16.6,12.8 L13.8,14.2 L16.2,15.1 Z" />
+    <!-- Center Crown Jewel -->
+    <path
+        android:fillColor="#FFD166"
+        android:pathData="M12,7.2 L13.2,9.2 L12,11.0 L10.8,9.2 Z" />
+</vector>

@@ -26,6 +26,7 @@ class SandSortEngine(var totalBottles: Int = 7) {
     private var initialBottlesSnapshot: List<SandBottle> = emptyList()
     private val undoStack = ArrayDeque<List<SandBottle>>()
 
+    var currentStage: Int = 1
     var movesCount: Int = 0
     var isWon: Boolean = false
     var selectedBottleIndex: Int = -1
@@ -34,8 +35,22 @@ class SandSortEngine(var totalBottles: Int = 7) {
         startNewGame(totalBottles)
     }
 
+    fun startStage(stage: Int) {
+        val spec = SandSortStages.get(stage)
+        currentStage = spec.stage
+        totalBottles = spec.totalBottles
+        bottles = spec.bottles.mapIndexed { idx, layers ->
+            SandBottle(idx, layers.toMutableList(), CAPACITY)
+        }.toMutableList()
+        initialBottlesSnapshot = bottles.map { it.copy() }
+        undoStack.clear()
+        movesCount = 0
+        isWon = false
+        selectedBottleIndex = -1
+    }
+
     fun startNewGame(bottleCount: Int = totalBottles) {
-        totalBottles = bottleCount.coerceIn(5, 9)
+        totalBottles = bottleCount.coerceIn(5, 11)
         val colorCount = totalBottles - EMPTY_BUFFER_BOTTLES
 
         // Generate guaranteed solvable puzzle
@@ -57,6 +72,7 @@ class SandSortEngine(var totalBottles: Int = 7) {
 
     fun toJson(): String {
         val json = org.json.JSONObject()
+        json.put("stage", currentStage)
         json.put("totalBottles", totalBottles)
         json.put("movesCount", movesCount)
         json.put("isWon", isWon)
@@ -96,6 +112,7 @@ class SandSortEngine(var totalBottles: Int = 7) {
             val won = json.getBoolean("isWon")
             if (won) return false
 
+            currentStage = json.optInt("stage", 1).coerceIn(1, SandSortStages.TOTAL_STAGES)
             totalBottles = json.getInt("totalBottles")
             movesCount = json.getInt("movesCount")
             isWon = false

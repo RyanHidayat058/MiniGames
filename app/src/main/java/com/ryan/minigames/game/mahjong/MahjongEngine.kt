@@ -4,9 +4,21 @@ import org.json.JSONArray
 import org.json.JSONObject
 import kotlin.random.Random
 
-class MahjongEngine(initialRound: Int = 1, private val random: Random = Random.Default) {
+enum class MahjongSelectOutcome {
+    NONE,
+    BLOCKED,
+    SELECTED,
+    DESELECTED,
+    MATCHED,
+    MISMATCH
+}
 
-    var currentRound: Int = initialRound
+class MahjongEngine(initialStage: Int = 1, private val random: Random = Random.Default) {
+
+    var currentRound: Int = initialStage.coerceIn(1, MahjongStages.TOTAL_STAGES)
+        private set
+
+    var difficulty: MahjongDifficulty = MahjongStages.getStage(currentRound).difficulty
         private set
 
     val tiles = mutableListOf<MahjongTile>()
@@ -14,24 +26,42 @@ class MahjongEngine(initialRound: Int = 1, private val random: Random = Random.D
     var selectedTileId: Int? = null
         private set
 
-    var hintPair: Pair<Int, Int>? = null
+    var lastSelectOutcome: MahjongSelectOutcome = MahjongSelectOutcome.NONE
+        private set
+
+    var lastMismatchPair: Pair<Int, Int>? = null
         private set
 
     var isWon: Boolean = false
         private set
 
-    private val undoStack = mutableListOf<Pair<Int, Int>>() // records removed pairs (id1, id2)
+    private val undoStack = mutableListOf<Pair<Int, Int>>()
 
     init {
-        loadRound(initialRound)
+        loadStage(currentRound)
     }
 
-    fun loadRound(round: Int) {
-        currentRound = round.coerceAtLeast(1)
+    fun loadStage(stage: Int) {
+        val def = MahjongStages.getStage(stage)
+        currentRound = def.stageNumber
+        difficulty = def.difficulty
         tiles.clear()
-        tiles.addAll(MahjongRoundGenerator.generate(random))
+        tiles.addAll(def.tiles.map { it.copy() })
         selectedTileId = null
-        hintPair = null
+        lastSelectOutcome = MahjongSelectOutcome.NONE
+        lastMismatchPair = null
+        isWon = false
+        undoStack.clear()
+    }
+
+    // Backwards-compatible alias
+    fun loadRound(round: Int) = loadStage(round)
+
+    fun restart() {
+        for (t in tiles) t.isRemoved = false
+        selectedTileId = null
+        lastSelectOutcome = MahjongSelectOutcome.NONE
+        lastMismatchPair = null
         isWon = false
         undoStack.clear()
     }
@@ -44,7 +74,8 @@ class MahjongEngine(initialRound: Int = 1, private val random: Random = Random.D
         tiles.firstOrNull { it.id == id1 }?.isRemoved = false
         tiles.firstOrNull { it.id == id2 }?.isRemoved = false
         selectedTileId = null
-        hintPair = null
+        lastSelectOutcome = MahjongSelectOutcome.NONE
+        lastMismatchPair = null
         isWon = false
         return true
     }
@@ -65,86 +96,54 @@ class MahjongEngine(initialRound: Int = 1, private val random: Random = Random.D
     }
 
     fun selectTile(tileId: Int): Boolean {
-        if (isWon) return false
-        val tile = tiles.firstOrNull { it.id == tileId } ?: return false
-        if (!isTileFree(tile)) return false
-
-        hintPair = null
+        lastMismatchPair = null
+        if (isWon) {
+            lastSelectOutcome = MahjongSelectOutcome.NONE
+            return false
+        }
+        val tile = tiles.firstOrNull { it.id == tileId } ?: run {
+            lastSelectOutcome = MahjongSelectOutcome.NONE
+            return false
+        }
+        if (!isTileFree(tile)) {
+            lastSelectOutcome = MahjongSelectOutcome.BLOCKED
+            return false
+        }
 
         val currentSelectedId = selectedTileId
         if (currentSelectedId == null) {
             selectedTileId = tileId
+            lastSelectOutcome = MahjongSelectOutcome.SELECTED
             return true
         } else if (currentSelectedId == tileId) {
-            selectedTileId = null // Deselect
+            selectedTileId = null
+            lastSelectOutcome = MahjongSelectOutcome.DESELECTED
             return true
         } else {
             val first = tiles.firstOrNull { it.id == currentSelectedId }
             if (first != null && first.symbolId == tile.symbolId) {
-                // MATCH! Remove both
                 first.isRemoved = true
                 tile.isRemoved = true
                 undoStack.add(Pair(first.id, tile.id))
                 selectedTileId = null
                 isWon = tiles.all { it.isRemoved }
+                lastSelectOutcome = MahjongSelectOutcome.MATCHED
                 return true
             } else {
-                // Switch selection to new tile
-                selectedTileId = tileId
+                // Wrong pair: clear selection and report mismatch for wobble + wrong SFX
+                lastMismatchPair = Pair(currentSelectedId, tileId)
+                selectedTileId = null
+                lastSelectOutcome = MahjongSelectOutcome.MISMATCH
                 return true
             }
         }
-    }
-
-    fun showHint(): Boolean {
-        if (isWon) return false
-        val pairs = findAvailablePairs()
-        if (pairs.isNotEmpty()) {
-            val p = pairs.random()
-            hintPair = Pair(p.first.id, p.second.id)
-            selectedTileId = p.first.id
-            return true
-        }
-        return false
-    }
-
-    fun shuffleRemaining(): Boolean {
-        if (isWon) return false
-        val remaining = tiles.filter { !it.isRemoved }
-        if (remaining.isEmpty()) return false
-
-        val pairSymbols = remaining.groupBy { it.symbolId }.flatMap { (symbol, group) ->
-            List(group.size / 2) { symbol }
-        }
-        val dealt = MahjongRoundGenerator.dealPairs(remaining, pairSymbols.shuffled(random), random)
-        val symbols = when {
-            dealt != null -> dealt.map { it.symbolId }
-            remaining.size == 2 -> List(2) { remaining.first().symbolId }
-            else -> remaining.map { it.symbolId }.shuffled(random)
-        }
-        var nextSymbol = 0
-        for ((index, tile) in tiles.withIndex()) {
-            if (!tile.isRemoved) {
-                tiles[index] = tile.copy(symbolId = symbols[nextSymbol++])
-            }
-        }
-        selectedTileId = null
-        hintPair = null
-        return true
     }
 
     fun getRemainingTilesCount(): Int = tiles.count { !it.isRemoved }
 
-    internal fun finalPairDisplay(): List<MahjongTile>? {
-        val remaining = tiles.filterNot { it.isRemoved }
-        if (remaining.size != 2) return null
-        return remaining.sortedBy { it.id }.mapIndexed { index, tile ->
-            tile.copy(layer = 0, row = 0f, col = index.toFloat())
-        }
-    }
-
     fun toJson(): String {
         val obj = JSONObject()
+        obj.put("stage", currentRound)
         obj.put("level", currentRound)
         obj.put("isWon", isWon)
         val arr = JSONArray()
@@ -165,33 +164,33 @@ class MahjongEngine(initialRound: Int = 1, private val random: Random = Random.D
     fun restoreFromJson(jsonStr: String): Boolean {
         return try {
             val obj = JSONObject(jsonStr)
-            if (obj.getBoolean("isWon")) return false
-            val round = obj.optInt("level", 1).coerceAtLeast(1)
+            if (obj.optBoolean("isWon", false)) return false
+            val stageNum = obj.optInt("stage", obj.optInt("level", 1)).coerceIn(1, MahjongStages.TOTAL_STAGES)
+            currentRound = stageNum
+            difficulty = MahjongStages.getStage(stageNum).difficulty
             val arr = obj.getJSONArray("tiles")
-            val restored = List(arr.length()) { index ->
-                val item = arr.getJSONObject(index)
-                MahjongTile(
-                    id = item.getInt("id"),
-                    symbolId = item.getInt("sym"),
-                    layer = item.getInt("layer"),
-                    row = item.getDouble("r").toFloat(),
-                    col = item.getDouble("c").toFloat(),
-                    isRemoved = item.getBoolean("rem")
+            tiles.clear()
+            for (i in 0 until arr.length()) {
+                val tObj = arr.getJSONObject(i)
+                tiles.add(
+                    MahjongTile(
+                        id = tObj.getInt("id"),
+                        symbolId = tObj.getInt("sym"),
+                        layer = tObj.getInt("layer"),
+                        row = tObj.getDouble("r").toFloat(),
+                        col = tObj.getDouble("c").toFloat(),
+                        isRemoved = tObj.getBoolean("rem")
+                    )
                 )
             }
-            if (restored.isEmpty() || restored.distinctBy { it.id }.size != restored.size) return false
-
-            currentRound = round
-            tiles.clear()
-            tiles.addAll(restored)
             selectedTileId = null
-            hintPair = null
+            lastSelectOutcome = MahjongSelectOutcome.NONE
+            lastMismatchPair = null
             isWon = tiles.all { it.isRemoved }
             undoStack.clear()
             true
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             false
         }
     }
 }
-

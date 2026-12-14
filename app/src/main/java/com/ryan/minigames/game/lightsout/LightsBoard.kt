@@ -4,10 +4,13 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
 import androidx.core.graphics.ColorUtils
+import com.ryan.minigames.MiniGamesApplication
+import com.ryan.minigames.audio.HasCustomTouchSound
 import com.ryan.minigames.ui.common.ArcadeResult
 import com.ryan.minigames.ui.common.PuzzleGridBoard
 
-internal class LightsBoard(context: Context, private val game: LightsGame) : PuzzleGridBoard(context, LightsGame.SIZE) {
+internal class LightsBoard(context: Context, private val game: LightsGame) : PuzzleGridBoard(context, LightsGame.SIZE), HasCustomTouchSound {
+    private val sound by lazy { (context.applicationContext as MiniGamesApplication).soundManager }
     override val result get() = if (game.won) ArcadeResult.WON else ArcadeResult.PLAYING
     override val resultDelay = .90f
     private val changed = FloatArray(25) { Float.NEGATIVE_INFINITY }
@@ -21,10 +24,14 @@ internal class LightsBoard(context: Context, private val game: LightsGame) : Puz
         game.press(index)
         for (i in changed.indices) if (mask and (1 shl i) != 0) changed[i] = elapsed
         if (game.won) {
+            sound.playLightsWin()
             for (i in listOf(6, 12, 18)) {
                 val center = tileRect(i)
                 burst(center.centerX(), center.centerY(), 0xFFFFDD7C.toInt(), 10)
             }
+        } else {
+            val turnedOn = game.bits and (1 shl index) != 0
+            sound.playLightsToggle(turnedOn)
         }
         onProgress?.invoke()
     }

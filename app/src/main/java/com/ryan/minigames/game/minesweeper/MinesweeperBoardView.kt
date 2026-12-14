@@ -7,12 +7,16 @@ import android.util.AttributeSet
 import android.view.GestureDetector
 import android.view.MotionEvent
 import android.view.View
+import com.ryan.minigames.MiniGamesApplication
+import com.ryan.minigames.audio.HasCustomTouchSound
 
 class MinesweeperBoardView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0
-) : View(context, attrs, defStyleAttr) {
+) : View(context, attrs, defStyleAttr), HasCustomTouchSound {
+
+    private val sound by lazy { (context.applicationContext as MiniGamesApplication).soundManager }
 
     var engine: MinesweeperEngine? = null
         set(value) {
@@ -46,21 +50,44 @@ class MinesweeperBoardView @JvmOverloads constructor(
         val board = eng.board
         val previous = board.flatMap { line -> line.map { it.state } }
         val status = eng.status
+        val wasFirstTap = !eng.firstTapDone
         action()
         if (eng.board !== board) return
 
         val solved = status != MinesweeperGameStatus.WON && eng.status == MinesweeperGameStatus.WON
+        val exploded = status != MinesweeperGameStatus.LOST && eng.status == MinesweeperGameStatus.LOST
         val now = SystemClock.uptimeMillis()
+        var newlyRevealed = 0
+        var newlyFlagged = 0
+        var newlyUnflagged = 0
+
         for (line in board) {
             for (cell in line) {
                 val index = cell.row * eng.cols + cell.col
                 val state = previous[index]
+                if (state != cell.state) {
+                    when {
+                        cell.state == CellState.REVEALED -> newlyRevealed++
+                        cell.state == CellState.FLAGGED -> newlyFlagged++
+                        state == CellState.FLAGGED && cell.state == CellState.HIDDEN -> newlyUnflagged++
+                    }
+                }
                 if (state == cell.state && !(solved && cell.state == CellState.REVEALED)) continue
                 val distance = kotlin.math.abs(cell.row - row) + kotlin.math.abs(cell.col - col)
                 effectStarts[index] = now + (distance * 22L).coerceAtMost(150L)
                 previousStates[index] = state
             }
         }
+
+        when {
+            exploded -> sound.playMsBomb()
+            solved -> sound.playMsWin()
+            newlyFlagged > 0 -> sound.playMsFlag(placed = true)
+            newlyUnflagged > 0 -> sound.playMsFlag(placed = false)
+            newlyRevealed >= 3 || (wasFirstTap && newlyRevealed > 0) -> sound.playMsCascade()
+            newlyRevealed > 0 -> sound.playMsReveal()
+        }
+
         invalidate()
     }
 

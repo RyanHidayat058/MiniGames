@@ -98,12 +98,40 @@ class SudokuGameFragment : Fragment() {
         // Number Pad Click Listeners
         for (i in 1..9) {
             numButtons[i - 1].setOnClickListener {
-                viewModel.inputNumber(i)
+                val engine = viewModel.engine
+                val sound = MiniGamesApplication.instance.soundManager
+                if (engine == null || !engine.canEnterNumber) {
+                    viewModel.inputNumber(i)
+                    return@setOnClickListener
+                }
+                if (engine.isPencilMode) {
+                    sound.playKsTap(isNote = true)
+                    viewModel.inputNumber(i)
+                } else {
+                    val oldMistakes = engine.mistakes
+                    val oldStatus = engine.status
+                    val idx = engine.selectedRow * 9 + engine.selectedCol
+                    val oldVal = engine.cells[idx].value
+                    val oldErr = engine.cells[idx].isError
+                    viewModel.inputNumber(i)
+                    when {
+                        engine.status == SudokuGameStatus.WON && oldStatus != SudokuGameStatus.WON ->
+                            sound.playKsWin()
+                        engine.mistakes > oldMistakes ->
+                            sound.playKsWrong()
+                        engine.lastCompletedStructureCount >= 1 && (oldVal != i || oldErr) ->
+                            sound.playKsUnitComplete(engine.lastCompletedStructureCount)
+                        engine.cells[idx].value == i && !engine.cells[idx].isError && (oldVal != i || oldErr) ->
+                            sound.playKsCorrect()
+                        else -> sound.playKsTap()
+                    }
+                }
             }
         }
 
         // Cell Selection from Canvas View
         binding.sudokuBoardView.onCellSelectedListener = { r, c ->
+            MiniGamesApplication.instance.soundManager.playKsTap()
             viewModel.selectCell(r, c)
         }
 
@@ -118,15 +146,30 @@ class SudokuGameFragment : Fragment() {
         })
 
         binding.btnEraser.setOnClickListener {
+            MiniGamesApplication.instance.soundManager.playKsTap()
             viewModel.erase()
         }
 
         binding.btnPencil.setOnClickListener {
+            MiniGamesApplication.instance.soundManager.playKsTap()
             viewModel.togglePencilMode()
         }
 
         binding.btnHint.setOnClickListener {
+            val engine = viewModel.engine
+            val oldStatus = engine?.status
+            val oldHints = engine?.hintsUsed ?: 0
             viewModel.useHint()
+            if (engine != null && engine.hintsUsed > oldHints) {
+                val sound = MiniGamesApplication.instance.soundManager
+                when {
+                    engine.status == SudokuGameStatus.WON && oldStatus != SudokuGameStatus.WON ->
+                        sound.playKsWin()
+                    engine.lastCompletedStructureCount >= 1 ->
+                        sound.playKsUnitComplete(engine.lastCompletedStructureCount)
+                    else -> sound.playKsCorrect()
+                }
+            }
         }
 
         binding.btnPause.setOnClickListener {

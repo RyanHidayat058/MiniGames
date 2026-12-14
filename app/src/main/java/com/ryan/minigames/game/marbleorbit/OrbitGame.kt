@@ -52,27 +52,54 @@ internal class OrbitTrack(points: List<OrbitPoint>) {
 
 internal data class OrbitMap(val cannon: OrbitPoint, val tracks: List<OrbitTrack>)
 
-internal fun orbitMap(stage: Int, entrances: Int, seed: Long = stage.toLong()): OrbitMap {
+internal fun orbitMap(
+    stage: Int,
+    entrances: Int,
+    seed: Long = stage.toLong(),
+    isSpiralBoss: Boolean = false
+): OrbitMap {
     val random = Random(seed)
     val fullTurn = (2 * PI).toFloat()
-    val center = OrbitPoint(.47f + random.nextFloat() * .06f, .47f + random.nextFloat() * .06f)
+    val center = if (isSpiralBoss) {
+        OrbitPoint(0.50f, 0.50f)
+    } else {
+        OrbitPoint(.47f + random.nextFloat() * .06f, .47f + random.nextFloat() * .06f)
+    }
     val rotation = random.nextFloat() * fullTurn
     val tracks = List(entrances) { lane ->
-        val from = rotation + fullTurn * lane / entrances
-        val sweep = if (entrances == 1) .76f + random.nextFloat() * .10f
-            else .437f + random.nextFloat() * .022f
-        val phase = random.nextFloat() * fullTurn
-        val lobes = random.nextInt(1, 4)
-        val amplitude = .016f + random.nextFloat() * .037f
-        val depth = .345f + random.nextFloat() * .028f
-        val points = List(13) { index ->
-            val t = index / 12f
-            val angle = from + sweep * fullTurn * t
-            val radius = (depth + sin(t * fullTurn * lobes + phase) * amplitude +
-                (random.nextFloat() - .5f) * .016f).coerceIn(.31f, .412f)
-            center + OrbitPoint(cos(angle), sin(angle)) * radius
+        if (isSpiralBoss) {
+            // Winding double-spiral track: coils smoothly inward from outer rim toward center jet while staying clear of jet
+            val from = rotation + fullTurn * lane / entrances
+            val sweep = 0.90f + (stage / 100f) * 0.20f // 0.92..1.10 full turns per lane!
+            val lobes = 2 + (stage / 30)
+            val phase = random.nextFloat() * fullTurn
+            val pointCount = 19
+            val points = List(pointCount) { index ->
+                val t = index / (pointCount - 1f)
+                val angle = from + sweep * fullTurn * t
+                val baseRadius = 0.435f - 0.195f * t // spirals from 0.435 down to 0.240
+                val wave = sin(t * fullTurn * lobes + phase) * 0.016f
+                val radius = (baseRadius + wave).coerceIn(0.225f, 0.445f)
+                center + OrbitPoint(cos(angle), sin(angle)) * radius
+            }
+            OrbitTrack(points)
+        } else {
+            val from = rotation + fullTurn * lane / entrances
+            val sweep = if (entrances == 1) .76f + random.nextFloat() * .10f
+                else .437f + random.nextFloat() * .022f
+            val phase = random.nextFloat() * fullTurn
+            val lobes = random.nextInt(1, 4)
+            val amplitude = .016f + random.nextFloat() * .037f
+            val depth = .345f + random.nextFloat() * .028f
+            val points = List(13) { index ->
+                val t = index / 12f
+                val angle = from + sweep * fullTurn * t
+                val radius = (depth + sin(t * fullTurn * lobes + phase) * amplitude +
+                    (random.nextFloat() - .5f) * .016f).coerceIn(.31f, .412f)
+                center + OrbitPoint(cos(angle), sin(angle)) * radius
+            }
+            OrbitTrack(if (random.nextBoolean()) points else points.asReversed())
         }
-        OrbitTrack(if (random.nextBoolean()) points else points.asReversed())
     }
     return OrbitMap(center, tracks)
 }
@@ -99,16 +126,28 @@ internal class OrbitGame(
     val stage: Int,
     val entrances: Int,
     private val random: Random = Random.Default,
-    val mapSeed: Long = random.nextLong()
+    val mapSeed: Long = random.nextLong(),
+    val stageConfig: OrbitStageConfig? = null
 ) {
     companion object {
         const val SPACING = .063f
         const val RADIUS = .028f
         private const val CONTACT = SPACING + .009f
         const val COLORS = 4
+
+        fun forStage(stageNumber: Int, random: Random = Random.Default): OrbitGame {
+            val cfg = OrbitStages.getStage(stageNumber)
+            return OrbitGame(
+                stage = cfg.stageNumber,
+                entrances = cfg.entrances,
+                random = random,
+                mapSeed = cfg.mapSeed,
+                stageConfig = cfg
+            )
+        }
     }
 
-    val map = orbitMap(stage, entrances, mapSeed)
+    val map = orbitMap(stage, entrances, mapSeed, isSpiralBoss = stageConfig?.isSpiralBoss == true)
     val lanes = map.tracks.map { OrbitLane(it, initialChain()) }
     val ballsLeft: Int get() = lanes.sumOf { it.balls.size }
     var shot: OrbitShot? = null
@@ -122,6 +161,9 @@ internal class OrbitGame(
     var bestCombo = 0
         private set
     private var combo = 0
+    val currentCombo: Int get() = combo
+    var lastStepInserted: Boolean = false
+        private set
     var ammo = chooseColor()
         private set
     var nextAmmo = chooseColor()
@@ -145,9 +187,10 @@ internal class OrbitGame(
     }
 
     fun advance(dt: Float): List<OrbitPop> {
+        lastStepInserted = false
         if (result != ArcadeResult.PLAYING || dt <= 0f) return emptyList()
         val pops = mutableListOf<OrbitPop>()
-        val speed = .034f + minOf(stage, 8) * .002f
+        val speed = stageConfig?.speed ?: (.034f + minOf(stage, 8) * .002f)
         for (lane in lanes) {
             val balls = lane.balls
             for (ball in balls) {
@@ -192,6 +235,7 @@ internal class OrbitGame(
             val lane = hitLane
             if (lane != null) {
                 insert(lane, hitIndex, flying.color, start + step * firstTime, pops)
+                lastStepInserted = true
                 finishShot()
             } else if (end.x !in -.05f..1.05f || end.y !in -.05f..1.05f) {
                 finishShot()
@@ -334,7 +378,7 @@ internal class OrbitGame(
     }
 
     private fun initialChain(): MutableList<OrbitBall> {
-        val count = if (entrances == 2) 13 + minOf(stage, 5) else 21 + minOf(stage, 5)
+        val count = stageConfig?.ballsPerLane ?: (if (entrances == 2) 13 + minOf(stage, 5) else 21 + minOf(stage, 5))
         return buildList {
             var color = -1
             while (size < count) {

@@ -29,4 +29,18 @@ class ShikakuGameTest {
             assertEquals(game.clueCount,game.rectangles.size)
         }
     }
+
+    @Test fun all100StagesAreUniqueAndValid() {
+        val seen = HashSet<String>()
+        for (stage in 1..ShikakuStages.TOTAL_STAGES) {
+            val spec = ShikakuStages.get(stage)
+            assertEquals(spec.size * spec.size, spec.clues.size)
+            assertEquals(spec.size * spec.size, spec.clues.sum())
+            val key = "${spec.size}:" + spec.clues.joinToString(",")
+            assertTrue("Duplicate Shikaku stage $stage", seen.add(key))
+            val game = ShikakuGame.forStage(stage)
+            assertEquals(stage, game.stageNumber)
+            assertTrue(game.clueCount >= 2)
+        }
+    }
 }

@@ -10,6 +10,8 @@ import android.view.animation.Interpolator
 import android.view.animation.LinearInterpolator
 import android.view.animation.OvershootInterpolator
 import androidx.core.animation.doOnEnd
+import com.ryan.minigames.MiniGamesApplication
+import com.ryan.minigames.audio.HasCustomTouchSound
 import kotlin.math.PI
 import kotlin.math.min
 import kotlin.math.sin
@@ -19,7 +21,9 @@ class KillerSudokuBoardView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0
-) : View(context, attrs, defStyleAttr) {
+) : View(context, attrs, defStyleAttr), HasCustomTouchSound {
+
+    private val sound by lazy { (context.applicationContext as MiniGamesApplication).soundManager }
 
     var engine: KillerSudokuEngine? = null
         set(value) {
@@ -406,6 +410,7 @@ class KillerSudokuBoardView @JvmOverloads constructor(
         if (event.action == MotionEvent.ACTION_DOWN) {
             if (row in 0 until 9 && col in 0 until 9) {
                 eng.selectCell(row, col)
+                sound.playKsTap(isNote = false)
                 val cage = eng.getCageFor(row, col)
                 val currentSum = cage?.cells?.sumOf { eng.getCell(it.first, it.second)?.value ?: 0 } ?: 0
                 onCageSelectedListener?.invoke(cage, currentSum)

@@ -1,4 +1,4 @@
-﻿package com.ryan.minigames.game.sandsort
+package com.ryan.minigames.game.sandsort
 
 import com.ryan.minigames.game.sandsort.SandBottle
 import com.ryan.minigames.game.sandsort.SandSortEngine
@@ -95,6 +95,23 @@ class SandSortEngineTest {
         )
         // Trigger check
         assertTrue(engine.bottles.all { it.isEmpty() || it.isCompleted() })
+    }
+
+    @Test
+    fun all100StagesAreUniqueAndValid() {
+        val seen = HashSet<String>()
+        val engine = SandSortEngine()
+        for (stage in 1..SandSortStages.TOTAL_STAGES) {
+            engine.startStage(stage)
+            assertEquals(stage, engine.currentStage)
+            val key = engine.bottles.joinToString("|") { it.layers.joinToString(",") }
+            assertTrue("Duplicate stage $stage", seen.add(key))
+            assertEquals(2, engine.bottles.count { it.isEmpty() })
+            assertTrue("Stage $stage has pre-completed bottle", engine.bottles.none { it.isCompleted() })
+            val colorCounts = engine.bottles.flatMap { it.layers }.groupingBy { it }.eachCount()
+            assertEquals(engine.totalBottles - 2, colorCounts.size)
+            assertTrue(colorCounts.values.all { it == 4 })
+        }
     }
 }
 

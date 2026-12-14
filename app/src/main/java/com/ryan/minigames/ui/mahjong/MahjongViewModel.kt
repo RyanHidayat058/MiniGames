@@ -4,6 +4,7 @@ import androidx.lifecycle.*
 import com.ryan.minigames.MiniGamesApplication
 import com.ryan.minigames.data.preferences.GamePreferences
 import com.ryan.minigames.game.mahjong.MahjongEngine
+import com.ryan.minigames.game.mahjong.MahjongStages
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
@@ -22,17 +23,28 @@ class MahjongViewModel(
 
     private var isRestored = false
     private var victoryRecorded = false
+    private var isInitialized = false
 
-    init {
+    fun initializeStage(stageNumber: Int, continueExisting: Boolean) {
+        if (isInitialized && continueExisting) return
+        isInitialized = true
+        victoryRecorded = false
+        _gameWonEvent.value = null
+
         viewModelScope.launch {
-            val savedRound = preferences.mahjongLevel.firstOrNull() ?: 1
-            val savedState = preferences.mahjongSavedState.firstOrNull()
-
-            if (!savedState.isNullOrEmpty() && engine.restoreFromJson(savedState)) {
-                // Restored successfully
-            } else {
-                engine.loadRound(savedRound)
-                preferences.saveMahjongSavedState(engine.toJson())
+            var restored = false
+            if (continueExisting) {
+                val savedState = preferences.mahjongSavedState.firstOrNull()
+                if (!savedState.isNullOrEmpty()) {
+                    val ok = engine.restoreFromJson(savedState)
+                    if (ok && engine.currentRound == stageNumber) {
+                        restored = true
+                    }
+                }
+            }
+            if (!restored) {
+                engine.loadStage(stageNumber)
+                preferences.saveMahjongSavedState(null)
             }
             isRestored = true
             _engineState.value = engine
@@ -48,53 +60,58 @@ class MahjongViewModel(
     private fun recordVictory() {
         if (victoryRecorded) return
         victoryRecorded = true
-        val next = engine.currentRound + 1
+        val stageNum = engine.currentRound
+        val next = (stageNum + 1).coerceAtMost(MahjongStages.TOTAL_STAGES)
         val pairs = engine.tiles.size / 2
         val app = MiniGamesApplication.instance
         app.applicationScope.launch(start = CoroutineStart.UNDISPATCHED) {
+            preferences.saveMahjongCompletedStage(stageNum)
+            preferences.saveMahjongSavedState(null)
             preferences.finishMahjongRound(next, pairs)
             app.authAndSocialRepository.syncCurrentStreakToCloud()
         }
         _gameWonEvent.value = true
     }
 
-    fun showHint() {
-        if (engine.showHint()) {
-            _engineState.value = engine
-        }
-    }
-
-    fun shuffle() {
-        if (engine.shuffleRemaining()) {
+    fun undo() {
+        if (engine.undo()) {
             _engineState.value = engine
             saveCurrentState()
         }
     }
 
-    fun nextRound() {
-        val next = engine.currentRound + 1
-        engine.loadRound(next)
-        resetVictory()
+    fun restartStage() {
+        engine.restart()
+        victoryRecorded = false
+        _gameWonEvent.value = null
         _engineState.value = engine
-        saveCurrentState()
-        viewModelScope.launch {
-            preferences.saveMahjongLevel(next)
+        MiniGamesApplication.instance.applicationScope.launch(start = CoroutineStart.UNDISPATCHED) {
+            preferences.saveMahjongSavedState(null)
         }
+    }
+
+    fun nextStage() {
+        val next = if (engine.currentRound < MahjongStages.TOTAL_STAGES) engine.currentRound + 1 else 1
+        engine.loadStage(next)
+        victoryRecorded = false
+        _gameWonEvent.value = null
+        _engineState.value = engine
+        MiniGamesApplication.instance.applicationScope.launch(start = CoroutineStart.UNDISPATCHED) {
+            preferences.saveMahjongSavedState(null)
+        }
+    }
+
+    fun clearGameWonEvent() {
+        _gameWonEvent.value = null
     }
 
     fun saveCurrentState() {
         if (!isRestored) return
-        if (!engine.isWon) {
+        if (!engine.isWon && engine.tiles.any { it.isRemoved }) {
             val json = engine.toJson()
             MiniGamesApplication.instance.applicationScope.launch(start = CoroutineStart.UNDISPATCHED) {
                 preferences.saveMahjongSavedState(json)
             }
         }
     }
-
-    private fun resetVictory() {
-        victoryRecorded = false
-        _gameWonEvent.value = false
-    }
 }
-

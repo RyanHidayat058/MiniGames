@@ -33,16 +33,32 @@
             app:strokeColor="@color/border_color"
             app:strokeWidth="2.5dp" />
 
-        <TextView
+        <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
+            android:layout_marginStart="12dp"
             android:layout_marginEnd="6dp"
             android:layout_weight="1"
-            android:fontFamily="sans-serif-black"
-            android:text="MAHJONG"
-            android:textColor="@color/text_primary"
-            android:textSize="18sp" />
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-black"
+                android:text="MAHJONG"
+                android:textColor="@color/text_primary"
+                android:textSize="18sp" />
+
+            <TextView
+                android:id="@+id/tv_stage_badge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:fontFamily="sans-serif-bold"
+                android:text="Stage 1 • Mudah"
+                android:textColor="@color/text_primary"
+                android:textSize="12sp" />
+        </LinearLayout>
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_guide"
@@ -68,7 +84,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="14dp"
+        android:layout_marginTop="12dp"
         android:baselineAligned="false"
         android:orientation="horizontal">
 
@@ -83,13 +99,13 @@
             android:paddingStart="6dp"
             android:paddingTop="8dp"
             android:paddingEnd="10dp"
-            android:paddingBottom="12dp">
+            android:paddingBottom="10dp">
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="sans-serif-bold"
-                android:text="SISA UBIN"
+                android:text="SISA KARTU"
                 android:textColor="@color/text_primary"
                 android:textSize="11sp" />
 
@@ -114,7 +130,7 @@
             android:paddingStart="6dp"
             android:paddingTop="8dp"
             android:paddingEnd="10dp"
-            android:paddingBottom="12dp">
+            android:paddingBottom="10dp">
 
             <TextView
                 android:layout_width="wrap_content"
@@ -139,7 +155,7 @@
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="16dp"
+        android:layout_marginTop="12dp"
         android:layout_weight="1">
 
         <com.ryan.minigames.game.mahjong.MahjongBoardView
@@ -149,42 +165,37 @@
             android:layout_gravity="center" />
     </FrameLayout>
 
-    <!-- Action Buttons -->
+    <!-- Action Buttons: Undo & Restart only (no Shuffle / no Hint) -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
+        android:layout_marginTop="10dp"
         android:orientation="horizontal">
 
         <com.google.android.material.button.MaterialButton
-            android:id="@+id/btn_hint"
+            android:id="@+id/btn_undo"
             android:layout_width="0dp"
             android:layout_height="48dp"
             android:layout_marginEnd="10dp"
             android:layout_weight="1"
             android:fontFamily="sans-serif-black"
-            android:text="HINT"
+            android:text="BATAL (UNDO)"
             android:textColor="@color/text_primary"
-            android:textSize="11sp"
-            app:backgroundTint="@color/mahjong_action_fill"
+            android:textSize="12sp"
+            app:backgroundTint="@color/surface"
             app:cornerRadius="12dp"
-            app:icon="@drawable/ic_hint"
-            app:iconGravity="textStart"
-            app:iconPadding="6dp"
-            app:iconSize="18dp"
-            app:iconTint="@color/text_primary"
             app:strokeColor="@color/border_color"
             app:strokeWidth="2.5dp" />
 
         <com.google.android.material.button.MaterialButton
-            android:id="@+id/btn_shuffle"
+            android:id="@+id/btn_restart"
             android:layout_width="0dp"
             android:layout_height="48dp"
             android:layout_weight="1"
             android:fontFamily="sans-serif-black"
-            android:text="ACAK"
+            android:text="ULANG STAGE"
             android:textColor="@color/text_primary"
-            android:textSize="11sp"
+            android:textSize="12sp"
             app:backgroundTint="@color/mahjong_action_fill"
             app:cornerRadius="12dp"
             app:strokeColor="@color/border_color"
@@ -193,4 +204,3 @@
     </LinearLayout>
 
 </LinearLayout>
-

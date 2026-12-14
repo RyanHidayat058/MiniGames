@@ -4,49 +4,21 @@ import android.content.Context
 import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.media.SoundPool
+import androidx.annotation.RawRes
 import com.ryan.minigames.R
 
 class SoundManager(private val context: Context) {
 
+    private data class PendingPlay(val rate: Float, val gain: Float)
+
     private var soundPool: SoundPool? = null
     private var sfxUiClickId: Int = 0
-    private var sfxSelectId: Int = 0
-    private var sfxTrayId: Int = 0
-    private var sfxPlaceId: Int = 0
-    private var sfxColorCompleteId: Int = 0
-    private var sfxStageCleanId: Int = 0
-    private var sfxBbPickupId: Int = 0
-    private var sfxBbPlaceId: Int = 0
-    private var sfxBbClearId: Int = 0
-    private var sfxBpMoveId: Int = 0
-    private var sfxBpRotateId: Int = 0
-    private var sfxBpLockId: Int = 0
-    private var sfxBpClearId: Int = 0
-    private var sfxBpRiseId: Int = 0
-    private var sfxCrRotateId: Int = 0
-    private var sfxCrWinId: Int = 0
-    private var sfxCmFlipId: Int = 0
-    private var sfxCmMatchId: Int = 0
-    private var sfxCmMismatchId: Int = 0
-    private var sfxCmWinId: Int = 0
-    private var sfxDinoJumpId: Int = 0
-    private var sfxDinoDuckId: Int = 0
-    private var sfxDinoCrashId: Int = 0
-    private var sfxFlappyWindId: Int = 0
-    private var sfxFlappyScoreId: Int = 0
-    private var sfxFlappyCrashId: Int = 0
-    private var sfxFfStepId: Int = 0
-    private var sfxFfConnectId: Int = 0
-    private var sfxFfWinId: Int = 0
-    private var sfxFsSliceId: Int = 0
-    private var sfxFsBombId: Int = 0
-    private var sfxG24PickupId: Int = 0
-    private var sfxG24PlaceId: Int = 0
-    private var sfxG24WrongId: Int = 0
-    private var sfxG24WinId: Int = 0
-    private var sfxHashiBridgeId: Int = 0
-    private var sfxHashiWinId: Int = 0
-    private val loadedIds = HashSet<Int>()
+    private val loadedSampleIds = HashSet<Int>()
+
+    // Lazy LRU cache for in-game SFX: RawRes -> sampleId (keeps SoundPool memory well under 1 MB)
+    private val resToSampleId = LinkedHashMap<Int, Int>(16, 0.75f, true)
+    private val sampleIdToRes = HashMap<Int, Int>()
+    private val pendingPlays = HashMap<Int, PendingPlay>()
 
     private var bgmPlayer: MediaPlayer? = null
     private var isInForeground = false
@@ -67,6 +39,10 @@ class SoundManager(private val context: Context) {
     var bgmMuted: Boolean = false
         private set
 
+    companion object {
+        private const val MAX_CACHED_GAME_SFX = 12
+    }
+
     init {
         val attrs = AudioAttributes.Builder()
             .setUsage(AudioAttributes.USAGE_GAME)
@@ -77,48 +53,27 @@ class SoundManager(private val context: Context) {
             .setMaxStreams(6)
             .setAudioAttributes(attrs)
             .build().apply {
-                setOnLoadCompleteListener { _, sampleId, status ->
+                setOnLoadCompleteListener { pool, sampleId, status ->
                     if (status == 0) {
-                        loadedIds.add(sampleId)
+                        val pending: PendingPlay?
+                        synchronized(this@SoundManager) {
+                            loadedSampleIds.add(sampleId)
+                            pending = pendingPlays.remove(sampleId)
+                        }
+                        if (pending != null && !sfxMuted && sfxVolume > 0.001f) {
+                            val vol = (sfxVolume * pending.gain).coerceIn(0f, 1f)
+                            pool.play(sampleId, vol, vol, 1, 0, pending.rate.coerceIn(0.6f, 1.8f))
+                        }
+                    } else {
+                        synchronized(this@SoundManager) {
+                            pendingPlays.remove(sampleId)
+                            val resId = sampleIdToRes.remove(sampleId)
+                            if (resId != null) resToSampleId.remove(resId)
+                        }
                     }
                 }
+                // Preload only the tiny global UI click (~5 KB); all game SFX load lazily on demand
                 sfxUiClickId = load(context, R.raw.sfx_ui_click, 1)
-                sfxSelectId = load(context, R.raw.sfx_bead_select, 1)
-                sfxTrayId = load(context, R.raw.sfx_bead_tray, 1)
-                sfxPlaceId = load(context, R.raw.sfx_bead_place, 1)
-                sfxColorCompleteId = load(context, R.raw.sfx_color_complete, 1)
-                sfxStageCleanId = load(context, R.raw.sfx_stage_clean, 1)
-                sfxBbPickupId = load(context, R.raw.sfx_bb_pickup, 1)
-                sfxBbPlaceId = load(context, R.raw.sfx_bb_place, 1)
-                sfxBbClearId = load(context, R.raw.sfx_bb_clear, 1)
-                sfxBpMoveId = load(context, R.raw.sfx_bp_move, 1)
-                sfxBpRotateId = load(context, R.raw.sfx_bp_rotate, 1)
-                sfxBpLockId = load(context, R.raw.sfx_bp_lock, 1)
-                sfxBpClearId = load(context, R.raw.sfx_bp_clear, 1)
-                sfxBpRiseId = load(context, R.raw.sfx_bp_rise, 1)
-                sfxCrRotateId = load(context, R.raw.sfx_cr_rotate, 1)
-                sfxCrWinId = load(context, R.raw.sfx_cr_win, 1)
-                sfxCmFlipId = load(context, R.raw.sfx_cm_flip, 1)
-                sfxCmMatchId = load(context, R.raw.sfx_cm_match, 1)
-                sfxCmMismatchId = load(context, R.raw.sfx_cm_mismatch, 1)
-                sfxCmWinId = load(context, R.raw.sfx_cm_win, 1)
-                sfxDinoJumpId = load(context, R.raw.sfx_dino_jump, 1)
-                sfxDinoDuckId = load(context, R.raw.sfx_dino_duck, 1)
-                sfxDinoCrashId = load(context, R.raw.sfx_dino_crash, 1)
-                sfxFlappyWindId = load(context, R.raw.sfx_flappy_wind, 1)
-                sfxFlappyScoreId = load(context, R.raw.sfx_flappy_score, 1)
-                sfxFlappyCrashId = load(context, R.raw.sfx_flappy_crash, 1)
-                sfxFfStepId = load(context, R.raw.sfx_ff_step, 1)
-                sfxFfConnectId = load(context, R.raw.sfx_ff_connect, 1)
-                sfxFfWinId = load(context, R.raw.sfx_ff_win, 1)
-                sfxFsSliceId = load(context, R.raw.sfx_fs_slice, 1)
-                sfxFsBombId = load(context, R.raw.sfx_fs_bomb, 1)
-                sfxG24PickupId = load(context, R.raw.sfx_g24_pickup, 1)
-                sfxG24PlaceId = load(context, R.raw.sfx_g24_place, 1)
-                sfxG24WrongId = load(context, R.raw.sfx_g24_wrong, 1)
-                sfxG24WinId = load(context, R.raw.sfx_g24_win, 1)
-                sfxHashiBridgeId = load(context, R.raw.sfx_hashi_bridge, 1)
-                sfxHashiWinId = load(context, R.raw.sfx_hashi_win, 1)
             }
     }
 
@@ -150,6 +105,29 @@ class SoundManager(private val context: Context) {
         }
     }
 
+    /**
+     * Unloads all cached in-game SFX from SoundPool memory (e.g. when returning to Dashboard),
+     * keeping only the lightweight global UI click sound loaded.
+     */
+    fun unloadGameSfx() {
+        val pool = soundPool ?: return
+        val toUnload: List<Int>
+        synchronized(this) {
+            if (resToSampleId.isEmpty()) return
+            toUnload = resToSampleId.values.toList()
+            resToSampleId.clear()
+            sampleIdToRes.clear()
+            pendingPlays.clear()
+            loadedSampleIds.removeAll(toUnload.toSet())
+        }
+        for (sampleId in toUnload) {
+            try {
+                pool.unload(sampleId)
+            } catch (_: Exception) {
+            }
+        }
+    }
+
     private fun applyBgmState() {
         val effectiveVol = if (bgmMuted) 0f else bgmVolume
         if (!isInForeground || effectiveVol <= 0.001f) {
@@ -164,7 +142,7 @@ class SoundManager(private val context: Context) {
 
         try {
             if (bgmPlayer == null) {
-                bgmPlayer = MediaPlayer.create(context, R.raw.bgm_classy_lounge)?.apply {
+                bgmPlayer = MediaPlayer.create(context, R.raw.bgm_usagiflap)?.apply {
                     isLooping = true
                     setVolume(effectiveVol, effectiveVol)
                 }
@@ -178,157 +156,123 @@ class SoundManager(private val context: Context) {
         }
     }
 
-    private fun playSfx(soundId: Int, rate: Float = 1.0f, gain: Float = 1.0f) {
+    private fun playRes(@RawRes resId: Int, rate: Float = 1.0f, gain: Float = 1.0f) {
         if (sfxMuted || sfxVolume <= 0.001f) return
-        if (soundId == 0 || soundId !in loadedIds) return
-        val vol = (sfxVolume * gain).coerceIn(0f, 1f)
-        soundPool?.play(soundId, vol, vol, 1, 0, rate.coerceIn(0.6f, 1.8f))
+        val pool = soundPool ?: return
+
+        val readySampleId: Int?
+        var evictedSampleId: Int? = null
+        synchronized(this) {
+            val existing = resToSampleId[resId]
+            if (existing != null) {
+                if (existing in loadedSampleIds) {
+                    readySampleId = existing
+                } else {
+                    pendingPlays[existing] = PendingPlay(rate, gain)
+                    readySampleId = null
+                }
+            } else {
+                if (resToSampleId.size >= MAX_CACHED_GAME_SFX) {
+                    val oldestEntry = resToSampleId.entries.iterator().next()
+                    evictedSampleId = oldestEntry.value
+                    resToSampleId.remove(oldestEntry.key)
+                    sampleIdToRes.remove(oldestEntry.value)
+                    loadedSampleIds.remove(oldestEntry.value)
+                    pendingPlays.remove(oldestEntry.value)
+                }
+                val newId = pool.load(context, resId, 1)
+                if (newId != 0) {
+                    resToSampleId[resId] = newId
+                    sampleIdToRes[newId] = resId
+                    pendingPlays[newId] = PendingPlay(rate, gain)
+                }
+                readySampleId = null
+            }
+        }
+
+        evictedSampleId?.let { id ->
+            try {
+                pool.unload(id)
+            } catch (_: Exception) {
+            }
+        }
+
+        if (readySampleId != null) {
+            val vol = (sfxVolume * gain).coerceIn(0f, 1f)
+            pool.play(readySampleId, vol, vol, 1, 0, rate.coerceIn(0.6f, 1.8f))
+        }
     }
 
     fun playUiClick() {
-        playSfx(sfxUiClickId, rate = 1.0f, gain = 0.72f)
+        if (sfxMuted || sfxVolume <= 0.001f) return
+        val pool = soundPool ?: return
+        val isReady = synchronized(this) { sfxUiClickId != 0 && sfxUiClickId in loadedSampleIds }
+        if (!isReady) return
+        val vol = (sfxVolume * 0.72f).coerceIn(0f, 1f)
+        pool.play(sfxUiClickId, vol, vol, 1, 0, 1.0f)
     }
 
-    fun playBeadSelect() {
-        playSfx(sfxSelectId, rate = 1.0f, gain = 0.85f)
-    }
-
-    fun playBeadTray() {
-        playSfx(sfxTrayId, rate = 1.0f, gain = 0.85f)
-    }
-
+    fun playBeadSelect() = playRes(R.raw.sfx_bead_select, rate = 1.0f, gain = 0.85f)
+    fun playBeadTray() = playRes(R.raw.sfx_bead_tray, rate = 1.0f, gain = 0.85f)
     fun playBeadPlace(streakStep: Int = 0) {
         val rate = 1.0f + (streakStep.coerceIn(0, 10) * 0.025f)
-        playSfx(sfxPlaceId, rate = rate, gain = 0.95f)
+        playRes(R.raw.sfx_bead_place, rate = rate, gain = 0.95f)
     }
+    fun playColorComplete() = playRes(R.raw.sfx_color_complete, rate = 1.0f, gain = 1.0f)
+    fun playStageClean() = playRes(R.raw.sfx_stage_clean, rate = 1.0f, gain = 1.0f)
 
-    fun playColorComplete() {
-        playSfx(sfxColorCompleteId, rate = 1.0f, gain = 1.0f)
-    }
-
-    fun playStageClean() {
-        playSfx(sfxStageCleanId, rate = 1.0f, gain = 1.0f)
-    }
-
-    fun playBlockPickup() {
-        playSfx(sfxBbPickupId, rate = 1.0f, gain = 0.85f)
-    }
-
-    fun playBlockPlace() {
-        playSfx(sfxBbPlaceId, rate = 1.0f, gain = 0.92f)
-    }
-
+    fun playBlockPickup() = playRes(R.raw.sfx_bb_pickup, rate = 1.0f, gain = 0.85f)
+    fun playBlockPlace() = playRes(R.raw.sfx_bb_place, rate = 1.0f, gain = 0.92f)
     fun playBlockClear(comboCount: Int = 1) {
-        val rate = (1.0f + (comboCount - 1).coerceIn(0, 6) * 0.06f)
-        playSfx(sfxBbClearId, rate = rate, gain = 1.0f)
+        val rate = 1.0f + (comboCount - 1).coerceIn(0, 6) * 0.06f
+        playRes(R.raw.sfx_bb_clear, rate = rate, gain = 1.0f)
     }
 
-    fun playBpMove() {
-        playSfx(sfxBpMoveId, rate = 1.0f, gain = 0.78f)
-    }
-
-    fun playBpRotate() {
-        playSfx(sfxBpRotateId, rate = 1.0f, gain = 0.85f)
-    }
-
-    fun playBpLock() {
-        playSfx(sfxBpLockId, rate = 1.0f, gain = 0.92f)
-    }
-
+    fun playBpMove() = playRes(R.raw.sfx_bp_move, rate = 1.0f, gain = 0.78f)
+    fun playBpRotate() = playRes(R.raw.sfx_bp_rotate, rate = 1.0f, gain = 0.85f)
+    fun playBpLock() = playRes(R.raw.sfx_bp_lock, rate = 1.0f, gain = 0.92f)
     fun playBpClear(linesCount: Int = 1, chainCount: Int = 1) {
         val boost = ((linesCount - 1).coerceIn(0, 3) + (chainCount - 1).coerceIn(0, 3)) * 0.05f
-        playSfx(sfxBpClearId, rate = 1.0f + boost, gain = 1.0f)
+        playRes(R.raw.sfx_bp_clear, rate = 1.0f + boost, gain = 1.0f)
     }
+    fun playBpRise() = playRes(R.raw.sfx_bp_rise, rate = 1.0f, gain = 0.90f)
 
-    fun playBpRise() {
-        playSfx(sfxBpRiseId, rate = 1.0f, gain = 0.90f)
-    }
+    fun playCrRotate(terminalLit: Boolean = false) =
+        playRes(R.raw.sfx_cr_rotate, rate = if (terminalLit) 1.25f else 1.0f, gain = 0.85f)
+    fun playCrWin() = playRes(R.raw.sfx_cr_win, rate = 1.0f, gain = 1.0f)
 
-    fun playCrRotate(terminalLit: Boolean = false) {
-        playSfx(sfxCrRotateId, rate = if (terminalLit) 1.25f else 1.0f, gain = 0.85f)
-    }
+    fun playCmFlip() = playRes(R.raw.sfx_cm_flip, rate = 1.0f, gain = 0.85f)
+    fun playCmMatch() = playRes(R.raw.sfx_cm_match, rate = 1.0f, gain = 0.95f)
+    fun playCmMismatch() = playRes(R.raw.sfx_cm_mismatch, rate = 1.0f, gain = 0.85f)
+    fun playCmWin() = playRes(R.raw.sfx_cm_win, rate = 1.0f, gain = 1.0f)
 
-    fun playCrWin() {
-        playSfx(sfxCrWinId, rate = 1.0f, gain = 1.0f)
-    }
+    fun playDinoJump() = playRes(R.raw.sfx_dino_jump, rate = 1.0f, gain = 0.88f)
+    fun playDinoDuck() = playRes(R.raw.sfx_dino_duck, rate = 1.0f, gain = 0.80f)
+    fun playDinoCrash() = playRes(R.raw.sfx_dino_crash, rate = 1.0f, gain = 1.0f)
 
-    fun playCmFlip() {
-        playSfx(sfxCmFlipId, rate = 1.0f, gain = 0.85f)
-    }
-
-    fun playCmMatch() {
-        playSfx(sfxCmMatchId, rate = 1.0f, gain = 0.95f)
-    }
-
-    fun playCmMismatch() {
-        playSfx(sfxCmMismatchId, rate = 1.0f, gain = 0.85f)
-    }
-
-    fun playCmWin() {
-        playSfx(sfxCmWinId, rate = 1.0f, gain = 1.0f)
-    }
-
-    fun playDinoJump() {
-        playSfx(sfxDinoJumpId, rate = 1.0f, gain = 0.88f)
-    }
-
-    fun playDinoDuck() {
-        playSfx(sfxDinoDuckId, rate = 1.0f, gain = 0.80f)
-    }
-
-    fun playDinoCrash() {
-        playSfx(sfxDinoCrashId, rate = 1.0f, gain = 1.0f)
-    }
-
-    fun playFlappyWind() {
-        playSfx(sfxFlappyWindId, rate = 1.0f, gain = 0.62f)
-    }
-
-    fun playFlappyScore() {
-        playSfx(sfxFlappyScoreId, rate = 1.0f, gain = 0.72f)
-    }
-
-    fun playFlappyCrash() {
-        playSfx(sfxFlappyCrashId, rate = 1.0f, gain = 0.95f)
-    }
+    fun playFlappyWind() = playRes(R.raw.sfx_flappy_wind, rate = 1.0f, gain = 0.62f)
+    fun playFlappyScore() = playRes(R.raw.sfx_flappy_score, rate = 1.0f, gain = 0.72f)
+    fun playFlappyCrash() = playRes(R.raw.sfx_flappy_crash, rate = 1.0f, gain = 0.95f)
 
     fun playFlowStep(pathLength: Int = 1) {
         val rate = 0.96f + (pathLength.coerceIn(1, 16) - 1) * 0.032f
-        playSfx(sfxFfStepId, rate = rate, gain = 0.60f)
+        playRes(R.raw.sfx_ff_step, rate = rate, gain = 0.60f)
     }
-
-    fun playFlowConnect() {
-        playSfx(sfxFfConnectId, rate = 1.0f, gain = 0.92f)
-    }
-
-    fun playFlowWin() {
-        playSfx(sfxFfWinId, rate = 1.0f, gain = 1.0f)
-    }
+    fun playFlowConnect() = playRes(R.raw.sfx_ff_connect, rate = 1.0f, gain = 0.92f)
+    fun playFlowWin() = playRes(R.raw.sfx_ff_win, rate = 1.0f, gain = 1.0f)
 
     fun playFruitSlice(combo: Int = 1) {
         val rate = 0.98f + (combo - 1).coerceIn(0, 6) * 0.045f
-        playSfx(sfxFsSliceId, rate = rate, gain = 0.88f)
+        playRes(R.raw.sfx_fs_slice, rate = rate, gain = 0.88f)
     }
+    fun playFruitBomb() = playRes(R.raw.sfx_fs_bomb, rate = 1.0f, gain = 1.0f)
 
-    fun playFruitBomb() {
-        playSfx(sfxFsBombId, rate = 1.0f, gain = 1.0f)
-    }
-
-    fun playG24Pickup(isOperator: Boolean = false) {
-        playSfx(sfxG24PickupId, rate = if (isOperator) 1.12f else 1.0f, gain = 0.82f)
-    }
-
-    fun playG24Place(isOperator: Boolean = false) {
-        playSfx(sfxG24PlaceId, rate = if (isOperator) 1.08f else 0.98f, gain = 0.90f)
-    }
-
-    fun playG24Wrong() {
-        playSfx(sfxG24WrongId, rate = 1.0f, gain = 0.92f)
-    }
-
-    fun playG24Win() {
-        playSfx(sfxG24WinId, rate = 1.0f, gain = 1.0f)
-    }
+    fun playG24Pickup(isOperator: Boolean = false) =
+        playRes(R.raw.sfx_g24_pickup, rate = if (isOperator) 1.12f else 1.0f, gain = 0.82f)
+    fun playG24Place(isOperator: Boolean = false) =
+        playRes(R.raw.sfx_g24_place, rate = if (isOperator) 1.08f else 0.98f, gain = 0.90f)
+    fun playG24Wrong() = playRes(R.raw.sfx_g24_wrong, rate = 1.0f, gain = 0.92f)
+    fun playG24Win() = playRes(R.raw.sfx_g24_win, rate = 1.0f, gain = 1.0f)
 
     fun playHashiBridge(bridgeCount: Int = 1, islandSatisfied: Boolean = false) {
         val rate = when {
@@ -338,12 +282,114 @@ class SoundManager(private val context: Context) {
             else -> 1.0f
         }
         val gain = if (bridgeCount <= 0) 0.72f else 0.90f
-        playSfx(sfxHashiBridgeId, rate = rate, gain = gain)
+        playRes(R.raw.sfx_hashi_bridge, rate = rate, gain = gain)
     }
+    fun playHashiWin() = playRes(R.raw.sfx_hashi_win, rate = 1.0f, gain = 1.0f)
 
-    fun playHashiWin() {
-        playSfx(sfxHashiWinId, rate = 1.0f, gain = 1.0f)
+    fun playKsTap(isNote: Boolean = false) =
+        playRes(R.raw.sfx_ks_tap, rate = if (isNote) 1.18f else 1.0f, gain = 0.72f)
+    fun playKsCorrect() = playRes(R.raw.sfx_ks_correct, rate = 1.0f, gain = 0.88f)
+    fun playKsWrong() = playRes(R.raw.sfx_ks_wrong, rate = 1.0f, gain = 0.90f)
+    fun playKsUnitComplete(unitsCompletedSimultaneously: Int = 1) {
+        if (unitsCompletedSimultaneously >= 2) {
+            val rate = if (unitsCompletedSimultaneously >= 3) 1.12f else 1.0f
+            playRes(R.raw.sfx_ks_combo, rate = rate, gain = 0.98f)
+        } else {
+            playRes(R.raw.sfx_ks_complete, rate = 1.0f, gain = 0.92f)
+        }
     }
+    fun playKsWin() = playRes(R.raw.sfx_ks_win, rate = 1.0f, gain = 1.0f)
+
+    fun playLightsToggle(turnedOn: Boolean) =
+        playRes(R.raw.sfx_lo_toggle, rate = if (turnedOn) 1.08f else 0.94f, gain = 0.85f)
+    fun playLightsWin() = playRes(R.raw.sfx_lo_win, rate = 1.0f, gain = 1.0f)
+
+    fun playMjTap() = playRes(R.raw.sfx_mj_tap, rate = 1.0f, gain = 0.86f)
+    fun playMjBlocked() = playRes(R.raw.sfx_mj_blocked, rate = 1.0f, gain = 0.80f)
+    fun playMjWrong() = playRes(R.raw.sfx_mj_wrong, rate = 1.0f, gain = 0.95f)
+    fun playMjMatch() = playRes(R.raw.sfx_mj_match, rate = 1.0f, gain = 1.0f)
+    fun playMjWin() = playRes(R.raw.sfx_mj_win, rate = 1.0f, gain = 1.0f)
+
+    fun playMoShoot() = playRes(R.raw.sfx_mo_shoot, rate = 1.0f, gain = 0.84f)
+    fun playMoInsert() = playRes(R.raw.sfx_mo_insert, rate = 1.0f, gain = 0.86f)
+    fun playMoExplode(combo: Int = 1) {
+        val rate = 0.96f + (combo - 1).coerceIn(0, 6) * 0.08f
+        playRes(R.raw.sfx_mo_explode, rate = rate, gain = 0.96f)
+    }
+    fun playMoBlackHole() = playRes(R.raw.sfx_mo_blackhole, rate = 1.0f, gain = 1.0f)
+    fun playMoWin() = playRes(R.raw.sfx_mo_win, rate = 1.0f, gain = 1.0f)
+
+    fun playMgCorrect(step: Int = 1) {
+        val rate = 0.96f + (step - 1).coerceIn(0, 11) * 0.045f
+        playRes(R.raw.sfx_mg_correct, rate = rate, gain = 0.88f)
+    }
+    fun playMgWrong() = playRes(R.raw.sfx_mg_wrong, rate = 1.0f, gain = 0.92f)
+    fun playMgWin() = playRes(R.raw.sfx_mg_win, rate = 1.0f, gain = 1.0f)
+
+    fun playMsReveal() = playRes(R.raw.sfx_ms_reveal, rate = 1.0f, gain = 0.84f)
+    fun playMsCascade() = playRes(R.raw.sfx_ms_cascade, rate = 1.0f, gain = 0.92f)
+    fun playMsFlag(placed: Boolean = true) =
+        playRes(R.raw.sfx_ms_flag, rate = if (placed) 1.08f else 0.86f, gain = 0.86f)
+    fun playMsBomb() = playRes(R.raw.sfx_ms_bomb, rate = 1.0f, gain = 1.0f)
+    fun playMsWin() = playRes(R.raw.sfx_ms_win, rate = 1.0f, gain = 1.0f)
+
+    fun playNgFill(erased: Boolean = false) =
+        playRes(R.raw.sfx_ng_fill, rate = if (erased) 0.85f else 1.04f, gain = 0.82f)
+    fun playNgCross() = playRes(R.raw.sfx_ng_cross, rate = 1.0f, gain = 0.72f)
+    fun playNgWin() = playRes(R.raw.sfx_ng_win, rate = 1.0f, gain = 1.0f)
+
+    fun playQnPlace(placedCount: Int = 1) {
+        val rate = 0.96f + (placedCount - 1).coerceIn(0, 10) * 0.035f
+        playRes(R.raw.sfx_qn_place, rate = rate, gain = 0.90f)
+    }
+    fun playQnRemove() = playRes(R.raw.sfx_qn_remove, rate = 1.0f, gain = 0.78f)
+    fun playQnBlocked() = playRes(R.raw.sfx_qn_blocked, rate = 1.0f, gain = 0.86f)
+    fun playQnWin() = playRes(R.raw.sfx_qn_win, rate = 1.0f, gain = 1.0f)
+
+    fun playSsSelect(selected: Boolean = true) =
+        playRes(R.raw.sfx_ss_select, rate = if (selected) 1.08f else 0.86f, gain = 0.82f)
+    fun playSsPour(amount: Int = 1) {
+        val rate = 0.92f + (amount - 1).coerceIn(0, 3) * 0.06f
+        playRes(R.raw.sfx_ss_pour, rate = rate, gain = 0.94f)
+    }
+    fun playSsWrong() = playRes(R.raw.sfx_ss_wrong, rate = 1.0f, gain = 0.88f)
+    fun playSsBottleComplete() = playRes(R.raw.sfx_ss_bottle_done, rate = 1.0f, gain = 0.96f)
+    fun playSsWin() = playRes(R.raw.sfx_ss_win, rate = 1.0f, gain = 1.0f)
+
+    fun playSkDrag(area: Int = 1) {
+        val rate = 0.92f + (area - 1).coerceIn(0, 14) * 0.03f
+        playRes(R.raw.sfx_sk_drag, rate = rate, gain = 0.72f)
+    }
+    fun playSkRelease() = playRes(R.raw.sfx_sk_release, rate = 1.0f, gain = 0.88f)
+    fun playSkWin() = playRes(R.raw.sfx_sk_win, rate = 1.0f, gain = 1.0f)
+
+    fun playSnEat(combo: Int = 0) {
+        val rate = 0.96f + (combo % 6) * 0.03f
+        playRes(R.raw.sfx_sn_eat, rate = rate, gain = 0.90f)
+    }
+    fun playSnBiteSelf() = playRes(R.raw.sfx_sn_bite_self, rate = 1.0f, gain = 0.96f)
+    fun playSnHitWall() = playRes(R.raw.sfx_sn_hit_wall, rate = 1.0f, gain = 0.98f)
+    fun playSnHiss(longHiss: Boolean, pitchJitter: Float = 1.0f) {
+        val res = if (longHiss) R.raw.sfx_sn_hiss_long else R.raw.sfx_sn_hiss_short
+        playRes(res, rate = pitchJitter.coerceIn(0.84f, 1.18f), gain = if (longHiss) 0.62f else 0.56f)
+    }
+    fun playSnWin() = playRes(R.raw.sfx_sn_win, rate = 1.0f, gain = 1.0f)
+
+    fun playSbStep(stepCount: Int = 0) {
+        val rate = if (stepCount % 2 == 0) 0.96f else 1.06f
+        playRes(R.raw.sfx_sb_step, rate = rate, gain = 0.78f)
+    }
+    fun playSbPush() = playRes(R.raw.sfx_sb_push, rate = 1.0f, gain = 0.94f)
+    fun playSbGoal() = playRes(R.raw.sfx_sb_goal, rate = 1.0f, gain = 0.95f)
+    fun playSbWin() = playRes(R.raw.sfx_sb_win, rate = 1.0f, gain = 1.0f)
+
+    fun playTttMove(symbol: String) {
+        val res = if (symbol == "X") R.raw.sfx_ttt_x else R.raw.sfx_ttt_o
+        playRes(res, rate = 1.0f, gain = 0.90f)
+    }
+    fun playTttWin() = playRes(R.raw.sfx_ttt_win, rate = 1.0f, gain = 1.0f)
+    fun playTttLose() = playRes(R.raw.sfx_ttt_lose, rate = 1.0f, gain = 0.92f)
+    fun playTttDraw() = playRes(R.raw.sfx_ttt_draw, rate = 1.0f, gain = 0.90f)
 
     fun release() {
         try {
@@ -357,6 +403,11 @@ class SoundManager(private val context: Context) {
         } catch (_: Exception) {
         }
         soundPool = null
-        loadedIds.clear()
+        synchronized(this) {
+            loadedSampleIds.clear()
+            resToSampleId.clear()
+            sampleIdToRes.clear()
+            pendingPlays.clear()
+        }
     }
 }

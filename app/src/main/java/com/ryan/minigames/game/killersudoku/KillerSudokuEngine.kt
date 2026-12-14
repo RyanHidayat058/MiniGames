@@ -25,6 +25,8 @@ class KillerSudokuEngine(var difficulty: KillerSudokuDifficulty = KillerSudokuDi
     var elapsedTimeSeconds: Long = 0
 
     var onStructureCompletedListener: ((cells: Set<Pair<Int, Int>>) -> Unit)? = null
+    var lastCompletedUnitsCount: Int = 0
+        private set
     val completedRows = mutableSetOf<Int>()
     val completedCols = mutableSetOf<Int>()
     val completedBoxes = mutableSetOf<Int>()
@@ -152,21 +154,25 @@ class KillerSudokuEngine(var difficulty: KillerSudokuDifficulty = KillerSudokuDi
 
     private fun checkAndNotifyCompletedStructures(notify: Boolean = true) {
         val newCells = mutableSetOf<Pair<Int, Int>>()
+        var newlyCompletedMajorUnits = 0
         for (r in 0..8) {
             if (r !in completedRows && isRowValid(r)) {
                 completedRows.add(r)
+                newlyCompletedMajorUnits++
                 for (c in 0..8) newCells.add(Pair(r, c))
             }
         }
         for (c in 0..8) {
             if (c !in completedCols && isColValid(c)) {
                 completedCols.add(c)
+                newlyCompletedMajorUnits++
                 for (r in 0..8) newCells.add(Pair(r, c))
             }
         }
         for (b in 0..8) {
             if (b !in completedBoxes && isBoxValid(b)) {
                 completedBoxes.add(b)
+                newlyCompletedMajorUnits++
                 val startR = (b / 3) * 3
                 val startC = (b % 3) * 3
                 for (dr in 0..2) {
@@ -192,6 +198,8 @@ class KillerSudokuEngine(var difficulty: KillerSudokuDifficulty = KillerSudokuDi
             }
         }
 
+        lastCompletedUnitsCount = if (notify) newlyCompletedMajorUnits else 0
+
         if (notify && newCells.isNotEmpty() && !isWon) {
             onStructureCompletedListener?.invoke(newCells)
         }
@@ -205,6 +213,7 @@ class KillerSudokuEngine(var difficulty: KillerSudokuDifficulty = KillerSudokuDi
     }
 
     fun inputDigit(num: Int): Boolean {
+        lastCompletedUnitsCount = 0
         if (isFinished || num !in 1..9) return false
         val cell = getCell(selectedRow, selectedCol) ?: return false
         if (cell.isGiven || cell.isHint) return false
@@ -277,6 +286,7 @@ class KillerSudokuEngine(var difficulty: KillerSudokuDifficulty = KillerSudokuDi
     }
 
     fun useHint(): Boolean {
+        lastCompletedUnitsCount = 0
         if (isFinished) return false
         if (hintsUsed >= maxHints) return false
         val candidates = cells.filter { !it.isGiven && (it.value == 0 || it.isError || it.value != solution[it.row * 9 + it.col]) }

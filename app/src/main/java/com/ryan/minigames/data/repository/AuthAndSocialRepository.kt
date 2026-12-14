@@ -60,9 +60,13 @@ data class TicTacToeLobby(
     val hostUsername: String = "",
     val guestUid: String = "",
     val guestUsername: String = "",
-    val status: String = "WAITING", // WAITING, PLAYING, FINISHED
+    val status: String = "WAITING", // WAITING, PLAYING, FINISHED, CLOSED, DECLINED
+    val hostInRoom: Boolean = true,
+    val guestInRoom: Boolean = false,
     val hostReady: Boolean = true,
     val guestReady: Boolean = false,
+    val leftByUid: String = "",
+    val leftByUsername: String = "",
     val board: List<String> = List(9) { "" },
     val currentTurn: String = "X",
     val winner: String = "",
@@ -92,6 +96,16 @@ class AuthAndSocialRepository(
 
     private val auth: FirebaseAuth by lazy { FirebaseAuth.getInstance() }
     private val firestore: FirebaseFirestore by lazy { FirebaseFirestore.getInstance() }
+
+    // Quota-saving in-memory caches
+    @Volatile private var cachedFriendsUid: String? = null
+    @Volatile private var cachedFriendsAt: Long = 0L
+    @Volatile private var cachedFriends: List<FriendProfile> = emptyList()
+    @Volatile private var lastSyncedStreakSignature: String? = null
+
+    fun invalidateFriendsCache() {
+        cachedFriendsAt = 0L
+    }
 
     private fun hashString(input: String): String {
         val bytes = MessageDigest.getInstance("SHA-256").digest(input.toByteArray())
@@ -527,23 +541,28 @@ class AuthAndSocialRepository(
             }
     }
 
-    suspend fun getFriendsList(): List<FriendProfile> = withContext(Dispatchers.IO) {
+    suspend fun getFriendsList(forceRefresh: Boolean = false): List<FriendProfile> = withContext(Dispatchers.IO) {
         val currentSession = preferences.userSession.firstOrNull() ?: return@withContext emptyList()
+        val now = System.currentTimeMillis()
+        if (!forceRefresh && cachedFriendsUid == currentSession.userId && (now - cachedFriendsAt) < 60_000L) {
+            return@withContext cachedFriends
+        }
         try {
             val currentUserDoc = firestore.collection("users").document(currentSession.userId).get().await()
             @Suppress("UNCHECKED_CAST")
             val friendUids = currentUserDoc.get("friends") as? List<String> ?: emptyList()
 
-            if (friendUids.isEmpty()) return@withContext emptyList()
+            if (friendUids.isEmpty()) {
+                cachedFriendsUid = currentSession.userId
+                cachedFriends = emptyList()
+                cachedFriendsAt = now
+                return@withContext emptyList()
+            }
 
             val resultList = mutableListOf<FriendProfile>()
             for (fUid in friendUids) {
                 try {
-                    val fDoc = try {
-                        firestore.collection("users").document(fUid).get(com.google.firebase.firestore.Source.SERVER).await()
-                    } catch (e: Exception) {
-                        firestore.collection("users").document(fUid).get().await()
-                    }
+                    val fDoc = firestore.collection("users").document(fUid).get().await()
                     if (fDoc.exists()) {
                         val streak = readStreakFromProfile(fDoc).info(LocalDate.now())
                         resultList.add(
@@ -562,6 +581,9 @@ class AuthAndSocialRepository(
                     e.printStackTrace()
                 }
             }
+            cachedFriendsUid = currentSession.userId
+            cachedFriends = resultList
+            cachedFriendsAt = System.currentTimeMillis()
             resultList
         } catch (e: Exception) {
             e.printStackTrace()
@@ -573,6 +595,9 @@ class AuthAndSocialRepository(
         val session = preferences.userSession.firstOrNull() ?: return@withContext
         val state = preferences.streakState.firstOrNull() ?: return@withContext
         val streak = state.info(LocalDate.now())
+
+        val signature = "${session.userId}|${streak.count}|${streak.isActiveToday}|${state.lastCompleted}|${state.coveredThrough}|${state.recovery?.count}|${state.recovery?.endedOn}|${state.restoreMonth}|${state.restoresUsed}"
+        if (signature == lastSyncedStreakSignature) return@withContext
 
         try {
             firestore.collection("users").document(session.userId).set(
@@ -589,6 +614,7 @@ class AuthAndSocialRepository(
                 ),
                 SetOptions.merge()
             ).await()
+            lastSyncedStreakSignature = signature
         } catch (e: Exception) {
             e.printStackTrace()
         }
@@ -604,11 +630,16 @@ class AuthAndSocialRepository(
         restoresUsed = doc.getLong("streakRestoresUsed")?.toInt() ?: 0
     )
 
+    suspend fun ensureFirebaseReady() = withContext(Dispatchers.IO) {
+        ensureAuth()
+    }
+
     suspend fun createTicTacToeLobby(friendUid: String, friendUsername: String): Pair<OperationResult, String?> = withContext(Dispatchers.IO) {
         val currentSession = preferences.userSession.firstOrNull()
             ?: return@withContext Pair(OperationResult.Error("Belum masuk akun."), null)
 
-        val lobbyId = java.util.UUID.randomUUID().toString().substring(0, 8)
+        val chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+        val lobbyId = (1..6).map { chars.random() }.joinToString("")
         try {
             ensureAuth()
             val lobbyData = hashMapOf(
@@ -618,8 +649,12 @@ class AuthAndSocialRepository(
                 "guestUid" to friendUid,
                 "guestUsername" to friendUsername,
                 "status" to "WAITING",
+                "hostInRoom" to true,
+                "guestInRoom" to false,
                 "hostReady" to true,
                 "guestReady" to false,
+                "leftByUid" to "",
+                "leftByUsername" to "",
                 "board" to List(9) { "" },
                 "currentTurn" to "X",
                 "winner" to "",
@@ -629,25 +664,123 @@ class AuthAndSocialRepository(
 
             firestore.collection("tictactoe_lobbies").document(lobbyId).set(lobbyData).await()
 
-            // Send invite link in chat
-            sendMessage(friendUid, "[INVITE_TICTACTOE:$lobbyId]", isEmote = false)
-
-            Pair(OperationResult.Success("Undangan dikirim!"), lobbyId)
+            // Send invite link in chat as well (in addition to real-time in-app popup)
+            val msgResult = sendMessage(friendUid, "[INVITE_TICTACTOE:$lobbyId]", isEmote = false)
+            if (msgResult is OperationResult.Error) {
+                Pair(
+                    OperationResult.Success("Room #$lobbyId dibuat! (Chat gagal: ${msgResult.message}, bagikan kode room ke teman)"),
+                    lobbyId
+                )
+            } else {
+                Pair(OperationResult.Success("Undangan dikirim ke @$friendUsername!"), lobbyId)
+            }
         } catch (e: Exception) {
             e.printStackTrace()
             Pair(OperationResult.Error("Gagal membuat lobby: ${e.localizedMessage ?: "Terjadi kesalahan"}"), null)
         }
     }
 
-    fun observeLobby(lobbyId: String, onUpdate: (TicTacToeLobby?) -> Unit): ListenerRegistration {
+    suspend fun joinTicTacToeLobbyByCode(rawCode: String): Pair<OperationResult, TicTacToeLobby?> = withContext(Dispatchers.IO) {
+        val currentSession = preferences.userSession.firstOrNull()
+            ?: return@withContext Pair(OperationResult.Error("Belum masuk akun."), null)
+        val cleanCode = rawCode.trim().removePrefix("#").trim()
+        if (cleanCode.isEmpty()) {
+            return@withContext Pair(OperationResult.Error("Kode ruangan tidak boleh kosong."), null)
+        }
+        try {
+            ensureAuth()
+            var doc = firestore.collection("tictactoe_lobbies").document(cleanCode.uppercase()).get().await()
+            if (!doc.exists()) {
+                doc = firestore.collection("tictactoe_lobbies").document(cleanCode).get().await()
+            }
+            if (!doc.exists()) {
+                return@withContext Pair(OperationResult.Error("Room #$cleanCode tidak ditemukan."), null)
+            }
+            val lobby = doc.toObject(TicTacToeLobby::class.java)
+                ?: return@withContext Pair(OperationResult.Error("Data room tidak valid."), null)
+            if (lobby.status == "DECLINED") {
+                return@withContext Pair(OperationResult.Error("Room #$cleanCode sudah ditutup."), null)
+            }
+            val isHost = lobby.hostUid == currentSession.userId
+            if (!isHost && lobby.guestUid != currentSession.userId) {
+                // Allow joining by room code: bind this user as guest if lobby is still WAITING
+                if (lobby.status != "WAITING") {
+                    return@withContext Pair(OperationResult.Error("Permainan di room ini sudah dimulai."), null)
+                }
+                doc.reference.update(
+                    mapOf(
+                        "guestUid" to currentSession.userId,
+                        "guestUsername" to currentSession.username
+                    )
+                ).await()
+            }
+            Pair(OperationResult.Success("Berhasil bergabung!"), lobby.copy(lobbyId = doc.id))
+        } catch (e: Exception) {
+            e.printStackTrace()
+            Pair(OperationResult.Error("Gagal gabung room: ${e.localizedMessage ?: "Terjadi kesalahan"}"), null)
+        }
+    }
+
+    fun observeIncomingTicTacToeInvites(
+        myUserId: String,
+        onInvite: (TicTacToeLobby) -> Unit
+    ): ListenerRegistration {
+        return firestore.collection("tictactoe_lobbies")
+            .whereEqualTo("guestUid", myUserId)
+            .whereEqualTo("status", "WAITING")
+            .limit(3)
+            .addSnapshotListener { snapshot, error ->
+                if (error != null || snapshot == null) return@addSnapshotListener
+                val now = System.currentTimeMillis()
+                val latest = snapshot.documents
+                    .mapNotNull { it.toObject(TicTacToeLobby::class.java) }
+                    .filter { it.lobbyId.isNotEmpty() && it.hostUid != myUserId && (now - it.timestamp) < 5 * 60 * 1000L }
+                    .maxByOrNull { it.timestamp }
+                if (latest != null) {
+                    onInvite(latest)
+                }
+            }
+    }
+
+    suspend fun declineLobby(lobbyId: String): OperationResult = withContext(Dispatchers.IO) {
+        try {
+            ensureAuth()
+            val ref = firestore.collection("tictactoe_lobbies").document(lobbyId)
+            ref.update("status", "DECLINED").await()
+            kotlinx.coroutines.delay(1500L)
+            try { ref.delete().await() } catch (_: Exception) {}
+            OperationResult.Success("OK")
+        } catch (e: Exception) {
+            OperationResult.Error(e.localizedMessage ?: "Gagal")
+        }
+    }
+
+    suspend fun deleteLobbyIfWaiting(lobbyId: String) = withContext(Dispatchers.IO) {
+        if (lobbyId.isEmpty()) return@withContext
+        try {
+            ensureAuth()
+            val ref = firestore.collection("tictactoe_lobbies").document(lobbyId)
+            val snap = ref.get().await()
+            if (snap.exists() && snap.getString("status") == "WAITING") {
+                ref.delete().await()
+            }
+        } catch (_: Exception) {
+        }
+    }
+
+    fun observeLobby(lobbyId: String, onUpdate: (TicTacToeLobby?, String?) -> Unit): ListenerRegistration {
         return firestore.collection("tictactoe_lobbies").document(lobbyId)
             .addSnapshotListener { snapshot, error ->
-                if (error != null || snapshot == null || !snapshot.exists()) {
-                    onUpdate(null)
+                if (error != null) {
+                    onUpdate(null, error.localizedMessage ?: "Gagal terhubung ke server")
+                    return@addSnapshotListener
+                }
+                if (snapshot == null || !snapshot.exists()) {
+                    onUpdate(null, null)
                     return@addSnapshotListener
                 }
                 val lobby = snapshot.toObject(TicTacToeLobby::class.java)
-                onUpdate(lobby)
+                onUpdate(lobby, null)
             }
     }
 
@@ -701,25 +834,122 @@ class AuthAndSocialRepository(
         }
     }
 
-    suspend fun rematchLobby(lobbyId: String): OperationResult = withContext(Dispatchers.IO) {
+    suspend fun markGuestEnteredLobby(lobbyId: String, guestUid: String, guestUsername: String): OperationResult = withContext(Dispatchers.IO) {
+        try {
+            ensureAuth()
+            firestore.collection("tictactoe_lobbies").document(lobbyId)
+                .update(
+                    mapOf(
+                        "guestUid" to guestUid,
+                        "guestUsername" to guestUsername,
+                        "guestInRoom" to true,
+                        "leftByUid" to "",
+                        "leftByUsername" to ""
+                    )
+                )
+                .await()
+            OperationResult.Success("OK")
+        } catch (e: Exception) {
+            OperationResult.Error(e.localizedMessage ?: "Gagal")
+        }
+    }
+
+    suspend fun returnHostToLobby(lobbyId: String): OperationResult = withContext(Dispatchers.IO) {
         try {
             ensureAuth()
             val updates = mapOf<String, Any>(
                 "board" to List(9) { "" },
                 "currentTurn" to "X",
                 "winner" to "",
-                "status" to "PLAYING",
+                "status" to "WAITING",
+                "guestReady" to false,
+                "leftByUid" to "",
+                "leftByUsername" to "",
                 "roundId" to java.util.UUID.randomUUID().toString()
             )
-            val lobby = firestore.collection("tictactoe_lobbies").document(lobbyId)
-            firestore.runTransaction { transaction ->
-                if (transaction.get(lobby).getString("status") == "FINISHED") {
-                    transaction.update(lobby, updates)
-                }
-            }.await()
+            firestore.collection("tictactoe_lobbies").document(lobbyId)
+                .update(updates)
+                .await()
             OperationResult.Success("OK")
         } catch (e: Exception) {
             OperationResult.Error(e.localizedMessage ?: "Gagal")
         }
     }
+
+    suspend fun leaveLobby(
+        lobbyId: String,
+        userId: String,
+        username: String,
+        isHost: Boolean
+    ) = withContext(Dispatchers.IO) {
+        if (lobbyId.isEmpty()) return@withContext
+        try {
+            ensureAuth()
+            val ref = firestore.collection("tictactoe_lobbies").document(lobbyId)
+            var shouldDelete = false
+            firestore.runTransaction { tx ->
+                val snap = tx.get(ref)
+                if (!snap.exists()) return@runTransaction
+                val status = snap.getString("status") ?: "WAITING"
+                val hostIn = snap.getBoolean("hostInRoom") ?: true
+                val guestIn = snap.getBoolean("guestInRoom") ?: false
+
+                when {
+                    status == "PLAYING" -> {
+                        // 2-player game: 1 leaves -> 1 active player remains -> remaining player wins!
+                        val opponentWinner = if (isHost) "O" else "X"
+                        val updates = mutableMapOf<String, Any>(
+                            "status" to "FINISHED",
+                            "winner" to opponentWinner,
+                            "leftByUid" to userId,
+                            "leftByUsername" to username
+                        )
+                        if (isHost) {
+                            updates["hostInRoom"] = false
+                        } else {
+                            updates["guestInRoom"] = false
+                            updates["guestReady"] = false
+                        }
+                        tx.update(ref, updates)
+                    }
+                    isHost -> {
+                        if (!guestIn) {
+                            shouldDelete = true
+                        } else {
+                            tx.update(
+                                ref,
+                                mapOf(
+                                    "hostInRoom" to false,
+                                    "status" to "CLOSED",
+                                    "leftByUid" to userId,
+                                    "leftByUsername" to username
+                                )
+                            )
+                        }
+                    }
+                    else -> {
+                        if (!hostIn) {
+                            shouldDelete = true
+                        } else {
+                            tx.update(
+                                ref,
+                                mapOf(
+                                    "guestInRoom" to false,
+                                    "guestReady" to false,
+                                    "leftByUid" to userId,
+                                    "leftByUsername" to username
+                                )
+                            )
+                        }
+                    }
+                }
+            }.await()
+            if (shouldDelete) {
+                try { ref.delete().await() } catch (_: Exception) {}
+            }
+        } catch (_: Exception) {
+        }
+    }
+
+    suspend fun rematchLobby(lobbyId: String): OperationResult = returnHostToLobby(lobbyId)
 }

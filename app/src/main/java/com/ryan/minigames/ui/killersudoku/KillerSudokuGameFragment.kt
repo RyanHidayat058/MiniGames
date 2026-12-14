@@ -87,8 +87,20 @@ class KillerSudokuGameFragment : Fragment() {
             viewModel.clearCell()
         }
 
+        val sound = (requireActivity().application as MiniGamesApplication).soundManager
+
+        binding.btnHint.tag = "no_ui_click"
         binding.btnHint.setOnClickListener {
+            val prevHints = viewModel.engineState.value?.hintsUsed ?: 0
             viewModel.useHint()
+            val eng = viewModel.engineState.value ?: return@setOnClickListener
+            if (eng.hintsUsed > prevHints) {
+                when {
+                    eng.isWon -> sound.playKsWin()
+                    eng.lastCompletedUnitsCount > 0 -> sound.playKsUnitComplete(eng.lastCompletedUnitsCount)
+                    else -> sound.playKsCorrect()
+                }
+            }
         }
 
         binding.boardView.onCellSelectedListener = { _, _ ->
@@ -100,26 +112,41 @@ class KillerSudokuGameFragment : Fragment() {
             val r = eng.selectedRow
             val c = eng.selectedCol
 
-            val cell = eng.getCell(r, c) ?: return
+            val cell = eng.getCell(r, c)
+            if (cell == null) {
+                sound.playKsTap(isNote = false)
+                return
+            }
             val previousValue = cell.value
-            if (!viewModel.inputDigit(d)) return
+            if (!viewModel.inputDigit(d)) {
+                sound.playKsTap(isNote = false)
+                return
+            }
 
             if (eng.isPencilMode) {
+                sound.playKsTap(isNote = true)
                 updateNumpadHighlight(eng, d)
-            } else if (cell.value != previousValue) {
-                binding.boardView.animateNumberPop(r, c)
+            } else {
+                if (cell.value != previousValue) {
+                    binding.boardView.animateNumberPop(r, c)
+                }
+                when {
+                    eng.isWon -> sound.playKsWin()
+                    cell.isError -> sound.playKsWrong()
+                    eng.lastCompletedUnitsCount > 0 -> sound.playKsUnitComplete(eng.lastCompletedUnitsCount)
+                    else -> sound.playKsCorrect()
+                }
             }
         }
 
-        binding.btnNum1.setOnClickListener { handleDigit(1) }
-        binding.btnNum2.setOnClickListener { handleDigit(2) }
-        binding.btnNum3.setOnClickListener { handleDigit(3) }
-        binding.btnNum4.setOnClickListener { handleDigit(4) }
-        binding.btnNum5.setOnClickListener { handleDigit(5) }
-        binding.btnNum6.setOnClickListener { handleDigit(6) }
-        binding.btnNum7.setOnClickListener { handleDigit(7) }
-        binding.btnNum8.setOnClickListener { handleDigit(8) }
-        binding.btnNum9.setOnClickListener { handleDigit(9) }
+        listOf(
+            binding.btnNum1, binding.btnNum2, binding.btnNum3,
+            binding.btnNum4, binding.btnNum5, binding.btnNum6,
+            binding.btnNum7, binding.btnNum8, binding.btnNum9
+        ).forEachIndexed { index, button ->
+            button.tag = "no_ui_click"
+            button.setOnClickListener { handleDigit(index + 1) }
+        }
     }
 
     private fun observeViewModel() {

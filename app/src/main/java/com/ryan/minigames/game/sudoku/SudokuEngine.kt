@@ -118,23 +118,30 @@ class SudokuEngine(var difficulty: SudokuDifficulty = SudokuDifficulty.MEDIUM) {
         return true
     }
 
+    var lastCompletedStructureCount: Int = 0
+        private set
+
     fun checkAndNotifyCompletedStructures() {
         val newCells = mutableSetOf<Pair<Int, Int>>()
+        var count = 0
         for (r in 0..8) {
             if (r !in completedRows && isRowFullyCorrect(r)) {
                 completedRows.add(r)
+                count++
                 for (c in 0..8) newCells.add(Pair(r, c))
             }
         }
         for (c in 0..8) {
             if (c !in completedCols && isColFullyCorrect(c)) {
                 completedCols.add(c)
+                count++
                 for (r in 0..8) newCells.add(Pair(r, c))
             }
         }
         for (b in 0..8) {
             if (b !in completedBoxes && isBoxFullyCorrect(b)) {
                 completedBoxes.add(b)
+                count++
                 val startR = (b / 3) * 3
                 val startC = (b % 3) * 3
                 for (dr in 0..2) {
@@ -144,6 +151,7 @@ class SudokuEngine(var difficulty: SudokuDifficulty = SudokuDifficulty.MEDIUM) {
                 }
             }
         }
+        lastCompletedStructureCount = count
 
         val isVictory = checkVictory()
         if (newCells.isNotEmpty() || isVictory) {

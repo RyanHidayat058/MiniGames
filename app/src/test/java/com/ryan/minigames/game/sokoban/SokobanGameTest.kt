@@ -35,4 +35,15 @@ class SokobanGameTest {
             assertTrue(game.won)
         }
     }
+
+    @Test fun all100StagesAreUniqueAndValid() {
+        val seen = HashSet<String>()
+        for (stage in 1..SokobanStages.TOTAL_STAGES) {
+            val game = SokobanGame.forStage(stage)
+            assertEquals(stage, game.stageNumber)
+            assertFalse("Stage $stage should not start won", game.won)
+            val key = "${game.size}|${game.walls.joinToString(",")}|${game.goals.joinToString(",")}|${game.boxes.joinToString(",")}|${game.player}"
+            assertTrue("Duplicate Sokoban stage $stage", seen.add(key))
+        }
+    }
 }

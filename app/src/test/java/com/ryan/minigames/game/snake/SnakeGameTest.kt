@@ -85,4 +85,82 @@ class SnakeGameTest {
         assertEquals(SnakePosition(14f, 8.5f),
             snakePosition(SnakeCell(13, 8), SnakeCell(0, 8), SnakeCell(12, 8), .5f, 14, 17))
     }
+
+    @Test
+    fun all200StagesAreUniqueHaveSafeSpawnAndConnectedEmptySpace() {
+        val seen = HashSet<String>()
+        for (wraps in listOf(true, false)) {
+            for (stage in 1..SnakeStages.TOTAL_STAGES) {
+                val spec = SnakeStages.get(wraps, stage)
+                val key = spec.obstacles.entries
+                    .sortedBy { it.key.y * SnakeStages.COLUMNS + it.key.x }
+                    .joinToString(",") { "${it.value.name[0]}${it.key.x}:${it.key.y}" }
+                assertTrue("Duplicate Snake stage wraps=$wraps stage=$stage", seen.add(key))
+
+                val game = SnakeGame.forStage(wraps, stage, Random(stage))
+                assertTrue(game.segments.none { it in game.obstacles })
+                assertTrue(game.fruits.none { it.cell in game.obstacles })
+
+                // BFS connectivity check
+                val start = game.segments.first()
+                val visited = HashSet<SnakeCell>()
+                val queue = ArrayDeque<SnakeCell>()
+                visited.add(start)
+                queue.addLast(start)
+                while (queue.isNotEmpty()) {
+                    val cur = queue.removeFirst()
+                    for (dir in SnakeDirection.values()) {
+                        val nx = cur.x + dir.dx
+                        val ny = cur.y + dir.dy
+                        val next = if (wraps) {
+                            SnakeCell(Math.floorMod(nx, game.columns), Math.floorMod(ny, game.rows))
+                        } else {
+                            if (nx !in 0 until game.columns || ny !in 0 until game.rows) continue
+                            SnakeCell(nx, ny)
+                        }
+                        if (next !in game.obstacles && visited.add(next)) {
+                            queue.addLast(next)
+                        }
+                    }
+                }
+                assertEquals(
+                    "Unreachable cells in wraps=$wraps stage=$stage",
+                    game.playableCells,
+                    visited.size
+                )
+            }
+        }
+    }
+
+    @Test
+    fun lossReasonDistinguishesWallAndObstacle() {
+        val wallGame = SnakeGame(wraps = false, random = Random(55))
+        repeat(wallGame.columns) { wallGame.advance() }
+        assertEquals(ArcadeResult.LOST, wallGame.result)
+        assertEquals(SnakeLossReason.WALL_OR_OBSTACLE, wallGame.lossReason)
+
+        val head = SnakeCell(7, 8)
+        val obsGame = SnakeGame(
+            wraps = true,
+            random = Random(7),
+            obstacles = mapOf(SnakeCell(head.x + 1, head.y) to SnakeTerrain.ROCK)
+        )
+        obsGame.advance()
+        assertEquals(ArcadeResult.LOST, obsGame.result)
+        assertEquals(SnakeLossReason.WALL_OR_OBSTACLE, obsGame.lossReason)
+    }
+
+    @Test
+    fun infiniteModeDoesNotWinUntilEntireBoardIsFull() {
+        val game = SnakeGame.forInfinite(wraps = true, random = Random(11))
+        assertEquals(14 * 17 - 3, game.goal)
+        // Moving in a 4-cell loop where head follows tail should stay PLAYING, never WON
+        game.turn(SnakeDirection.UP)
+        game.advance()
+        game.turn(SnakeDirection.LEFT)
+        game.advance()
+        game.turn(SnakeDirection.DOWN)
+        game.advance()
+        assertEquals(ArcadeResult.PLAYING, game.result)
+    }
 }

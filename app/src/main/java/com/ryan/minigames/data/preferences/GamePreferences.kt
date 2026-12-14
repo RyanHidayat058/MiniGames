@@ -107,6 +107,38 @@ class GamePreferences(private val context: Context) {
         val KEY_HASHI_HIGHEST_UNLOCKED = intPreferencesKey("hashi_highest_unlocked")
         val KEY_HASHI_COMPLETED_STAGES = stringSetPreferencesKey("hashi_completed_stages")
 
+        val KEY_MAHJONG_HIGHEST_UNLOCKED = intPreferencesKey("mahjong_highest_unlocked")
+        val KEY_MAHJONG_COMPLETED_STAGES = stringSetPreferencesKey("mahjong_completed_stages")
+
+        val KEY_MARBLE_HIGHEST_UNLOCKED = intPreferencesKey("marble_orbit_highest_unlocked")
+        val KEY_MARBLE_COMPLETED_STAGES = stringSetPreferencesKey("marble_orbit_completed_stages")
+
+        val KEY_NONOGRAM_HIGHEST_UNLOCKED = intPreferencesKey("nonogram_highest_unlocked")
+        val KEY_NONOGRAM_COMPLETED_STAGES = stringSetPreferencesKey("nonogram_completed_stages")
+        val KEY_NONOGRAM_SAVED_STATE = stringPreferencesKey("nonogram_saved_state")
+
+        val KEY_QUEENS_HIGHEST_UNLOCKED = intPreferencesKey("queens_highest_unlocked")
+        val KEY_QUEENS_COMPLETED_STAGES = stringSetPreferencesKey("queens_completed_stages")
+        val KEY_QUEENS_SAVED_STATE = stringPreferencesKey("queens_saved_state")
+
+        val KEY_SAND_HIGHEST_UNLOCKED = intPreferencesKey("sand_sort_highest_unlocked")
+        val KEY_SAND_COMPLETED_STAGES = stringSetPreferencesKey("sand_sort_completed_stages")
+
+        val KEY_SHIKAKU_HIGHEST_UNLOCKED = intPreferencesKey("shikaku_highest_unlocked")
+        val KEY_SHIKAKU_COMPLETED_STAGES = stringSetPreferencesKey("shikaku_completed_stages")
+        val KEY_SHIKAKU_SAVED_STATE = stringPreferencesKey("shikaku_saved_state")
+
+        val KEY_SNAKE_WRAP_HIGHEST_UNLOCKED = intPreferencesKey("snake_wrap_highest_unlocked")
+        val KEY_SNAKE_WRAP_COMPLETED = stringSetPreferencesKey("snake_wrap_completed_stages")
+        val KEY_SNAKE_SOLID_HIGHEST_UNLOCKED = intPreferencesKey("snake_solid_highest_unlocked")
+        val KEY_SNAKE_SOLID_COMPLETED = stringSetPreferencesKey("snake_solid_completed_stages")
+        val KEY_SNAKE_WRAP_INF_BEST = intPreferencesKey("snake_wrap_infinite_best")
+        val KEY_SNAKE_SOLID_INF_BEST = intPreferencesKey("snake_solid_infinite_best")
+
+        val KEY_SOKOBAN_HIGHEST_UNLOCKED = intPreferencesKey("sokoban_highest_unlocked")
+        val KEY_SOKOBAN_COMPLETED_STAGES = stringSetPreferencesKey("sokoban_completed_stages")
+        val KEY_SOKOBAN_SAVED_STATE = stringPreferencesKey("sokoban_saved_state")
+
         val KEY_MAHJONG_SAVED_STATE = stringPreferencesKey("mahjong_saved_state")
         val KEY_MAHJONG_LEVEL = intPreferencesKey("mahjong_level")
 
@@ -787,6 +819,280 @@ class GamePreferences(private val context: Context) {
             val nextUnlocked = (validStage + 1).coerceAtMost(100)
             if (nextUnlocked > currentHighest) {
                 prefs[KEY_HASHI_HIGHEST_UNLOCKED] = nextUnlocked
+            }
+        }
+    }
+
+    // Mahjong 100-Stage Progress
+    val mahjongHighestUnlocked: Flow<Int> = context.dataStore.data.map { prefs ->
+        (prefs[KEY_MAHJONG_HIGHEST_UNLOCKED] ?: 1).coerceIn(1, 100)
+    }
+
+    val mahjongCompletedStages: Flow<Set<Int>> = context.dataStore.data.map { prefs ->
+        (prefs[KEY_MAHJONG_COMPLETED_STAGES] ?: emptySet())
+            .mapNotNull { it.toIntOrNull() }
+            .toSet()
+    }
+
+    suspend fun saveMahjongCompletedStage(stageNumber: Int) {
+        val validStage = stageNumber.coerceIn(1, 100)
+        context.dataStore.edit { prefs ->
+            val currentCompleted = (prefs[KEY_MAHJONG_COMPLETED_STAGES] ?: emptySet()).toMutableSet()
+            currentCompleted.add(validStage.toString())
+            prefs[KEY_MAHJONG_COMPLETED_STAGES] = currentCompleted
+
+            val currentHighest = prefs[KEY_MAHJONG_HIGHEST_UNLOCKED] ?: 1
+            val nextUnlocked = (validStage + 1).coerceAtMost(100)
+            if (nextUnlocked > currentHighest) {
+                prefs[KEY_MAHJONG_HIGHEST_UNLOCKED] = nextUnlocked
+            }
+        }
+    }
+
+    // Marble Orbit 100-Stage Progress
+    val marbleHighestUnlocked: Flow<Int> = context.dataStore.data.map { prefs ->
+        (prefs[KEY_MARBLE_HIGHEST_UNLOCKED] ?: 1).coerceIn(1, 100)
+    }
+
+    val marbleCompletedStages: Flow<Set<Int>> = context.dataStore.data.map { prefs ->
+        (prefs[KEY_MARBLE_COMPLETED_STAGES] ?: emptySet())
+            .mapNotNull { it.toIntOrNull() }
+            .toSet()
+    }
+
+    suspend fun saveMarbleCompletedStage(stageNumber: Int) {
+        val validStage = stageNumber.coerceIn(1, 100)
+        context.dataStore.edit { prefs ->
+            val currentCompleted = (prefs[KEY_MARBLE_COMPLETED_STAGES] ?: emptySet()).toMutableSet()
+            currentCompleted.add(validStage.toString())
+            prefs[KEY_MARBLE_COMPLETED_STAGES] = currentCompleted
+
+            val currentHighest = prefs[KEY_MARBLE_HIGHEST_UNLOCKED] ?: 1
+            val nextUnlocked = (validStage + 1).coerceAtMost(100)
+            if (nextUnlocked > currentHighest) {
+                prefs[KEY_MARBLE_HIGHEST_UNLOCKED] = nextUnlocked
+            }
+        }
+    }
+
+    // Nonogram 100-Stage Progress & Save
+    val nonogramHighestUnlocked: Flow<Int> = context.dataStore.data.map { prefs ->
+        (prefs[KEY_NONOGRAM_HIGHEST_UNLOCKED] ?: 1).coerceIn(1, 100)
+    }
+
+    val nonogramCompletedStages: Flow<Set<Int>> = context.dataStore.data.map { prefs ->
+        (prefs[KEY_NONOGRAM_COMPLETED_STAGES] ?: emptySet())
+            .mapNotNull { it.toIntOrNull() }
+            .toSet()
+    }
+
+    val nonogramSavedState: Flow<String?> = context.dataStore.data.map { prefs ->
+        prefs[KEY_NONOGRAM_SAVED_STATE]
+    }
+
+    suspend fun saveNonogramSavedState(json: String?) {
+        context.dataStore.edit { prefs ->
+            if (json.isNullOrEmpty()) {
+                prefs.remove(KEY_NONOGRAM_SAVED_STATE)
+            } else {
+                prefs[KEY_NONOGRAM_SAVED_STATE] = json
+            }
+        }
+    }
+
+    suspend fun saveNonogramCompletedStage(stageNumber: Int) {
+        val validStage = stageNumber.coerceIn(1, 100)
+        context.dataStore.edit { prefs ->
+            val currentCompleted = (prefs[KEY_NONOGRAM_COMPLETED_STAGES] ?: emptySet()).toMutableSet()
+            currentCompleted.add(validStage.toString())
+            prefs[KEY_NONOGRAM_COMPLETED_STAGES] = currentCompleted
+
+            val currentHighest = prefs[KEY_NONOGRAM_HIGHEST_UNLOCKED] ?: 1
+            val nextUnlocked = (validStage + 1).coerceAtMost(100)
+            if (nextUnlocked > currentHighest) {
+                prefs[KEY_NONOGRAM_HIGHEST_UNLOCKED] = nextUnlocked
+            }
+        }
+    }
+
+    // Queens 100-Stage Progress & Save
+    val queensHighestUnlocked: Flow<Int> = context.dataStore.data.map { prefs ->
+        (prefs[KEY_QUEENS_HIGHEST_UNLOCKED] ?: 1).coerceIn(1, 100)
+    }
+
+    val queensCompletedStages: Flow<Set<Int>> = context.dataStore.data.map { prefs ->
+        (prefs[KEY_QUEENS_COMPLETED_STAGES] ?: emptySet())
+            .mapNotNull { it.toIntOrNull() }
+            .toSet()
+    }
+
+    val queensSavedState: Flow<String?> = context.dataStore.data.map { prefs ->
+        prefs[KEY_QUEENS_SAVED_STATE]
+    }
+
+    suspend fun saveQueensSavedState(json: String?) {
+        context.dataStore.edit { prefs ->
+            if (json.isNullOrEmpty()) {
+                prefs.remove(KEY_QUEENS_SAVED_STATE)
+            } else {
+                prefs[KEY_QUEENS_SAVED_STATE] = json
+            }
+        }
+    }
+
+    suspend fun saveQueensCompletedStage(stageNumber: Int) {
+        val validStage = stageNumber.coerceIn(1, 100)
+        context.dataStore.edit { prefs ->
+            val currentCompleted = (prefs[KEY_QUEENS_COMPLETED_STAGES] ?: emptySet()).toMutableSet()
+            currentCompleted.add(validStage.toString())
+            prefs[KEY_QUEENS_COMPLETED_STAGES] = currentCompleted
+            val currentHighest = prefs[KEY_QUEENS_HIGHEST_UNLOCKED] ?: 1
+            val nextUnlocked = (validStage + 1).coerceAtMost(100)
+            if (nextUnlocked > currentHighest) {
+                prefs[KEY_QUEENS_HIGHEST_UNLOCKED] = nextUnlocked
+            }
+        }
+    }
+
+    // Sand Sorting 100-Stage Progress
+    val sandSortHighestUnlocked: Flow<Int> = context.dataStore.data.map { prefs ->
+        (prefs[KEY_SAND_HIGHEST_UNLOCKED] ?: 1).coerceIn(1, 100)
+    }
+
+    val sandSortCompletedStages: Flow<Set<Int>> = context.dataStore.data.map { prefs ->
+        (prefs[KEY_SAND_COMPLETED_STAGES] ?: emptySet())
+            .mapNotNull { it.toIntOrNull() }
+            .toSet()
+    }
+
+    suspend fun saveSandSortCompletedStage(stageNumber: Int) {
+        val validStage = stageNumber.coerceIn(1, 100)
+        context.dataStore.edit { prefs ->
+            val currentCompleted = (prefs[KEY_SAND_COMPLETED_STAGES] ?: emptySet()).toMutableSet()
+            currentCompleted.add(validStage.toString())
+            prefs[KEY_SAND_COMPLETED_STAGES] = currentCompleted
+            val currentHighest = prefs[KEY_SAND_HIGHEST_UNLOCKED] ?: 1
+            val nextUnlocked = (validStage + 1).coerceAtMost(100)
+            if (nextUnlocked > currentHighest) {
+                prefs[KEY_SAND_HIGHEST_UNLOCKED] = nextUnlocked
+            }
+        }
+    }
+
+    // Shikaku 100-Stage Progress & Save
+    val shikakuHighestUnlocked: Flow<Int> = context.dataStore.data.map { prefs ->
+        (prefs[KEY_SHIKAKU_HIGHEST_UNLOCKED] ?: 1).coerceIn(1, 100)
+    }
+
+    val shikakuCompletedStages: Flow<Set<Int>> = context.dataStore.data.map { prefs ->
+        (prefs[KEY_SHIKAKU_COMPLETED_STAGES] ?: emptySet())
+            .mapNotNull { it.toIntOrNull() }
+            .toSet()
+    }
+
+    val shikakuSavedState: Flow<String?> = context.dataStore.data.map { prefs ->
+        prefs[KEY_SHIKAKU_SAVED_STATE]
+    }
+
+    suspend fun saveShikakuSavedState(json: String?) {
+        context.dataStore.edit { prefs ->
+            if (json.isNullOrEmpty()) {
+                prefs.remove(KEY_SHIKAKU_SAVED_STATE)
+            } else {
+                prefs[KEY_SHIKAKU_SAVED_STATE] = json
+            }
+        }
+    }
+
+    suspend fun saveShikakuCompletedStage(stageNumber: Int) {
+        val validStage = stageNumber.coerceIn(1, 100)
+        context.dataStore.edit { prefs ->
+            val currentCompleted = (prefs[KEY_SHIKAKU_COMPLETED_STAGES] ?: emptySet()).toMutableSet()
+            currentCompleted.add(validStage.toString())
+            prefs[KEY_SHIKAKU_COMPLETED_STAGES] = currentCompleted
+            val currentHighest = prefs[KEY_SHIKAKU_HIGHEST_UNLOCKED] ?: 1
+            val nextUnlocked = (validStage + 1).coerceAtMost(100)
+            if (nextUnlocked > currentHighest) {
+                prefs[KEY_SHIKAKU_HIGHEST_UNLOCKED] = nextUnlocked
+            }
+        }
+    }
+
+    // Snake 200-Stage (100 Wrap + 100 Solid) & Infinite Best
+    fun snakeHighestUnlocked(wraps: Boolean): Flow<Int> = context.dataStore.data.map { prefs ->
+        val key = if (wraps) KEY_SNAKE_WRAP_HIGHEST_UNLOCKED else KEY_SNAKE_SOLID_HIGHEST_UNLOCKED
+        (prefs[key] ?: 1).coerceIn(1, 100)
+    }
+
+    fun snakeCompletedStages(wraps: Boolean): Flow<Set<Int>> = context.dataStore.data.map { prefs ->
+        val key = if (wraps) KEY_SNAKE_WRAP_COMPLETED else KEY_SNAKE_SOLID_COMPLETED
+        (prefs[key] ?: emptySet()).mapNotNull { it.toIntOrNull() }.toSet()
+    }
+
+    fun snakeInfiniteBest(wraps: Boolean): Flow<Int> = context.dataStore.data.map { prefs ->
+        val key = if (wraps) KEY_SNAKE_WRAP_INF_BEST else KEY_SNAKE_SOLID_INF_BEST
+        prefs[key] ?: 0
+    }
+
+    suspend fun saveSnakeCompletedStage(wraps: Boolean, stageNumber: Int) {
+        val validStage = stageNumber.coerceIn(1, 100)
+        val completedKey = if (wraps) KEY_SNAKE_WRAP_COMPLETED else KEY_SNAKE_SOLID_COMPLETED
+        val highestKey = if (wraps) KEY_SNAKE_WRAP_HIGHEST_UNLOCKED else KEY_SNAKE_SOLID_HIGHEST_UNLOCKED
+        context.dataStore.edit { prefs ->
+            val currentCompleted = (prefs[completedKey] ?: emptySet()).toMutableSet()
+            currentCompleted.add(validStage.toString())
+            prefs[completedKey] = currentCompleted
+            val currentHighest = prefs[highestKey] ?: 1
+            val nextUnlocked = (validStage + 1).coerceAtMost(100)
+            if (nextUnlocked > currentHighest) {
+                prefs[highestKey] = nextUnlocked
+            }
+        }
+    }
+
+    suspend fun saveSnakeInfiniteBest(wraps: Boolean, eaten: Int) {
+        val key = if (wraps) KEY_SNAKE_WRAP_INF_BEST else KEY_SNAKE_SOLID_INF_BEST
+        context.dataStore.edit { prefs ->
+            val current = prefs[key] ?: 0
+            if (eaten > current) prefs[key] = eaten
+        }
+    }
+
+    // Sokoban 100-Stage Progress & Save
+    val sokobanHighestUnlocked: Flow<Int> = context.dataStore.data.map { prefs ->
+        (prefs[KEY_SOKOBAN_HIGHEST_UNLOCKED] ?: 1).coerceIn(1, 100)
+    }
+
+    val sokobanCompletedStages: Flow<Set<Int>> = context.dataStore.data.map { prefs ->
+        (prefs[KEY_SOKOBAN_COMPLETED_STAGES] ?: emptySet())
+            .mapNotNull { it.toIntOrNull() }
+            .toSet()
+    }
+
+    val sokobanSavedState: Flow<String?> = context.dataStore.data.map { prefs ->
+        prefs[KEY_SOKOBAN_SAVED_STATE]
+    }
+
+    suspend fun saveSokobanSavedState(json: String?) {
+        context.dataStore.edit { prefs ->
+            if (json.isNullOrEmpty()) {
+                prefs.remove(KEY_SOKOBAN_SAVED_STATE)
+            } else {
+                prefs[KEY_SOKOBAN_SAVED_STATE] = json
+            }
+        }
+    }
+
+    suspend fun saveSokobanCompletedStage(stageNumber: Int) {
+        val validStage = stageNumber.coerceIn(1, 100)
+        context.dataStore.edit { prefs ->
+            val currentCompleted = (prefs[KEY_SOKOBAN_COMPLETED_STAGES] ?: emptySet()).toMutableSet()
+            currentCompleted.add(validStage.toString())
+            prefs[KEY_SOKOBAN_COMPLETED_STAGES] = currentCompleted
+            val currentHighest = prefs[KEY_SOKOBAN_HIGHEST_UNLOCKED] ?: 1
+            val nextUnlocked = (validStage + 1).coerceAtMost(100)
+            if (nextUnlocked > currentHighest) {
+                prefs[KEY_SOKOBAN_HIGHEST_UNLOCKED] = nextUnlocked
             }
         }
     }

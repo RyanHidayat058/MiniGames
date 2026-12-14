@@ -89,7 +89,10 @@ class DashboardFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
-        val prefs = (requireActivity().application as MiniGamesApplication).preferences
+        val app = requireActivity().application as MiniGamesApplication
+        // Unload in-game SFX from SoundPool whenever returning to Dashboard so memory never piles up
+        app.soundManager.unloadGameSfx()
+        val prefs = app.preferences
         lifecycleScope.launch {
             hasActiveBlockBlast = !prefs.blockBlastSavedState.firstOrNull().isNullOrEmpty()
             hasActiveSandSort = !prefs.sandSortSavedState.firstOrNull().isNullOrEmpty()
@@ -364,7 +367,7 @@ class DashboardFragment : Fragment() {
                 hasActiveGame = hasActiveMahjong,
                 badgeText = if (hasActiveMahjong) getString(R.string.btn_resume).uppercase() else getString(R.string.btn_play).uppercase(),
                 onPlayClick = {
-                    navigateTo(com.ryan.minigames.ui.mahjong.MahjongGameFragment())
+                    navigateTo(com.ryan.minigames.ui.mahjong.MahjongStageSelectFragment.newInstance())
                 },
                 onStatsClick = null
             ),
@@ -407,7 +410,7 @@ class DashboardFragment : Fragment() {
                 hasActiveGame = hasActiveSandSort,
                 badgeText = if (hasActiveSandSort) getString(R.string.btn_resume).uppercase() else getString(R.string.btn_play).uppercase(),
                 onPlayClick = {
-                    navigateTo(SandSortGameFragment.newInstance())
+                    navigateTo(com.ryan.minigames.ui.sandsort.SandSortStageSelectFragment.newInstance())
                 },
                 onStatsClick = null
             ),
@@ -461,7 +464,7 @@ class DashboardFragment : Fragment() {
                 title = "Snake",
                 iconResId = R.drawable.dashboard_game_snake,
                 accentColor = 0xFFAFDB83.toInt(),
-                onPlayClick = { navigateTo(com.ryan.minigames.ui.snake.SnakeFragment()) }
+                onPlayClick = { navigateTo(com.ryan.minigames.ui.snake.SnakeMenuFragment.newInstance()) }
             ),
             DashboardGameItem(
                 id = "lights_out",
@@ -475,21 +478,21 @@ class DashboardFragment : Fragment() {
                 title = com.ryan.minigames.data.preferences.TrackedGame.QUEENS.title,
                 iconResId = R.drawable.dashboard_game_queens,
                 accentColor = com.ryan.minigames.data.preferences.TrackedGame.QUEENS.color,
-                onPlayClick = { navigateTo(com.ryan.minigames.ui.queens.QueensFragment()) }
+                onPlayClick = { navigateTo(com.ryan.minigames.ui.queens.QueensStageSelectFragment.newInstance()) }
             ),
             DashboardGameItem(
                 id = "shikaku",
                 title = com.ryan.minigames.data.preferences.TrackedGame.SHIKAKU.title,
                 iconResId = R.drawable.dashboard_game_shikaku,
                 accentColor = com.ryan.minigames.data.preferences.TrackedGame.SHIKAKU.color,
-                onPlayClick = { navigateTo(com.ryan.minigames.ui.shikaku.ShikakuFragment()) }
+                onPlayClick = { navigateTo(com.ryan.minigames.ui.shikaku.ShikakuStageSelectFragment.newInstance()) }
             ),
             DashboardGameItem(
                 id = "sokoban",
                 title = com.ryan.minigames.data.preferences.TrackedGame.SOKOBAN.title,
                 iconResId = R.drawable.dashboard_game_sokoban,
                 accentColor = com.ryan.minigames.data.preferences.TrackedGame.SOKOBAN.color,
-                onPlayClick = { navigateTo(com.ryan.minigames.ui.sokoban.SokobanFragment()) }
+                onPlayClick = { navigateTo(com.ryan.minigames.ui.sokoban.SokobanStageSelectFragment.newInstance()) }
             ),
             DashboardGameItem(
                 id = "hanoi",
@@ -531,7 +534,7 @@ class DashboardFragment : Fragment() {
                 title = "Nonogram",
                 iconResId = R.drawable.dashboard_game_nonogram,
                 accentColor = 0xFF92D3C4.toInt(),
-                onPlayClick = { navigateTo(com.ryan.minigames.ui.nonogram.NonogramFragment()) }
+                onPlayClick = { navigateTo(com.ryan.minigames.ui.nonogram.NonogramStageSelectFragment.newInstance()) }
             ),
             DashboardGameItem(
                 id = "circuit_rotate",
@@ -581,7 +584,7 @@ class DashboardFragment : Fragment() {
                 title = "Marble Orbit",
                 iconResId = R.drawable.dashboard_game_marble_orbit,
                 accentColor = 0xFFC5B5EE.toInt(),
-                onPlayClick = { navigateTo(com.ryan.minigames.ui.marbleorbit.MarbleOrbitFragment()) }
+                onPlayClick = { navigateTo(com.ryan.minigames.ui.marbleorbit.MarbleOrbitStageSelectFragment.newInstance()) }
             ),
 
             // 13. Unblock Me (Sliding Block Puzzle)
@@ -821,6 +824,24 @@ class DashboardFragment : Fragment() {
                 return@launch
             }
 
+            val options = arrayOf("Undang Teman (Buat Room)", "Gabung Pakai Kode Room")
+            androidx.appcompat.app.AlertDialog.Builder(requireContext())
+                .setTitle("Tic-Tac-Toe Online")
+                .setItems(options) { _, which ->
+                    if (which == 0) {
+                        openFriendInvitePicker()
+                    } else {
+                        showJoinRoomCodeDialog()
+                    }
+                }
+                .setNegativeButton("Batal", null)
+                .show()
+        }
+    }
+
+    private fun openFriendInvitePicker() {
+        lifecycleScope.launch {
+            val app = MiniGamesApplication.instance
             val friends = app.authAndSocialRepository.getFriendsList()
 
             if (friends.isEmpty()) {
@@ -848,6 +869,40 @@ class DashboardFragment : Fragment() {
         }
     }
 
+    private fun showJoinRoomCodeDialog() {
+        val input = android.widget.EditText(requireContext()).apply {
+            hint = "Contoh: A7K9M2"
+            inputType = android.text.InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS
+            setPadding(48, 32, 48, 32)
+        }
+        androidx.appcompat.app.AlertDialog.Builder(requireContext())
+            .setTitle("Gabung Room Tic-Tac-Toe")
+            .setMessage("Masukkan kode 6 huruf/angka yang dibagikan temanmu:")
+            .setView(input)
+            .setPositiveButton("GABUNG") { _, _ ->
+                val code = input.text.toString().trim()
+                lifecycleScope.launch {
+                    val (res, lobby) = MiniGamesApplication.instance.authAndSocialRepository.joinTicTacToeLobbyByCode(code)
+                    if (res is com.ryan.minigames.data.repository.OperationResult.Success && lobby != null) {
+                        val myUid = MiniGamesApplication.instance.preferences.userSession.firstOrNull()?.userId ?: ""
+                        TicTacToeActivity.startOnline(
+                            requireContext(),
+                            lobby.lobbyId,
+                            isHost = (lobby.hostUid == myUid)
+                        )
+                    } else {
+                        Toast.makeText(
+                            requireContext(),
+                            (res as? com.ryan.minigames.data.repository.OperationResult.Error)?.message ?: "Gagal gabung room",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+                }
+            }
+            .setNegativeButton("Batal", null)
+            .show()
+    }
+
     private fun showFriendPickerForInvite(friends: List<com.ryan.minigames.data.repository.FriendProfile>) {
         val friendUsernames = friends.map { "@${it.username} (Streak: ${it.streakCount} Hari)" }.toTypedArray()
 
@@ -870,12 +925,13 @@ class DashboardFragment : Fragment() {
             )
 
             if (result is com.ryan.minigames.data.repository.OperationResult.Success && lobbyId != null) {
+                Toast.makeText(requireContext(), result.message, Toast.LENGTH_SHORT).show()
                 TicTacToeActivity.startOnline(requireContext(), lobbyId, isHost = true)
             } else {
                 Toast.makeText(
                     requireContext(),
                     (result as? com.ryan.minigames.data.repository.OperationResult.Error)?.message ?: "Gagal membuat lobby",
-                    Toast.LENGTH_SHORT
+                    Toast.LENGTH_LONG
                 ).show()
             }
         }

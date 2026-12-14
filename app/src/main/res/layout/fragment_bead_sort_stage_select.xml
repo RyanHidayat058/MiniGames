@@ -79,7 +79,7 @@
             app:strokeWidth="2.5dp" />
     </LinearLayout>
 
-    <!-- Info banner -->
+    <!-- Info banner (hidden to avoid spoilers on stage select) -->
     <TextView
         android:id="@+id/tv_stage_info_banner"
         android:layout_width="match_parent"
@@ -90,7 +90,8 @@
         android:padding="10dp"
         android:text="Pilih stage yang telah terbuka untuk bermain!"
         android:textColor="#000000"
-        android:textSize="12sp" />
+        android:textSize="12sp"
+        android:visibility="gone" />
 
     <!-- RecyclerView 100 Stages -->
     <androidx.recyclerview.widget.RecyclerView

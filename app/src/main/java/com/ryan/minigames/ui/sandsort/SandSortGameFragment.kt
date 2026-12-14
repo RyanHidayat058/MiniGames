@@ -26,6 +26,7 @@ import com.ryan.minigames.MiniGamesApplication
 import com.ryan.minigames.R
 import com.ryan.minigames.databinding.FragmentSandSortGameBinding
 import com.ryan.minigames.game.sandsort.SandSortBottleView
+import com.ryan.minigames.game.sandsort.SandSortStages
 import com.ryan.minigames.ui.ViewModelFactory
 
 class SandSortGameFragment : Fragment() {
@@ -39,7 +40,6 @@ class SandSortGameFragment : Fragment() {
 
     private val bottleViewList = mutableListOf<SandSortBottleView>()
     private var activeVictoryDialog: Dialog? = null
-    private var activeBottleChooserDialog: Dialog? = null
     private var isPouringAnimationRunning = false
     private var pourAnimator: ValueAnimator? = null
 
@@ -55,9 +55,9 @@ class SandSortGameFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        val forceNew = arguments?.getBoolean(ARG_FORCE_NEW, false) ?: false
-        val count = arguments?.getInt(ARG_BOTTLES, 7) ?: 7
-        viewModel.initialize(if (savedInstanceState == null && forceNew) count else null)
+        val stage = arguments?.getInt(ARG_STAGE, 1) ?: 1
+        val continueExisting = arguments?.getBoolean(ARG_CONTINUE, false) ?: false
+        viewModel.initializeStage(stage, continueExisting)
 
         setupButtons()
         observeViewModel()
@@ -70,15 +70,20 @@ class SandSortGameFragment : Fragment() {
 
     private fun setupButtons() {
         binding.btnBack.setOnClickListener {
+            viewModel.saveCurrentState()
             parentFragmentManager.popBackStack()
         }
 
         binding.btnRestart.setOnClickListener {
-            if (!isPouringAnimationRunning) viewModel.restart()
+            if (!isPouringAnimationRunning) {
+                viewModel.restart()
+            }
         }
 
         binding.btnNewLevel.setOnClickListener {
-            if (!isPouringAnimationRunning) viewModel.nextLevel()
+            if (!isPouringAnimationRunning) {
+                viewModel.undo()
+            }
         }
 
         binding.btnGuide.setOnClickListener {
@@ -87,61 +92,15 @@ class SandSortGameFragment : Fragment() {
                 com.ryan.minigames.ui.common.GameGuideHelper.GameType.SAND_SORT
             )
         }
-
-        binding.btnChangeBottles.setOnClickListener {
-            if (isPouringAnimationRunning) return@setOnClickListener
-            showBottleChooserDialog { count ->
-                viewModel.nextLevel(count)
-            }
-        }
-    }
-
-    private fun showBottleChooserDialog(onSelected: (Int) -> Unit) {
-        if (!isAdded || isStateSaved) return
-        activeBottleChooserDialog?.dismiss()
-
-        val dialog = Dialog(requireContext())
-        dialog.setContentView(R.layout.dialog_sand_sort_bottles)
-        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-        dialog.setCancelable(true)
-
-        val btn5 = dialog.findViewById<MaterialButton>(R.id.btn_select_5)
-        val btn7 = dialog.findViewById<MaterialButton>(R.id.btn_select_7)
-        val btn9 = dialog.findViewById<MaterialButton>(R.id.btn_select_9)
-        val btnCancel = dialog.findViewById<MaterialButton>(R.id.btn_cancel_select)
-
-        btn5.setOnClickListener {
-            dialog.dismiss()
-            activeBottleChooserDialog = null
-            onSelected(5)
-        }
-        btn7.setOnClickListener {
-            dialog.dismiss()
-            activeBottleChooserDialog = null
-            onSelected(7)
-        }
-        btn9.setOnClickListener {
-            dialog.dismiss()
-            activeBottleChooserDialog = null
-            onSelected(9)
-        }
-        btnCancel.setOnClickListener {
-            dialog.dismiss()
-            activeBottleChooserDialog = null
-        }
-
-        dialog.show()
-        val dialogWidth = (resources.displayMetrics.widthPixels * 0.88).toInt().coerceIn(
-            (310 * resources.displayMetrics.density).toInt(),
-            (420 * resources.displayMetrics.density).toInt()
-        )
-        dialog.window?.setLayout(dialogWidth, ViewGroup.LayoutParams.WRAP_CONTENT)
-        activeBottleChooserDialog = dialog
     }
 
     private fun observeViewModel() {
         viewModel.engineState.observe(viewLifecycleOwner) { engine ->
             binding.tvMoves.text = "${engine.movesCount} Langkah"
+            val canUndo = engine.canUndo()
+            binding.btnNewLevel.isEnabled = canUndo
+            binding.btnNewLevel.alpha = if (canUndo) 1f else 0.45f
+
             rebuildBottleViewsIfNecessary(engine.totalBottles)
 
             for (i in engine.bottles.indices) {
@@ -157,13 +116,16 @@ class SandSortGameFragment : Fragment() {
             }
         }
 
-        viewModel.currentLevel.observe(viewLifecycleOwner) { level ->
-            binding.tvLevelBadge.text = "Level $level"
+        viewModel.currentStage.observe(viewLifecycleOwner) { stage ->
+            val diff = SandSortStages.difficultyLabel(stage)
+            val totalBottles = SandSortStages.get(stage).totalBottles
+            binding.tvLevelBadge.text = "Stage $stage • $diff • $totalBottles Gelas"
         }
 
         viewModel.isWonEvent.observe(viewLifecycleOwner) { moves ->
             if (moves != null) {
                 viewModel.consumeWonEvent()
+                MiniGamesApplication.instance.soundManager.playSsWin()
                 showVictoryDialog(moves)
             }
         }
@@ -176,53 +138,63 @@ class SandSortGameFragment : Fragment() {
         binding.layoutRowBottom.removeAllViews()
         bottleViewList.clear()
 
-        val topCount = when (totalBottles) {
-            5 -> 3
-            7 -> 4
-            9 -> 5
-            else -> 4
-        }
+        val topCount = (totalBottles + 1) / 2 // 5->3, 6->3, 7->4, 8->4, 9->5, 10->5, 11->6
 
         val root = binding.root
         val screenWidth = root.width.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels
+        val dp = resources.displayMetrics.density
         val availableWidth = screenWidth - root.paddingLeft - root.paddingRight
-        val bottleW = (availableWidth / topCount - 8f * resources.displayMetrics.density).toInt().coerceAtLeast(1)
-        val bottleH = (175 * resources.displayMetrics.density).toInt()
+        val hMargin = if (topCount >= 6) 2.5f else 4f
+        val bottleW = (availableWidth / topCount - (hMargin * 2f) * dp).toInt().coerceAtLeast(1)
+        val bottleH = ((if (topCount >= 6) 158 else 175) * dp).toInt()
 
-        // Create top row bottles
         for (i in 0 until topCount) {
-            val bv = createBottleView(i, bottleW, bottleH)
+            val bv = createBottleView(i, bottleW, bottleH, (hMargin * dp).toInt())
             binding.layoutRowTop.addView(bv)
             bottleViewList.add(bv)
         }
 
-        // Create bottom row bottles
         for (i in topCount until totalBottles) {
-            val bv = createBottleView(i, bottleW, bottleH)
+            val bv = createBottleView(i, bottleW, bottleH, (hMargin * dp).toInt())
             binding.layoutRowBottom.addView(bv)
             bottleViewList.add(bv)
         }
     }
 
-    private fun createBottleView(index: Int, widthPx: Int, heightPx: Int): SandSortBottleView {
+    private fun createBottleView(
+        index: Int,
+        widthPx: Int,
+        heightPx: Int,
+        marginPx: Int
+    ): SandSortBottleView {
         val bv = SandSortBottleView(requireContext())
         val params = LinearLayout.LayoutParams(widthPx, heightPx).apply {
-            marginStart = (4 * resources.displayMetrics.density).toInt()
-            marginEnd = (4 * resources.displayMetrics.density).toInt()
+            marginStart = marginPx
+            marginEnd = marginPx
         }
         bv.layoutParams = params
         bv.setOnClickListener {
             if (isPouringAnimationRunning) return@setOnClickListener
+            val sound = MiniGamesApplication.instance.soundManager
 
             val selectedIdx = viewModel.selectedBottleIndex.value ?: -1
             if (selectedIdx != -1 && selectedIdx != index) {
                 if (viewModel.canTransfer(selectedIdx, index)) {
-                    animatePour(selectedIdx, index) { viewModel.executeTransfer(selectedIdx, index) }
+                    animatePour(selectedIdx, index) {
+                        val (success, bottleDone) = viewModel.executeTransfer(selectedIdx, index)
+                        if (success && bottleDone && !viewModel.engine.isWon) {
+                            sound.playSsBottleComplete()
+                        }
+                    }
                 } else {
+                    sound.playSsWrong()
                     bv.showInvalidPour()
                 }
             } else {
-                viewModel.onBottleClicked(index)
+                when (viewModel.onBottleSelectToggle(index)) {
+                    1 -> sound.playSsSelect(selected = true)
+                    0 -> sound.playSsSelect(selected = false)
+                }
             }
         }
         return bv
@@ -237,6 +209,7 @@ class SandSortGameFragment : Fragment() {
         val amount = minOf(source.layers.asReversed().takeWhile { it == color }.size, target.capacity - target.layers.size)
         if (amount == 0) return
         if (from.width == 0 || to.width == 0) {
+            MiniGamesApplication.instance.soundManager.playSsPour(amount)
             onComplete()
             return
         }
@@ -270,6 +243,8 @@ class SandSortGameFragment : Fragment() {
         }
         val streamPath = Path()
         var progress = 0f
+        var pourSoundPlayed = false
+
         val overlay = object : Drawable() {
             override fun draw(canvas: Canvas) {
                 val approach = (progress / 0.3f).coerceIn(0f, 1f)
@@ -284,8 +259,10 @@ class SandSortGameFragment : Fragment() {
                     val tail = ((1f - flow) * 7f).coerceAtMost(1f)
                     streamPath.reset()
                     streamPath.moveTo(x, y)
-                    streamPath.quadTo(x + direction * 7f * dp, y + 4f * dp,
-                        x + (destX - x) * reach, y + (destY - y) * reach)
+                    streamPath.quadTo(
+                        x + direction * 7f * dp, y + 4f * dp,
+                        x + (destX - x) * reach, y + (destY - y) * reach
+                    )
                     streamPaint.color = Color.BLACK
                     streamPaint.strokeWidth = 5.5f * tail * dp
                     canvas.drawPath(streamPath, streamPaint)
@@ -317,6 +294,10 @@ class SandSortGameFragment : Fragment() {
             interpolator = LinearInterpolator()
             addUpdateListener {
                 progress = it.animatedFraction
+                if (!pourSoundPlayed && progress >= 0.27f) {
+                    pourSoundPlayed = true
+                    MiniGamesApplication.instance.soundManager.playSsPour(amount)
+                }
                 val flow = ((progress - 0.3f) / 0.4f).coerceIn(0f, 1f)
                 proxy.previewSand(sourceLayers, sourceLayers.size - amount * flow)
                 to.previewSand(destLayers, target.layers.size + amount * flow)
@@ -341,6 +322,9 @@ class SandSortGameFragment : Fragment() {
         if (!isAdded || isStateSaved) return
         activeVictoryDialog?.dismiss()
 
+        val stageNum = viewModel.engine.currentStage
+        val hasNext = stageNum < SandSortStages.TOTAL_STAGES
+
         val dialog = Dialog(requireContext())
         dialog.setContentView(R.layout.dialog_game_result)
         dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
@@ -351,24 +335,32 @@ class SandSortGameFragment : Fragment() {
         val btnPrimary = dialog.findViewById<MaterialButton>(R.id.dialog_btn_primary)
         val btnSecondary = dialog.findViewById<MaterialButton>(R.id.dialog_btn_secondary)
 
-        tvTitle.text = "LEVEL SELESAI!"
+        tvTitle.text = "STAGE $stageNum SELESAI!"
         tvTitle.setTextColor(Color.parseColor("#000000"))
-        tvMessage.text = "Luar biasa! Semua warna pasir berhasil dipisahkan dengan sempurna!\n\nLangkah: $moves\nStreak harianmu tetap terjaga!"
+        tvMessage.text = "Luar biasa! Semua warna pasir berhasil dipisahkan dengan sempurna!\n\nLangkah: $moves"
 
-        btnPrimary.text = "LEVEL BERIKUTNYA"
-        btnSecondary.text = "DASHBOARD"
-        btnSecondary.visibility = View.VISIBLE
-
-        btnPrimary.setOnClickListener {
-            dialog.dismiss()
-            activeVictoryDialog = null
-            viewModel.nextLevel()
-        }
-
-        btnSecondary.setOnClickListener {
-            dialog.dismiss()
-            activeVictoryDialog = null
-            parentFragmentManager.popBackStack()
+        if (hasNext) {
+            btnPrimary.text = "STAGE BERIKUTNYA"
+            btnSecondary.text = "PILIH STAGE"
+            btnSecondary.visibility = View.VISIBLE
+            btnPrimary.setOnClickListener {
+                dialog.dismiss()
+                activeVictoryDialog = null
+                viewModel.loadNextStage()
+            }
+            btnSecondary.setOnClickListener {
+                dialog.dismiss()
+                activeVictoryDialog = null
+                parentFragmentManager.popBackStack()
+            }
+        } else {
+            btnPrimary.text = "PILIH STAGE"
+            btnSecondary.visibility = View.GONE
+            btnPrimary.setOnClickListener {
+                dialog.dismiss()
+                activeVictoryDialog = null
+                parentFragmentManager.popBackStack()
+            }
         }
 
         dialog.show()
@@ -385,23 +377,23 @@ class SandSortGameFragment : Fragment() {
         super.onDestroyView()
         activeVictoryDialog?.dismiss()
         activeVictoryDialog = null
-        activeBottleChooserDialog?.dismiss()
-        activeBottleChooserDialog = null
         bottleViewList.clear()
         _binding = null
     }
 
     companion object {
-        const val ARG_BOTTLES = "arg_bottles"
-        const val ARG_FORCE_NEW = "arg_force_new"
+        const val ARG_STAGE = "arg_stage"
+        const val ARG_CONTINUE = "arg_continue"
 
         fun newInstance(bottles: Int = 7, forceNew: Boolean = false): SandSortGameFragment =
+            newInstanceForStage(1, !forceNew)
+
+        fun newInstanceForStage(stage: Int, continueExisting: Boolean = false): SandSortGameFragment =
             SandSortGameFragment().apply {
                 arguments = Bundle().apply {
-                    putInt(ARG_BOTTLES, bottles)
-                    putBoolean(ARG_FORCE_NEW, forceNew)
+                    putInt(ARG_STAGE, stage)
+                    putBoolean(ARG_CONTINUE, continueExisting)
                 }
             }
     }
 }
-

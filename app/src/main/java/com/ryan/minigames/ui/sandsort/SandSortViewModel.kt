@@ -1,11 +1,14 @@
 package com.ryan.minigames.ui.sandsort
 
+import androidx.lifecycle.*
+import com.ryan.minigames.MiniGamesApplication
+import com.ryan.minigames.data.preferences.GamePreferences
 import com.ryan.minigames.data.preferences.RoundMetric
 import com.ryan.minigames.data.preferences.RoundOutcome
 import com.ryan.minigames.data.preferences.TrackedGame
-import androidx.lifecycle.*
-import com.ryan.minigames.data.preferences.GamePreferences
 import com.ryan.minigames.game.sandsort.SandSortEngine
+import com.ryan.minigames.game.sandsort.SandSortStages
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 
@@ -13,7 +16,7 @@ class SandSortViewModel(
     private val preferences: GamePreferences
 ) : ViewModel() {
 
-    val engine = SandSortEngine(totalBottles = 7)
+    val engine = SandSortEngine(totalBottles = 5)
 
     private val _engineState = MutableLiveData<SandSortEngine>()
     val engineState: LiveData<SandSortEngine> = _engineState
@@ -21,33 +24,34 @@ class SandSortViewModel(
     private val _selectedBottleIndex = MutableLiveData<Int>(-1)
     val selectedBottleIndex: LiveData<Int> = _selectedBottleIndex
 
-    private val _currentLevel = MutableLiveData<Int>(1)
-    val currentLevel: LiveData<Int> = _currentLevel
+    private val _currentStage = MutableLiveData<Int>(1)
+    val currentStage: LiveData<Int> = _currentStage
 
     private val _isWonEvent = MutableLiveData<Int?>()
     val isWonEvent: LiveData<Int?> = _isWonEvent
 
     private var isRestored = false
-
     private var initializationStarted = false
 
-    fun initialize(newBottleCount: Int?) {
+    fun initializeStage(stage: Int, continueExisting: Boolean) {
         if (initializationStarted) return
         initializationStarted = true
-        viewModelScope.launch {
-            val savedLevel = preferences.sandSortLevel.firstOrNull() ?: 1
-            _currentLevel.value = savedLevel
+        val clamped = stage.coerceIn(1, SandSortStages.TOTAL_STAGES)
+        _currentStage.value = clamped
 
-            val saved = preferences.sandSortSavedState.firstOrNull()
-            if (newBottleCount == null && !saved.isNullOrEmpty() && engine.restoreFromJson(saved)) {
-                isRestored = true
-                _engineState.value = engine
-            } else {
-                if (newBottleCount != null) engine.startNewGame(newBottleCount)
-                isRestored = true
-                _engineState.value = engine
+        viewModelScope.launch {
+            val saved = if (continueExisting) preferences.sandSortSavedState.firstOrNull() else null
+            val restoredOk = !saved.isNullOrEmpty() &&
+                engine.restoreFromJson(saved) &&
+                engine.currentStage == clamped
+
+            if (!restoredOk) {
+                engine.startStage(clamped)
                 preferences.saveSandSortSavedState(engine.toJson())
             }
+            isRestored = true
+            _currentStage.value = engine.currentStage
+            _engineState.value = engine
         }
     }
 
@@ -55,7 +59,7 @@ class SandSortViewModel(
         if (!isRestored) return
         if (!engine.isWon) {
             val json = engine.toJson()
-            com.ryan.minigames.MiniGamesApplication.instance.applicationScope.launch {
+            MiniGamesApplication.instance.applicationScope.launch(start = CoroutineStart.UNDISPATCHED) {
                 preferences.saveSandSortSavedState(json)
             }
         }
@@ -65,61 +69,76 @@ class SandSortViewModel(
         return engine.canTransfer(fromIdx, toIdx)
     }
 
-    fun executeTransfer(fromIdx: Int, toIdx: Int) {
+    /**
+     * Executes a legal pour and returns Pair(success, bottleJustCompleted).
+     */
+    fun executeTransfer(fromIdx: Int, toIdx: Int): Pair<Boolean, Boolean> {
+        val wasDestCompleted = engine.bottles.getOrNull(toIdx)?.isCompleted() == true
         val success = engine.transfer(fromIdx, toIdx)
-        if (success) {
-            _selectedBottleIndex.value = -1
-            _engineState.value = engine
+        if (!success) return false to false
 
-            if (engine.isWon) {
-                val mode = "${engine.totalBottles} botol"
-                val moves = engine.movesCount.toLong()
-                com.ryan.minigames.MiniGamesApplication.instance.applicationScope.launch {
-                    preferences.saveSandSortSavedState(null)
-                    preferences.gameResults.record(TrackedGame.SAND, RoundOutcome.WON, mode, mapOf(RoundMetric.MOVES to moves))
-                    preferences.recordDailyCompletion()
-                    com.ryan.minigames.MiniGamesApplication.instance.authAndSocialRepository.syncCurrentStreakToCloud()
-                }
-                val nextLvl = (_currentLevel.value ?: 1) + 1
-                _currentLevel.value = nextLvl
-                viewModelScope.launch {
-                    preferences.saveSandSortLevel(nextLvl)
-                }
-                _isWonEvent.value = engine.movesCount
-            } else {
-                val json = engine.toJson()
-                com.ryan.minigames.MiniGamesApplication.instance.applicationScope.launch {
-                    preferences.saveSandSortSavedState(json)
-                }
+        val destNowCompleted = !wasDestCompleted && engine.bottles.getOrNull(toIdx)?.isCompleted() == true
+        _selectedBottleIndex.value = -1
+        _engineState.value = engine
+
+        if (engine.isWon) {
+            val stageNum = engine.currentStage
+            val diff = SandSortStages.difficultyLabel(stageNum)
+            val moves = engine.movesCount.toLong()
+            MiniGamesApplication.instance.applicationScope.launch(start = CoroutineStart.UNDISPATCHED) {
+                preferences.saveSandSortCompletedStage(stageNum)
+                preferences.saveSandSortSavedState(null)
+                preferences.gameResults.record(
+                    TrackedGame.SAND,
+                    RoundOutcome.WON,
+                    diff,
+                    mapOf(RoundMetric.MOVES to moves)
+                )
+                preferences.recordDailyCompletion()
+                MiniGamesApplication.instance.authAndSocialRepository.syncCurrentStreakToCloud()
+            }
+            _isWonEvent.value = engine.movesCount
+        } else {
+            val json = engine.toJson()
+            MiniGamesApplication.instance.applicationScope.launch(start = CoroutineStart.UNDISPATCHED) {
+                preferences.saveSandSortSavedState(json)
             }
         }
+        return true to destNowCompleted
     }
 
-    fun onBottleClicked(index: Int) {
+    /**
+     * Handles selecting or deselecting a bottle. Returns:
+     *  1 = selected, 0 = deselected, -1 = ignored (empty bottle)
+     */
+    fun onBottleSelectToggle(index: Int): Int {
         val selected = _selectedBottleIndex.value ?: -1
-        if (selected == -1) {
-            // Select source bottle
+        return if (selected == -1) {
             if (index in engine.bottles.indices && engine.bottles[index].layers.isNotEmpty()) {
                 _selectedBottleIndex.value = index
+                1
+            } else {
+                -1
             }
         } else if (selected == index) {
-            // Deselect
             _selectedBottleIndex.value = -1
+            0
         } else {
-            // Attempt pour
-            executeTransfer(selected, index)
+            -1
         }
     }
 
-    fun undo() {
+    fun undo(): Boolean {
         if (engine.undo()) {
             _selectedBottleIndex.value = -1
             _engineState.value = engine
             val json = engine.toJson()
-            com.ryan.minigames.MiniGamesApplication.instance.applicationScope.launch {
+            MiniGamesApplication.instance.applicationScope.launch(start = CoroutineStart.UNDISPATCHED) {
                 preferences.saveSandSortSavedState(json)
             }
+            return true
         }
+        return false
     }
 
     fun restart() {
@@ -127,14 +146,16 @@ class SandSortViewModel(
         _selectedBottleIndex.value = -1
         _engineState.value = engine
         val json = engine.toJson()
-        com.ryan.minigames.MiniGamesApplication.instance.applicationScope.launch {
+        MiniGamesApplication.instance.applicationScope.launch(start = CoroutineStart.UNDISPATCHED) {
             preferences.saveSandSortSavedState(json)
         }
     }
 
-    fun nextLevel(bottleCount: Int = engine.totalBottles) {
+    fun loadNextStage() {
         if (!isRestored) return
-        engine.startNewGame(bottleCount)
+        val next = (engine.currentStage + 1).coerceAtMost(SandSortStages.TOTAL_STAGES)
+        engine.startStage(next)
+        _currentStage.value = next
         _selectedBottleIndex.value = -1
         _engineState.value = engine
         saveCurrentState()
@@ -144,4 +165,3 @@ class SandSortViewModel(
         _isWonEvent.value = null
     }
 }
-

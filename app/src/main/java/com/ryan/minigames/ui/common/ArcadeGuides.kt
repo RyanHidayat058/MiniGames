@@ -14,11 +14,11 @@ internal fun arcadeGuide(game: TrackedGame): ArcadeGuide = when (game) {
         )
     )
     TrackedGame.MARBLE_ORBIT -> ArcadeGuide(
-        goal = "Habiskan semua bola di setiap jalur sebelum satu pun bola mencapai portal jingga.",
+        goal = "Ledakkan semua planet yang keluar dari White Hole sebelum satu pun planet terseret masuk ke Black Hole.",
         steps = listOf(
-            "Pilih satu atau dua lubang masuk. Bola bergerak dari lubang masuk menuju portal jingga di ujung jalurnya.",
-            "Ketuk area yang ingin ditembak, atau tahan dan geser untuk membidik lalu lepas. Gunakan Tukar Bola untuk memilih warna bola berikutnya.",
-            "Masukkan tembakan ke deretan bola yang sewarna. Tiga bola atau lebih yang sewarna dan berdempetan akan hilang. Saat bola terdepan masuk portal jingga, kamu kalah."
+            "Tahan dan arahkan pesawat jet untuk membidik, lalu lepas untuk menembakkan planet (Mars, Bumi, Neptunus, atau Saturnus). Tekan Tukar Planet atau ketuk pesawat untuk mengganti peluru.",
+            "Cocokkan minimal 3 planet sejenis untuk meledakkannya dan memicu combo beruntun.",
+            "Tersedia 100 Stage: Stage x1–x3 memakai 1 White Hole (Mudah), Stage x4–x9 memakai 2 White Hole (Sedang), dan kelipatan 10 (★) adalah Stage Sulit dengan lintasan spiral ganda."
         )
     )
     TrackedGame.NONOGRAM -> ArcadeGuide(

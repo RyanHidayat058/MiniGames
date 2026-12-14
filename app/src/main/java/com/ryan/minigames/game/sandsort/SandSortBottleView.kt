@@ -6,13 +6,14 @@ import android.graphics.*
 import android.util.AttributeSet
 import android.view.View
 import androidx.core.animation.doOnEnd
+import com.ryan.minigames.audio.HasCustomTouchSound
 import kotlin.math.sin
 
 class SandSortBottleView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0
-) : View(context, attrs, defStyleAttr) {
+) : View(context, attrs, defStyleAttr), HasCustomTouchSound {
 
     companion object {
         val SAND_COLORS = intArrayOf(

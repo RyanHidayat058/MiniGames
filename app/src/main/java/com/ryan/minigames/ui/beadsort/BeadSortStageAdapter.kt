@@ -3,6 +3,7 @@ package com.ryan.minigames.ui.beadsort
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.recyclerview.widget.RecyclerView
@@ -35,6 +36,7 @@ class BeadSortStageAdapter(
 
     class StageViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         private val container: View = itemView.findViewById(R.id.card_stage_container)
+        private val ivBoss: ImageView = itemView.findViewById(R.id.iv_stage_boss)
         private val tvNumber: TextView = itemView.findViewById(R.id.tv_stage_number)
         private val tvStatus: TextView = itemView.findViewById(R.id.tv_stage_status)
 
@@ -44,6 +46,8 @@ class BeadSortStageAdapter(
             completedStages: Set<Int>,
             onStageClicked: (Int) -> Unit
         ) {
+            val isBoss = stageNum % 10 == 0
+            ivBoss.visibility = if (isBoss) View.VISIBLE else View.GONE
             tvNumber.text = stageNum.toString()
             val isCompleted = completedStages.contains(stageNum)
             val isUnlocked = stageNum <= highestUnlocked || isCompleted
@@ -53,18 +57,21 @@ class BeadSortStageAdapter(
                     container.setBackgroundResource(R.drawable.bg_bead_stage_card)
                     tvStatus.text = "SELESAI ✓"
                     tvNumber.alpha = 1f
+                    ivBoss.alpha = 1f
                     tvStatus.alpha = 1f
                 }
                 isUnlocked -> {
                     container.setBackgroundResource(R.drawable.bg_bead_stage_card_active)
                     tvStatus.text = "MAIN"
                     tvNumber.alpha = 1f
+                    ivBoss.alpha = 1f
                     tvStatus.alpha = 1f
                 }
                 else -> {
                     container.setBackgroundResource(R.drawable.bg_bead_stage_card_locked)
                     tvStatus.text = "\uD83D\uDD12 KUNCI"
                     tvNumber.alpha = 0.5f
+                    ivBoss.alpha = 0.55f
                     tvStatus.alpha = 0.6f
                 }
             }

@@ -7,7 +7,7 @@ import org.json.JSONObject
 import kotlin.random.Random
 
 internal enum class MemoryDifficulty(val size: Int, val count: Int, val seconds: Float) {
-    EASY(5, 5, 2f), MEDIUM(5, 8, 1.5f), HARD(6, 12, 1f)
+    EASY(5, 5, 2.5f), MEDIUM(5, 8, 3.2f), HARD(6, 12, 4.5f)
 }
 
 internal class MemoryGridGame(difficulty: MemoryDifficulty, random: Random = Random.Default, saved: JSONObject? = null) {
@@ -27,7 +27,7 @@ internal class MemoryGridGame(difficulty: MemoryDifficulty, random: Random = Ran
 
     init {
         require(positions.size == count && positions.toSet().size == count)
-        require(positions.all { it in 0 until size * size } && next in 0 until count && preview in 0f..2f)
+        require(positions.all { it in 0 until size * size } && next in 0 until count && preview in 0f..previewDuration)
     }
 
     fun advance(dt: Float): Boolean {
