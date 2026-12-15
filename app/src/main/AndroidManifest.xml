@@ -49,9 +49,21 @@
             android:windowSoftInputMode="adjustResize" />
 
         <activity
+            android:name=".ui.friends.FriendProfileActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustNothing" />
+
+        <activity
             android:name=".ui.tictactoe.TicTacToeActivity"
             android:exported="false"
             android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustNothing" />
+
+        <activity
+            android:name=".ui.monopoly.MonopolyActivity"
+            android:exported="false"
+            android:screenOrientation="sensorLandscape"
             android:windowSoftInputMode="adjustNothing" />
 
         <receiver

@@ -3,11 +3,13 @@ package com.ryan.minigames.game.hanoi
 import android.content.Context
 import android.graphics.Canvas
 import androidx.core.graphics.ColorUtils
+import com.ryan.minigames.MiniGamesApplication
+import com.ryan.minigames.audio.HasCustomTouchSound
 import com.ryan.minigames.ui.common.ArcadeResult
 import com.ryan.minigames.ui.common.PuzzleGridBoard
 import kotlin.math.sin
 
-internal class HanoiBoard(context: Context, private val game: HanoiGame) : PuzzleGridBoard(context,3) {
+internal class HanoiBoard(context: Context, private val game: HanoiGame) : PuzzleGridBoard(context,3), HasCustomTouchSound {
     override val result get() = if (game.won) ArcadeResult.WON else ArcadeResult.PLAYING
     override val resultDelay = .98f
     private val colors = intArrayOf(0xFFEE938B.toInt(),0xFFFAD481.toInt(),0xFF8CCFB4.toInt(),
@@ -47,10 +49,15 @@ internal class HanoiBoard(context: Context, private val game: HanoiGame) : Puzzl
             rejected = to
             rejectedAt = elapsed
             selected = from
+            MiniGamesApplication.instance.soundManager.playHanoiInvalid()
         } else {
             selected = -1
             movingAt = elapsed
-            if (game.won) burst(poleX(2),455f,0xFFFFD78C.toInt(),23)
+            MiniGamesApplication.instance.soundManager.playHanoiMove(moving)
+            if (game.won) {
+                burst(poleX(2),455f,0xFFFFD78C.toInt(),23)
+                MiniGamesApplication.instance.soundManager.playHanoiWin()
+            }
             onProgress?.invoke()
         }
     }

@@ -7,7 +7,7 @@
     android:layout_height="match_parent"
     android:background="@color/bg_main">
 
-    <!-- Fixed Top Bar (Full Width with 3dp Solid Black Bottom Border) -->
+    <!-- Compact Editorial Top Bar -->
     <LinearLayout
         android:id="@+id/fixed_header_section"
         android:layout_width="match_parent"
@@ -16,9 +16,9 @@
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="16dp"
-        android:paddingTop="12dp"
+        android:paddingTop="10dp"
         android:paddingEnd="16dp"
-        android:paddingBottom="12dp"
+        android:paddingBottom="10dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
@@ -29,11 +29,12 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:fontFamily="sans-serif-black"
+            android:letterSpacing="0.04"
             android:text="MINI GAMES"
             android:textColor="@color/text_primary"
-            android:textSize="20sp" />
+            android:textSize="19sp" />
 
-        <!-- Streak Container -->
+        <!-- Warm Tactile Streak Pill -->
         <LinearLayout
             android:id="@+id/layout_streak_flame"
             android:layout_width="wrap_content"
@@ -44,48 +45,99 @@
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingStart="12dp"
-            android:paddingTop="6dp"
+            android:paddingTop="5dp"
             android:paddingEnd="12dp"
-            android:paddingBottom="6dp">
+            android:paddingBottom="8dp">
 
             <ImageView
                 android:id="@+id/iv_streak_flame"
-                android:layout_width="18dp"
-                android:layout_height="18dp"
+                android:layout_width="17dp"
+                android:layout_height="17dp"
                 android:layout_marginEnd="6dp"
                 android:importantForAccessibility="no"
                 android:src="@drawable/ic_flame"
-                app:tint="#6D7B81" />
+                app:tint="@color/text_secondary" />
 
             <TextView
                 android:id="@+id/tv_streak_count"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="sans-serif-black"
-                android:textColor="#000000"
-                android:textSize="13sp"
+                android:textColor="@color/text_primary"
+                android:textSize="12sp"
                 tools:text="3 HARI" />
         </LinearLayout>
     </LinearLayout>
 
-    <!-- Scrollable 3-Column Games Grid Area (Scrolls independently!) -->
+    <!-- 2-Tab Segmented Switcher: SOLO vs MULTIPLAYER (scalable for 10+ online games) -->
+    <LinearLayout
+        android:id="@+id/layout_mode_tabs"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_marginTop="10dp"
+        android:layout_marginEnd="12dp"
+        android:background="@drawable/bg_editorial_tab_container"
+        android:orientation="horizontal"
+        android:paddingStart="4dp"
+        android:paddingTop="4dp"
+        android:paddingEnd="4dp"
+        android:paddingBottom="7dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/fixed_header_section"
+        app:layout_constraintWidth_max="560dp">
+
+        <TextView
+            android:id="@+id/tab_solo"
+            android:layout_width="0dp"
+            android:layout_height="38dp"
+            android:layout_marginEnd="3dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_editorial_tab_active"
+            android:clickable="true"
+            android:focusable="true"
+            android:fontFamily="sans-serif-black"
+            android:gravity="center"
+            android:letterSpacing="0.03"
+            android:text="SOLO (27)"
+            android:textColor="@color/surface"
+            android:textSize="12sp" />
+
+        <TextView
+            android:id="@+id/tab_multiplayer"
+            android:layout_width="0dp"
+            android:layout_height="38dp"
+            android:layout_marginStart="3dp"
+            android:layout_weight="1"
+            android:clickable="true"
+            android:focusable="true"
+            android:fontFamily="sans-serif-black"
+            android:gravity="center"
+            android:letterSpacing="0.03"
+            android:text="MULTIPLAYER (1)"
+            android:textColor="@color/text_primary"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <!-- 2-Column Illustrated Banner Grid (3 columns on tablets >= 600dp) -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rv_games_grid"
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:clipToPadding="false"
         android:overScrollMode="never"
-        android:paddingStart="10dp"
-        android:paddingTop="12dp"
-        android:paddingEnd="10dp"
-        android:paddingBottom="16dp"
+        android:paddingStart="8dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="8dp"
+        android:paddingBottom="18dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/fixed_header_section"
+        app:layout_constraintTop_toBottomOf="@id/layout_mode_tabs"
         tools:itemCount="8"
         tools:layoutManager="androidx.recyclerview.widget.GridLayoutManager"
         tools:listitem="@layout/item_dashboard_game"
-        tools:spanCount="3" />
+        tools:spanCount="2" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

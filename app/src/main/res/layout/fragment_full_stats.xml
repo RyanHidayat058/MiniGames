@@ -53,12 +53,13 @@
             android:layout_height="42dp"
             android:fontFamily="sans-serif-black"
             android:text="UNDUH PDF"
-            android:textColor="#000000"
+            android:textColor="@color/surface"
             android:textSize="11sp"
-            app:backgroundTint="#B9E4E8"
+            app:backgroundTint="@color/accent_terracotta"
             app:cornerRadius="10dp"
+            app:elevation="0dp"
             app:strokeColor="@color/border_color"
-            app:strokeWidth="2dp" />
+            app:strokeWidth="1.5dp" />
     </LinearLayout>
 
     <ScrollView

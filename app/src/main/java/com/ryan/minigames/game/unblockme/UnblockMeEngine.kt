@@ -6,6 +6,7 @@ import org.json.JSONObject
 class UnblockMeEngine(initialLevel: Int = 1) {
     companion object {
         const val EXIT_ANIMATION_MS = 650L
+        const val TOTAL_STAGES = 100
     }
 
     private val generator = UnblockMeGenerator()
@@ -22,15 +23,15 @@ class UnblockMeEngine(initialLevel: Int = 1) {
         private set
     internal var boardVersion: Int = 0
         private set
-    val nextLevel: Int get() = if (currentLevel == Int.MAX_VALUE) currentLevel else currentLevel + 1
+    val nextLevel: Int get() = if (currentLevel >= TOTAL_STAGES) 1 else currentLevel + 1
 
     init {
         loadLevel(initialLevel)
     }
 
     fun loadLevel(levelNum: Int) {
-        currentLevel = levelNum.coerceAtLeast(1)
-        startingBlocks = generator.generate(startingBlocks)
+        currentLevel = levelNum.coerceIn(1, TOTAL_STAGES)
+        startingBlocks = generator.generateForStage(currentLevel)
         restart()
     }
 

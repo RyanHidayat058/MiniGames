@@ -160,7 +160,7 @@ internal class NonogramBoard(context: Context, private val game: NonogramGame) :
             if (state == 1) {
                 val artColor = game.stageDef?.colorAt(index) ?: 0xFF3C9494.toInt()
                 val baseFill = ColorUtils.blendARGB(neutralFill, artColor, colorBlend)
-                paint.color = ColorUtils.blendARGB(baseFill, 0xFFFFFFFF.toInt(), ripple * 0.35f)
+                paint.color = ColorUtils.blendARGB(baseFill, 0xFFF9F4EA.toInt(), ripple * 0.35f)
                 val inset = if (revealedArt) 0f else tile * .40f * (1f - motion)
                 canvas.drawRect(bounds.left + inset, bounds.top + inset, bounds.right - inset, bounds.bottom - inset, paint)
             }

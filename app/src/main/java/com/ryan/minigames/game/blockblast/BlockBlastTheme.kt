@@ -46,7 +46,7 @@ class BlockBlastTileRenderer {
     private val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = 3f
-        color = Color.BLACK
+        color = 0xFF231E1A.toInt()
     }
     private val clipPath = Path()
     private val veinPath = Path()
@@ -89,7 +89,7 @@ class BlockBlastTileRenderer {
         canvas.restore()
 
         // Crisp Neobrutalism black outline
-        borderPaint.color = Color.BLACK
+        borderPaint.color = 0xFF231E1A.toInt()
         borderPaint.alpha = alpha
         canvas.drawRoundRect(rect, cornerRadius, cornerRadius, borderPaint)
     }
@@ -132,13 +132,13 @@ class BlockBlastTileRenderer {
             r.left + w * 0.70f, r.top + h * (0.82f - shift),
             r.right + w * 0.08f, r.top + h * (0.24f + shift)
         )
-        detailStrokePaint.color = Color.WHITE
+        detailStrokePaint.color = 0xFFF9F4EA.toInt()
         detailStrokePaint.alpha = (alpha * 0.65f).toInt()
         detailStrokePaint.strokeWidth = (w * 0.065f).coerceAtLeast(1.2f)
         canvas.drawPath(veinPath, detailStrokePaint)
 
         // Glossy top-left sheen
-        detailPaint.color = Color.WHITE
+        detailPaint.color = 0xFFF9F4EA.toInt()
         detailPaint.alpha = (alpha * 0.35f).toInt()
         canvas.drawOval(r.left + w * 0.08f, r.top + h * 0.06f, r.left + w * 0.56f, r.top + h * 0.28f, detailPaint)
     }
@@ -250,7 +250,7 @@ class BlockBlastTileRenderer {
         facetPath.lineTo(r.right, r.top)
         facetPath.lineTo(r.left, r.bottom)
         facetPath.close()
-        detailPaint.color = Color.WHITE
+        detailPaint.color = 0xFFF9F4EA.toInt()
         detailPaint.alpha = (alpha * 0.30f).toInt()
         canvas.drawPath(facetPath, detailPaint)
 
@@ -271,7 +271,7 @@ class BlockBlastTileRenderer {
         facetPath.lineTo(r.centerX(), r.bottom - h * 0.18f)
         facetPath.lineTo(r.left + w * 0.18f, r.centerY())
         facetPath.close()
-        detailStrokePaint.color = Color.WHITE
+        detailStrokePaint.color = 0xFFF9F4EA.toInt()
         detailStrokePaint.alpha = (alpha * 0.65f).toInt()
         detailStrokePaint.strokeWidth = (w * 0.045f).coerceAtLeast(1.1f)
         canvas.drawPath(facetPath, detailStrokePaint)
@@ -286,7 +286,7 @@ class BlockBlastTileRenderer {
         canvas.drawOval(r.left + w * 0.14f, r.top + h * 0.54f, r.right - w * 0.14f, r.bottom - h * 0.08f, detailPaint)
 
         // Plump glossy white reflection pill top-left
-        detailPaint.color = Color.WHITE
+        detailPaint.color = 0xFFF9F4EA.toInt()
         detailPaint.alpha = (alpha * 0.72f).toInt()
         canvas.drawOval(r.left + w * 0.14f, r.top + h * 0.12f, r.left + w * 0.56f, r.top + h * 0.32f, detailPaint)
         canvas.drawCircle(r.left + w * 0.68f, r.top + h * 0.22f, w * 0.055f, detailPaint)
@@ -311,7 +311,7 @@ class BlockBlastTileRenderer {
         )
         for (i in stars.indices) {
             val st = stars[(i + seed) % stars.size]
-            detailPaint.color = if (i % 2 == 0) Color.WHITE else Color.rgb(254, 240, 138)
+            detailPaint.color = if (i % 2 == 0) 0xFFF9F4EA.toInt() else Color.rgb(254, 240, 138)
             detailPaint.alpha = (alpha * 0.90f).toInt()
             canvas.drawCircle(r.left + w * st[0], r.top + h * st[1], w * st[2], detailPaint)
         }

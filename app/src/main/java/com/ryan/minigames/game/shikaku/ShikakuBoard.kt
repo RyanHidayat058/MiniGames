@@ -133,7 +133,7 @@ internal class ShikakuBoard(
             drawArea(
                 canvas,
                 r,
-                ColorUtils.blendARGB(fills[(r.left + r.top * 3 + index) % fills.size], 0xFFFFFFFF.toInt(), wave * 0.65f),
+                ColorUtils.blendARGB(fills[(r.left + r.top * 3 + index) % fills.size], 0xFFF9F4EA.toInt(), wave * 0.65f),
                 ink
             )
         }

@@ -5,28 +5,28 @@
     android:viewportHeight="48">
     <!-- Bottom Shadow Layer -->
     <path
-        android:fillColor="#000000"
+        android:fillColor="#231E1A"
         android:pathData="M18,10 H38 V42 H18 Z" />
     <!-- Bottom Tile -->
     <path
-        android:fillColor="#B9E4E8"
-        android:strokeColor="#000000"
+        android:fillColor="#D9A64C"
+        android:strokeColor="#231E1A"
         android:strokeWidth="2.5"
         android:pathData="M14,6 H34 V38 H14 Z" />
     <!-- Top Tile Shadow -->
     <path
-        android:fillColor="#000000"
+        android:fillColor="#231E1A"
         android:pathData="M14,14 H30 V42 H14 Z" />
     <!-- Top Tile Face -->
     <path
-        android:fillColor="#FFFFFF"
-        android:strokeColor="#000000"
+        android:fillColor="#F9F4EA"
+        android:strokeColor="#231E1A"
         android:strokeWidth="2.5"
         android:pathData="M10,10 H26 V38 H10 Z" />
     <!-- Bamboo / Dragon Emblem on top tile -->
     <path
-        android:fillColor="#000000"
-        android:strokeColor="#000000"
+        android:fillColor="#231E1A"
+        android:strokeColor="#231E1A"
         android:strokeWidth="1.5"
         android:pathData="M16,16 H20 V22 H16 Z M16,26 H20 V32 H16 Z" />
 </vector>

@@ -1,76 +1,101 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/card_game_root"
     android:layout_width="match_parent"
-    android:layout_height="146dp"
-    android:layout_margin="4dp"
-    android:background="@drawable/bg_game_grid_card"
+    android:layout_height="wrap_content"
+    android:layout_margin="5dp"
+    android:background="@drawable/bg_editorial_card"
     android:clickable="true"
     android:focusable="true"
-    android:padding="8dp">
+    android:paddingStart="1.5dp"
+    android:paddingTop="1.5dp"
+    android:paddingEnd="1.5dp"
+    android:paddingBottom="4.5dp">
 
-    <!-- Game Icon Container -->
+    <!-- Clipped Inner Container so 16:10 Banner & Ivory Title Strip fit cleanly inside 14dp card border -->
     <com.google.android.material.card.MaterialCardView
-        android:id="@+id/icon_container"
-        android:layout_width="54dp"
-        android:layout_height="54dp"
-        android:layout_marginTop="4dp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:cardBackgroundColor="@color/surface"
         app:cardCornerRadius="12dp"
         app:cardElevation="0dp"
-        app:strokeWidth="0dp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
+        app:strokeWidth="0dp">
 
-        <ImageView
-            android:id="@+id/iv_game_icon"
+        <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:scaleType="fitCenter"
-            android:contentDescription="Game Icon"
-            android:src="@drawable/ic_game_wordle" />
+            android:layout_height="wrap_content">
+
+            <!-- 16:10 Editorial Game Banner -->
+            <ImageView
+                android:id="@+id/iv_game_banner"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:background="@color/surface_muted"
+                android:contentDescription="Banner Game"
+                android:scaleType="centerCrop"
+                app:layout_constraintDimensionRatio="16:10"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                tools:src="@drawable/banner_wordle" />
+
+            <!-- Optional Editorial Stamp Badge (LANJUT / ONLINE only) -->
+            <TextView
+                android:id="@+id/tv_game_badge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/bg_badge_pill"
+                android:fontFamily="sans-serif-black"
+                android:includeFontPadding="false"
+                android:letterSpacing="0.04"
+                android:paddingStart="7dp"
+                android:paddingTop="3dp"
+                android:paddingEnd="7dp"
+                android:paddingBottom="3dp"
+                android:textColor="@color/surface"
+                android:textSize="9sp"
+                android:visibility="gone"
+                app:layout_constraintEnd_toEndOf="@id/iv_game_banner"
+                app:layout_constraintTop_toTopOf="@id/iv_game_banner"
+                tools:text="LANJUT"
+                tools:visibility="visible" />
+
+            <!-- Crisp 1.5dp Ink Divider between Banner and Title Strip -->
+            <View
+                android:id="@+id/banner_divider"
+                android:layout_width="0dp"
+                android:layout_height="1.5dp"
+                android:background="@color/border_color"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/iv_game_banner" />
+
+            <!-- High-Contrast Ivory Title Strip -->
+            <TextView
+                android:id="@+id/tv_game_title"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:background="@color/surface"
+                android:ellipsize="end"
+                android:fontFamily="sans-serif-black"
+                android:gravity="center"
+                android:maxLines="1"
+                android:paddingStart="8dp"
+                android:paddingTop="8dp"
+                android:paddingEnd="8dp"
+                android:paddingBottom="8dp"
+                android:textColor="@color/text_primary"
+                android:textSize="13sp"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/banner_divider"
+                tools:text="Bead Sort" />
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
     </com.google.android.material.card.MaterialCardView>
-
-    <!-- Game Title -->
-    <TextView
-        android:id="@+id/tv_game_title"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:ellipsize="end"
-        android:fontFamily="sans-serif-medium"
-        android:gravity="center"
-        android:maxLines="1"
-        android:textColor="@color/text_primary"
-        android:textSize="13sp"
-        android:textStyle="bold"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/icon_container"
-        tools:text="Wordle" />
-
-    <!-- Status Badge (Play / Resume / Soon) -->
-    <TextView
-        android:id="@+id/tv_game_badge"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="6dp"
-        android:background="@drawable/bg_badge_pill"
-        android:fontFamily="sans-serif-medium"
-        android:gravity="center"
-        android:includeFontPadding="false"
-        android:paddingStart="8dp"
-        android:paddingTop="3dp"
-        android:paddingEnd="8dp"
-        android:paddingBottom="3dp"
-        android:textColor="#000000"
-        android:textSize="10sp"
-        android:textStyle="bold"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        tools:text="PLAY" />
-
-</androidx.constraintlayout.widget.ConstraintLayout>
+</FrameLayout>

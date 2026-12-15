@@ -37,12 +37,12 @@ class BlockBlastDragOverlayView @JvmOverloads constructor(
     private val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = 3f
-        color = Color.BLACK
+        color = 0xFF231E1A.toInt()
     }
 
     private val shadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
-        color = Color.parseColor("#000000")
+        color = Color.parseColor("#231E1A")
     }
 
     private val blockCornerRadius = 8f

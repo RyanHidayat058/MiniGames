@@ -1,41 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Pressed state: physically translated into the shadow -->
+    <!-- Pressed state: physically translated into the 3dp vertical shadow -->
     <item android:state_pressed="true">
         <layer-list>
-            <item
-                android:left="3dp"
-                android:top="3dp">
+            <item android:top="3dp">
                 <shape android:shape="rectangle">
-                    <solid android:color="#B9E4E8" />
-                    <corners android:radius="8dp" />
+                    <solid android:color="@color/accent_ochre" />
+                    <corners android:radius="10dp" />
                     <stroke
-                        android:width="2dp"
+                        android:width="1.5dp"
                         android:color="@color/border_color" />
                 </shape>
             </item>
         </layer-list>
     </item>
 
-    <!-- Normal resting state with 3dp hard shadow -->
+    <!-- Resting state with crisp 0dp 3dp 0dp #231E1A hard offset shadow -->
     <item>
         <layer-list>
-            <item
-                android:left="3dp"
-                android:top="3dp">
+            <item android:top="3dp">
                 <shape android:shape="rectangle">
                     <solid android:color="@color/shadow_color" />
-                    <corners android:radius="8dp" />
+                    <corners android:radius="10dp" />
                 </shape>
             </item>
-            <item
-                android:right="3dp"
-                android:bottom="3dp">
+            <item android:bottom="3dp">
                 <shape android:shape="rectangle">
-                    <solid android:color="#B9E4E8" />
-                    <corners android:radius="8dp" />
+                    <solid android:color="@color/unblock_button" />
+                    <corners android:radius="10dp" />
                     <stroke
-                        android:width="2dp"
+                        android:width="1.5dp"
                         android:color="@color/border_color" />
                 </shape>
             </item>

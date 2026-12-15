@@ -3,39 +3,33 @@
     <!-- Pressed state -->
     <item android:state_pressed="true">
         <layer-list>
-            <item
-                android:left="3dp"
-                android:top="3dp">
+            <item android:top="3dp">
                 <shape android:shape="rectangle">
-                    <solid android:color="#FFFFFF" />
-                    <corners android:radius="8dp" />
+                    <solid android:color="@color/surface_muted" />
+                    <corners android:radius="10dp" />
                     <stroke
-                        android:width="2dp"
+                        android:width="1.5dp"
                         android:color="@color/border_color" />
                 </shape>
             </item>
         </layer-list>
     </item>
 
-    <!-- Normal resting state -->
+    <!-- Resting state -->
     <item>
         <layer-list>
-            <item
-                android:left="3dp"
-                android:top="3dp">
+            <item android:top="3dp">
                 <shape android:shape="rectangle">
                     <solid android:color="@color/shadow_color" />
-                    <corners android:radius="8dp" />
+                    <corners android:radius="10dp" />
                 </shape>
             </item>
-            <item
-                android:right="3dp"
-                android:bottom="3dp">
+            <item android:bottom="3dp">
                 <shape android:shape="rectangle">
                     <solid android:color="@color/surface" />
-                    <corners android:radius="8dp" />
+                    <corners android:radius="10dp" />
                     <stroke
-                        android:width="2dp"
+                        android:width="1.5dp"
                         android:color="@color/border_color" />
                 </shape>
             </item>

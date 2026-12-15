@@ -263,7 +263,7 @@ class SandSortGameFragment : Fragment() {
                         x + direction * 7f * dp, y + 4f * dp,
                         x + (destX - x) * reach, y + (destY - y) * reach
                     )
-                    streamPaint.color = Color.BLACK
+                    streamPaint.color = 0xFF231E1A.toInt()
                     streamPaint.strokeWidth = 5.5f * tail * dp
                     canvas.drawPath(streamPath, streamPaint)
                     streamPaint.color = sandColor
@@ -336,7 +336,7 @@ class SandSortGameFragment : Fragment() {
         val btnSecondary = dialog.findViewById<MaterialButton>(R.id.dialog_btn_secondary)
 
         tvTitle.text = "STAGE $stageNum SELESAI!"
-        tvTitle.setTextColor(Color.parseColor("#000000"))
+        tvTitle.setTextColor(Color.parseColor("#231E1A"))
         tvMessage.text = "Luar biasa! Semua warna pasir berhasil dipisahkan dengan sempurna!\n\nLangkah: $moves"
 
         if (hasNext) {

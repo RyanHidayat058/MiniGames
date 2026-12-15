@@ -62,24 +62,24 @@ class BlockBlastBoardView @JvmOverloads constructor(
     private val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = 3f
-        color = Color.BLACK
+        color = 0xFF231E1A.toInt()
     }
 
     private val emptyCellPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
-        color = Color.parseColor("#FFFFFF")
+        color = Color.parseColor("#F9F4EA")
     }
 
     private val emptyCellStrokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = 2f
-        color = Color.parseColor("#000000")
+        color = Color.parseColor("#231E1A")
     }
 
     private val boardBorderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = 6f
-        color = Color.BLACK
+        color = 0xFF231E1A.toInt()
     }
 
     private val ghostValidPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -106,7 +106,7 @@ class BlockBlastBoardView @JvmOverloads constructor(
     private val particleStrokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = 2.5f
-        color = Color.BLACK
+        color = 0xFF231E1A.toInt()
     }
 
     fun triggerClearAnimation(clearedCells: List<BlockBlastEngine.ClearedCell>) {
@@ -241,11 +241,11 @@ class BlockBlastBoardView @JvmOverloads constructor(
         val h = height.toFloat()
         if (w <= 0 || h <= 0) return
 
-        boardBorderPaint.color = Color.BLACK
+        boardBorderPaint.color = 0xFF231E1A.toInt()
         fillPaint.color = Color.rgb(222, 205, 251)
         emptyCellPaint.color = Color.rgb(247, 241, 255)
         emptyCellStrokePaint.color = Color.rgb(136, 108, 175)
-        strokePaint.color = Color.BLACK
+        strokePaint.color = 0xFF231E1A.toInt()
 
         val boardSize = minOf(w, h) - padding * 2
         val cellSize = boardSize / BlockBlastEngine.GRID_SIZE

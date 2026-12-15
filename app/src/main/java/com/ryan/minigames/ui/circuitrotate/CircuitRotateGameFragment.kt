@@ -201,7 +201,7 @@ class CircuitRotateGameFragment : Fragment() {
         val btnSecondary = dialog.findViewById<MaterialButton>(R.id.dialog_btn_secondary)
 
         tvTitle.text = "STAGE $stageNum SELESAI!"
-        tvTitle.setTextColor(Color.BLACK)
+        tvTitle.setTextColor(0xFF231E1A.toInt())
         tvMessage.text = "Semua terminal menyala sempurna tanpa kebocoran!\n\nPutaran: $moves\nStreak harianmu bertambah!"
 
         val nextStage = if (stageNum < CircuitStages.TOTAL_STAGES) stageNum + 1 else 1

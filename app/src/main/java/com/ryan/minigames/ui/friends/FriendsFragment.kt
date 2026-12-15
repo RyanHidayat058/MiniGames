@@ -75,12 +75,15 @@ class FriendsFragment : Fragment() {
 
     private fun setupRecyclerViews() {
         friendsAdapter = FriendsAdapter(
-            onPokeClicked = { friend ->
-                Toast.makeText(
-                    requireContext(),
-                    "Colek terkirim ke @${friend.username}!",
-                    Toast.LENGTH_SHORT
-                ).show()
+            onProfileClicked = { friend ->
+                FriendProfileActivity.start(
+                    context = requireContext(),
+                    uid = friend.uid,
+                    username = friend.username,
+                    displayName = friend.displayName,
+                    streakCount = friend.streakCount,
+                    fromChat = false
+                )
             },
             onChatClicked = { friend ->
                 ChatActivity.start(
@@ -125,7 +128,7 @@ class FriendsFragment : Fragment() {
         val inactiveColor = ContextCompat.getColor(requireContext(), R.color.text_muted)
         if (tab == SubTab.FRIENDS) {
             binding.tabMyFriends.setBackgroundResource(R.drawable.bg_auth_tab_active)
-            binding.tabMyFriends.setTextColor(Color.BLACK)
+            binding.tabMyFriends.setTextColor(0xFF231E1A.toInt())
             binding.tabFriendRequests.background = null
             binding.tvTabRequestsTitle.setTextColor(inactiveColor)
 
@@ -134,7 +137,7 @@ class FriendsFragment : Fragment() {
             refreshFriendsList()
         } else {
             binding.tabFriendRequests.setBackgroundResource(R.drawable.bg_auth_tab_active)
-            binding.tvTabRequestsTitle.setTextColor(Color.BLACK)
+            binding.tvTabRequestsTitle.setTextColor(0xFF231E1A.toInt())
             binding.tabMyFriends.background = null
             binding.tabMyFriends.setTextColor(inactiveColor)
 
@@ -187,6 +190,17 @@ class FriendsFragment : Fragment() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        if (currentSession != null) {
+            if (currentSubTab == SubTab.FRIENDS) {
+                refreshFriendsList()
+            } else {
+                refreshRequestsList()
+            }
+        }
+    }
+
     private fun refreshFriendsList() {
         if (currentSession == null) return
         binding.progressFriends.visibility = View.VISIBLE
@@ -194,7 +208,7 @@ class FriendsFragment : Fragment() {
         binding.rvFriends.visibility = View.GONE
 
         viewLifecycleOwner.lifecycleScope.launch {
-            val list = app.authAndSocialRepository.getFriendsList()
+            val list = app.authAndSocialRepository.getFriendsList(forceRefresh = true)
             if (_binding == null) return@launch
             binding.progressFriends.visibility = View.GONE
             if (currentSubTab == SubTab.FRIENDS) {

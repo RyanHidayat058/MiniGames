@@ -7,7 +7,9 @@ import android.content.Context
 import android.graphics.*
 import android.util.AttributeSet
 import android.view.MotionEvent
+import android.view.ScaleGestureDetector
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.animation.AccelerateDecelerateInterpolator
 import com.ryan.minigames.MiniGamesApplication
 import com.ryan.minigames.audio.HasCustomTouchSound
@@ -32,6 +34,7 @@ class BeadSortBoardView @JvmOverloads constructor(
             colorCelebrateProgress = 0f
             victoryCleanProgress = 0f
             victoryAnimating = false
+            resetZoom(notify = true)
             computeLayout(width.toFloat(), height.toFloat())
             invalidate()
         }
@@ -39,41 +42,141 @@ class BeadSortBoardView @JvmOverloads constructor(
     var onMoveListener: (() -> Unit)? = null
     var onVictoryListener: (() -> Unit)? = null
     var onDeadlockListener: (() -> Unit)? = null
+    var onZoomChangedListener: ((Float) -> Unit)? = null
 
     private val density = resources.displayMetrics.density
     private fun dp(v: Float) = v * density
 
-    // Paints
+    // Warm Tactile Editorial palette constants (zero pure #000000 / #FFFFFF)
+    private val inkColor = Color.parseColor("#231E1A")
+    private val ivoryColor = Color.parseColor("#F9F4EA")
+    private val oatSandColor = Color.parseColor("#E3D9C6")
+    private val terracottaColor = Color.parseColor("#C45A3D")
+    private val sageColor = Color.parseColor("#3A6E53")
+    private val warmOchreColor = Color.parseColor("#C98C32")
+
+    // Clamped Pinch-to-Zoom & Pan state (board viewport only; bottom trays stay fixed)
+    private val minZoom = 1.0f
+    private val maxZoom = 2.4f
+    private var zoomScale = 1.0f
+    private var panX = 0f
+    private var panY = 0f
+    private val boardViewportRect = RectF()
+    private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop.toFloat().coerceAtLeast(dp(8f))
+    private var isPanning = false
+    private var wasPinching = false
+    private var touchStartedInTray = false
+    private var lastTouchX = 0f
+    private var lastTouchY = 0f
+
+    private val scaleGestureDetector = ScaleGestureDetector(
+        context,
+        object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
+            override fun onScaleBegin(detector: ScaleGestureDetector): Boolean {
+                wasPinching = true
+                isPanning = false
+                return true
+            }
+
+            override fun onScale(detector: ScaleGestureDetector): Boolean {
+                val oldScale = zoomScale
+                val newScale = (oldScale * detector.scaleFactor).coerceIn(minZoom, maxZoom)
+                if (abs(newScale - oldScale) > 0.0005f) {
+                    val vpCx = boardViewportRect.centerX()
+                    val vpCy = boardViewportRect.centerY()
+                    val focusX = detector.focusX
+                    val focusY = detector.focusY
+                    val ratio = newScale / oldScale
+                    // Keep pinch focal point anchored under the user's fingers
+                    panX = (focusX - vpCx) * (1f - ratio) + panX * ratio
+                    panY = (focusY - vpCy) * (1f - ratio) + panY * ratio
+                    zoomScale = newScale
+                    clampPan()
+                    onZoomChangedListener?.invoke(zoomScale)
+                    invalidate()
+                }
+                return true
+            }
+        }
+    )
+
+    fun resetZoom(notify: Boolean = true) {
+        zoomScale = 1.0f
+        panX = 0f
+        panY = 0f
+        if (notify) onZoomChangedListener?.invoke(zoomScale)
+        invalidate()
+    }
+
+    private fun clampPan() {
+        val eng = engine
+        if (eng == null || zoomScale <= 1.01f || cellSize <= 0f) {
+            zoomScale = 1.0f
+            panX = 0f
+            panY = 0f
+            return
+        }
+        val stickerPad = cellSize * 0.6f
+        val scaledBoardW = (eng.stage.gridWidth * cellSize + stickerPad) * zoomScale
+        val scaledBoardH = (eng.stage.gridHeight * cellSize + stickerPad) * zoomScale
+        val vpW = boardViewportRect.width()
+        val vpH = boardViewportRect.height()
+
+        // Strictly clamp pan so board edges can never drift far off-screen
+        val maxPanX = if (scaledBoardW <= vpW) 0f else (scaledBoardW - vpW) * 0.5f + dp(10f)
+        val maxPanY = if (scaledBoardH <= vpH) 0f else (scaledBoardH - vpH) * 0.5f + dp(10f)
+
+        panX = panX.coerceIn(-maxPanX, maxPanX)
+        panY = panY.coerceIn(-maxPanY, maxPanY)
+    }
+
+    private fun boardToScreen(bx: Float, by: Float): Pair<Float, Float> {
+        val vpCx = boardViewportRect.centerX()
+        val vpCy = boardViewportRect.centerY()
+        val sx = vpCx + panX + (bx - vpCx) * zoomScale
+        val sy = vpCy + panY + (by - vpCy) * zoomScale
+        return sx to sy
+    }
+
+    private fun screenToBoard(sx: Float, sy: Float): Pair<Float, Float> {
+        val vpCx = boardViewportRect.centerX()
+        val vpCy = boardViewportRect.centerY()
+        val bx = vpCx + (sx - vpCx - panX) / zoomScale
+        val by = vpCy + (sy - vpCy - panY) / zoomScale
+        return bx to by
+    }
+
+    // Paints (Warm Tactile Editorial)
     private val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        color = Color.BLACK
-        strokeWidth = dp(2.5f)
+        color = inkColor
+        strokeWidth = dp(2f)
     }
 
     private val shadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
-        color = Color.BLACK
+        color = inkColor
     }
 
     private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
-        color = Color.WHITE
+        color = ivoryColor
     }
 
     private val stickerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
-        color = Color.WHITE
+        color = ivoryColor
     }
 
     private val stickerShadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
-        color = Color.argb(45, 0, 0, 0)
+        color = Color.argb(42, 35, 30, 26)
     }
 
     private val highlightPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        color = BeadColors.BRAND_CYAN
-        strokeWidth = dp(4f)
+        color = terracottaColor
+        strokeWidth = dp(3.5f)
     }
 
     private val cellBgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -86,22 +189,21 @@ class BeadSortBoardView @JvmOverloads constructor(
 
     private val beadStrokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        color = Color.BLACK
+        color = inkColor
         strokeWidth = dp(1.2f)
     }
 
     private val beadShinePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
-        color = Color.WHITE
+        color = ivoryColor
     }
 
     private val sparklePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
     }
 
-    // Layout geometry
-    private val tray0Rect = RectF()
-    private val tray1Rect = RectF()
+    // Layout geometry (single unified 6x3 18-slot tray at bottom)
+    private val trayRect = RectF()
     private var boardLeft = 0f
     private var boardTop = 0f
     private var cellSize = 0f
@@ -118,7 +220,7 @@ class BeadSortBoardView @JvmOverloads constructor(
         val durationMs: Long,
         val isLandingCorrect: Boolean,
         val destBoardPos: Pair<Int, Int>? = null,
-        val destTraySlot: Pair<Int, Int>? = null,
+        val destTraySlot: Int? = null,
         var landed: Boolean = false
     )
 
@@ -143,7 +245,7 @@ class BeadSortBoardView @JvmOverloads constructor(
 
     private val activeFlights = mutableListOf<FlyingBead>()
     private val hiddenBoardCells = HashSet<Pair<Int, Int>>() // solved cells waiting for bead arrival
-    private val hiddenTraySlots = HashSet<Pair<Int, Int>>()  // tray (trayIdx, slotIdx) waiting for arrival
+    private val hiddenTraySlots = HashSet<Int>()              // unified tray slot indices waiting for arrival
     private val sparkleEffects = mutableListOf<SparkleEffect>()
     private var flightAnimator: ValueAnimator? = null
     private var colorCelebrateAnimator: ValueAnimator? = null
@@ -173,14 +275,12 @@ class BeadSortBoardView @JvmOverloads constructor(
         val padTop = dp(8f)
         val padBottom = dp(14f)
 
-        val traySize = dp(104f).coerceAtMost(h * 0.23f)
-        val trayY = h - padBottom - traySize
-        val traySpacing = dp(24f)
-        val totalTrayW = traySize * 2f + traySpacing
-        val trayStartX = (w - totalTrayW) / 2f
+        val trayH = dp(104f).coerceAtMost(h * 0.22f)
+        val trayW = (trayH * 2.0f).coerceAtMost(w - padH * 2f)
+        val trayY = h - padBottom - trayH
+        val trayStartX = (w - trayW) / 2f
 
-        tray0Rect.set(trayStartX, trayY, trayStartX + traySize, trayY + traySize)
-        tray1Rect.set(trayStartX + traySize + traySpacing, trayY, trayStartX + totalTrayW, trayY + traySize)
+        trayRect.set(trayStartX, trayY, trayStartX + trayW, trayY + trayH)
 
         val eng = engine ?: return
         val gw = eng.stage.gridWidth.coerceAtLeast(1)
@@ -192,28 +292,43 @@ class BeadSortBoardView @JvmOverloads constructor(
         } else {
             trayY - padTop - dp(12f)
         }
+        boardViewportRect.set(0f, 0f, w, if (eng.isShowcaseMode) h else (trayY - dp(8f)))
         cellSize = min(availW / (gw + 0.8f), availH / (gh + 0.8f))
 
         val totalBoardW = gw * cellSize
         val totalBoardH = gh * cellSize
         boardLeft = (w - totalBoardW) / 2f
         boardTop = padTop + (availH - totalBoardH) / 2f
+        clampPan()
     }
 
     private fun cellCenter(row: Int, col: Int): Pair<Float, Float> {
         return (boardLeft + (col + 0.5f) * cellSize) to (boardTop + (row + 0.5f) * cellSize)
     }
 
-    private fun traySlotCenter(trayIdx: Int, slotIdx: Int): Pair<Float, Float> {
-        val rect = if (trayIdx == 0) tray0Rect else tray1Rect
-        val pad = rect.width() * 0.08f
-        val innerW = rect.width() - pad * 2f
-        val innerH = rect.height() - pad * 2f
-        val cw = innerW / 3f
-        val ch = innerH / 3f
-        val r = slotIdx / 3
-        val c = slotIdx % 3
-        return (rect.left + pad + (c + 0.5f) * cw) to (rect.top + pad + (r + 0.5f) * ch)
+    private fun traySlotCenter(slotIdx: Int): Pair<Float, Float> {
+        val padH = trayRect.width() * 0.04f
+        val padV = trayRect.height() * 0.08f
+        val innerW = trayRect.width() - padH * 2f
+        val innerH = trayRect.height() - padV * 2f
+        val cw = innerW / BeadTray.COLS.toFloat()
+        val ch = innerH / BeadTray.ROWS.toFloat()
+        val clamped = slotIdx.coerceIn(0, BeadTray.CAPACITY - 1)
+        val r = clamped / BeadTray.COLS
+        val c = clamped % BeadTray.COLS
+        return (trayRect.left + padH + (c + 0.5f) * cw) to (trayRect.top + padV + (r + 0.5f) * ch)
+    }
+
+    private fun hitTestTraySlot(x: Float, y: Float): Int {
+        val padH = trayRect.width() * 0.04f
+        val padV = trayRect.height() * 0.08f
+        val innerW = trayRect.width() - padH * 2f
+        val innerH = trayRect.height() - padV * 2f
+        val cw = innerW / BeadTray.COLS.toFloat()
+        val ch = innerH / BeadTray.ROWS.toFloat()
+        val col = ((x - (trayRect.left + padH)) / cw).toInt().coerceIn(0, BeadTray.COLS - 1)
+        val row = ((y - (trayRect.top + padV)) / ch).toInt().coerceIn(0, BeadTray.ROWS - 1)
+        return row * BeadTray.COLS + col
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -221,22 +336,28 @@ class BeadSortBoardView @JvmOverloads constructor(
         val eng = engine ?: return
         if (cellSize <= 0f) computeLayout(width.toFloat(), height.toFloat())
 
-        // 1. Draw White Die-Cut Sticker Backing around Pixel Art Silhouette
+        // 1 & 2. Draw Pegboard inside clipped, zoomable/pannable viewport
+        canvas.save()
+        canvas.clipRect(boardViewportRect)
+        val vpCx = boardViewportRect.centerX()
+        val vpCy = boardViewportRect.centerY()
+        canvas.translate(vpCx + panX, vpCy + panY)
+        canvas.scale(zoomScale, zoomScale)
+        canvas.translate(-vpCx, -vpCy)
+
         drawStickerContour(canvas, eng)
-
-        // 2. Draw Pixel Art Pegboard Cells
         drawBoardCells(canvas, eng)
+        canvas.restore()
 
-        // 3. Draw Bottom 3x3 Trays (hidden in completed showcase mode)
+        // 3. Draw Unified Fixed Bottom 6x3 Tray (18 slots, always reachable even while zoomed)
         if (!eng.isShowcaseMode) {
-            drawTray(canvas, tray0Rect, 0, eng)
-            drawTray(canvas, tray1Rect, 1, eng)
+            drawUnifiedTray(canvas, eng)
         }
 
-        // 4. Draw Flying Beads
+        // 4. Draw Flying Beads (in screen space)
         drawFlyingBeads(canvas)
 
-        // 5. Draw Sparkles
+        // 5. Draw Sparkles (in screen space)
         drawSparkles(canvas)
     }
 
@@ -269,7 +390,7 @@ class BeadSortBoardView @JvmOverloads constructor(
         val socketR = cellSize * 0.39f
         val activeHighlightColor = when {
             eng.selectedBoardCells.isNotEmpty() -> eng.selectedBoardColor
-            eng.selectedTrayIndex in 0..1 -> eng.trays[eng.selectedTrayIndex].color
+            eng.selectedTrayColor != 0 -> eng.selectedTrayColor
             else -> 0
         }
         val liftedSet = if (eng.selectedBoardCells.isEmpty()) emptySet() else eng.selectedBoardCells.toHashSet()
@@ -321,12 +442,11 @@ class BeadSortBoardView @JvmOverloads constructor(
             }
         }
 
-        // Draw lifted beads on top with a subtle offset so they stay centered on their cells
+        // Draw selected beads centered cleanly in place (NO upward floating offset, NO white ring!)
         if (liftedSet.isNotEmpty()) {
-            val liftOffset = (cellSize * 0.08f).coerceAtMost(dp(2.2f))
             for ((r, c) in eng.selectedBoardCells) {
                 val (cx, cy) = cellCenter(r, c)
-                drawLiftedBead(canvas, cx, cy - liftOffset, beadR * 1.10f, eng.selectedBoardColor)
+                drawSelectedBead(canvas, cx, cy, beadR * 1.07f, eng.selectedBoardColor)
             }
         }
     }
@@ -343,53 +463,54 @@ class BeadSortBoardView @JvmOverloads constructor(
         beadFillPaint.color = shadeColor(targetColor, 0.72f)
         canvas.drawCircle(cx, cy, radius, beadFillPaint)
 
-        // Subtle inner rim highlight at bottom-right
-        beadStrokePaint.color = Color.argb(65, 255, 255, 255)
-        beadStrokePaint.strokeWidth = dp(1f)
+        // Subtle inner rim highlight
+        beadStrokePaint.color = Color.argb(55, 35, 30, 26)
+        beadStrokePaint.strokeWidth = dp(0.9f)
         canvas.drawCircle(cx, cy, radius * 0.92f, beadStrokePaint)
 
         if (isHighlighted) {
-            beadStrokePaint.color = Color.WHITE
-            beadStrokePaint.strokeWidth = dp(2.2f)
-            canvas.drawCircle(cx, cy, radius * 1.05f, beadStrokePaint)
+            // Clean dark ink target ring (no distracting bright white ring)
+            beadStrokePaint.color = inkColor
+            beadStrokePaint.strokeWidth = dp(1.8f)
+            canvas.drawCircle(cx, cy, radius * 0.96f, beadStrokePaint)
         }
     }
 
     private fun drawWrongBead(canvas: Canvas, cx: Float, cy: Float, radius: Float, color: Int) {
-        // Subtle drop shadow
-        beadFillPaint.color = Color.argb(70, 0, 0, 0)
+        // Crisp warm shadow
+        beadFillPaint.color = Color.argb(70, 35, 30, 26)
         canvas.drawCircle(cx + dp(1f), cy + dp(1.5f), radius, beadFillPaint)
 
-        // Protruding 3D bead fill
+        // Tactile matte bead fill
         beadFillPaint.color = color
         canvas.drawCircle(cx, cy, radius, beadFillPaint)
 
-        // Glossy specular sheen top-left
-        beadShinePaint.alpha = 185
-        canvas.drawCircle(cx - radius * 0.30f, cy - radius * 0.30f, radius * 0.30f, beadShinePaint)
+        // Subtle warm paper highlight dot
+        beadShinePaint.alpha = 145
+        canvas.drawCircle(cx - radius * 0.28f, cy - radius * 0.28f, radius * 0.24f, beadShinePaint)
 
-        // Crisp dark outline so wrong beads visually pop out against target square
-        beadStrokePaint.color = Color.argb(210, 15, 23, 42)
+        // Crisp Espresso Ink outline so wrong beads visually pop out against target square
+        beadStrokePaint.color = Color.argb(215, 35, 30, 26)
         beadStrokePaint.strokeWidth = dp(1.1f)
         canvas.drawCircle(cx, cy, radius, beadStrokePaint)
     }
 
-    private fun drawLiftedBead(canvas: Canvas, cx: Float, cy: Float, radius: Float, color: Int) {
-        // Elevated drop shadow underneath the lifted bead
-        beadFillPaint.color = Color.argb(115, 0, 0, 0)
-        canvas.drawCircle(cx + dp(2f), cy + dp(6f), radius * 0.96f, beadFillPaint)
+    private fun drawSelectedBead(canvas: Canvas, cx: Float, cy: Float, radius: Float, color: Int) {
+        // Subtle grounded shadow (stays centered on cell, never floats upward!)
+        beadFillPaint.color = Color.argb(105, 35, 30, 26)
+        canvas.drawCircle(cx, cy + dp(2f), radius, beadFillPaint)
 
-        // Lifted 3D bead fill
-        beadFillPaint.color = color
+        // Slightly enlarged bead fill
+        beadFillPaint.color = lightenColor(color, 0.08f)
         canvas.drawCircle(cx, cy, radius, beadFillPaint)
 
-        // Glossy specular sheen
-        beadShinePaint.alpha = 210
-        canvas.drawCircle(cx - radius * 0.30f, cy - radius * 0.30f, radius * 0.32f, beadShinePaint)
+        // Soft warm specular dot
+        beadShinePaint.alpha = 170
+        canvas.drawCircle(cx - radius * 0.28f, cy - radius * 0.28f, radius * 0.25f, beadShinePaint)
 
-        // Bright white selection ring
-        beadStrokePaint.color = Color.WHITE
-        beadStrokePaint.strokeWidth = dp(2f)
+        // Clean Espresso Ink selection border (NO distracting white halo!)
+        beadStrokePaint.color = inkColor
+        beadStrokePaint.strokeWidth = dp(1.9f)
         canvas.drawCircle(cx, cy, radius, beadStrokePaint)
     }
 
@@ -412,47 +533,55 @@ class BeadSortBoardView @JvmOverloads constructor(
         }
     }
 
-    private fun drawTray(canvas: Canvas, rect: RectF, trayIdx: Int, eng: BeadSortEngine) {
+    private fun drawUnifiedTray(canvas: Canvas, eng: BeadSortEngine) {
+        val rect = trayRect
         val corner = dp(12f)
-        val sh = dp(3.5f)
+        val shY = dp(3f)
 
-        shadowPaint.color = Color.BLACK
-        canvas.drawRoundRect(rect.left + sh, rect.top + sh, rect.right + sh, rect.bottom + sh, corner, corner, shadowPaint)
+        // Crisp solid hard offset shadow (0dp 3dp 0dp #231E1A)
+        shadowPaint.color = inkColor
+        canvas.drawRoundRect(rect.left, rect.top + shY, rect.right, rect.bottom + shY, corner, corner, shadowPaint)
 
-        fillPaint.color = Color.WHITE
+        fillPaint.color = ivoryColor
         canvas.drawRoundRect(rect, corner, corner, fillPaint)
 
-        val tray = eng.trays[trayIdx]
-        val pad = rect.width() * 0.08f
-        val innerCell = (rect.width() - pad * 2f) / 3f
-        val slotR = innerCell * 0.38f
+        // Subtle center vertical seam uniting the two 3x3 halves into one seamless 6x3 tray
+        beadStrokePaint.color = oatSandColor
+        beadStrokePaint.strokeWidth = dp(1.4f)
+        canvas.drawLine(rect.centerX(), rect.top + dp(8f), rect.centerX(), rect.bottom - dp(8f), beadStrokePaint)
+
+        val padH = rect.width() * 0.04f
+        val innerCell = (rect.width() - padH * 2f) / BeadTray.COLS.toFloat()
+        val slotR = (innerCell * 0.38f).coerceAtMost((rect.height() * 0.84f / BeadTray.ROWS.toFloat()) * 0.40f)
 
         for (slot in 0 until BeadTray.CAPACITY) {
-            val (cx, cy) = traySlotCenter(trayIdx, slot)
-            // Empty tray socket
-            beadFillPaint.color = Color.parseColor("#E2E8F0")
+            val (cx, cy) = traySlotCenter(slot)
+            beadFillPaint.color = oatSandColor
             canvas.drawCircle(cx, cy, slotR, beadFillPaint)
 
-            beadStrokePaint.color = Color.parseColor("#CBD5E1")
+            beadStrokePaint.color = Color.parseColor("#C9BFA9")
             beadStrokePaint.strokeWidth = dp(1f)
             canvas.drawCircle(cx, cy, slotR, beadStrokePaint)
 
-            val waitingForArrival = (trayIdx to slot) in hiddenTraySlots
-            if (slot < tray.count && !waitingForArrival) {
-                drawWrongBead(canvas, cx, cy, slotR * 1.04f, tray.color)
+            val beadColor = eng.tray.colorAt(slot)
+            if (beadColor != null && slot !in hiddenTraySlots) {
+                if (eng.selectedTrayColor == beadColor) {
+                    drawSelectedBead(canvas, cx, cy, slotR * 1.07f, beadColor)
+                } else {
+                    drawWrongBead(canvas, cx, cy, slotR * 1.02f, beadColor)
+                }
             }
         }
 
-        val canAcceptLifted = eng.selectedBoardCells.isNotEmpty() &&
-            (tray.isEmpty || (tray.color == eng.selectedBoardColor && !tray.isFull))
-        if (eng.selectedTrayIndex == trayIdx || canAcceptLifted) {
-            highlightPaint.color = BeadColors.BRAND_CYAN
-            highlightPaint.strokeWidth = dp(4f)
+        val canAcceptLifted = eng.selectedBoardCells.isNotEmpty() && !eng.tray.isFull
+        if (canAcceptLifted) {
+            highlightPaint.color = terracottaColor
+            highlightPaint.strokeWidth = dp(3f)
             canvas.drawRoundRect(rect, corner, corner, highlightPaint)
         }
 
-        strokePaint.color = Color.BLACK
-        strokePaint.strokeWidth = dp(2.5f)
+        strokePaint.color = inkColor
+        strokePaint.strokeWidth = dp(2f)
         canvas.drawRoundRect(rect, corner, corner, strokePaint)
     }
 
@@ -510,39 +639,81 @@ class BeadSortBoardView @JvmOverloads constructor(
     override fun onTouchEvent(event: MotionEvent): Boolean {
         if (isAnimating) return true
         val eng = engine ?: return false
-        if (eng.isShowcaseMode) return false
 
-        when (event.action) {
+        // Always feed multi-touch pinch-to-zoom detector
+        scaleGestureDetector.onTouchEvent(event)
+
+        when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 downX = event.x
                 downY = event.y
+                lastTouchX = event.x
+                lastTouchY = event.y
+                isPanning = false
+                wasPinching = false
+                touchStartedInTray = !eng.isShowcaseMode && trayRect.contains(event.x, event.y)
+                return true
+            }
+            MotionEvent.ACTION_POINTER_DOWN -> {
+                wasPinching = true
+                isPanning = false
+                return true
+            }
+            MotionEvent.ACTION_MOVE -> {
+                if (!scaleGestureDetector.isInProgress &&
+                    !wasPinching &&
+                    !touchStartedInTray &&
+                    zoomScale > 1.02f &&
+                    event.pointerCount == 1
+                ) {
+                    val totalDx = abs(event.x - downX)
+                    val totalDy = abs(event.y - downY)
+                    if (!isPanning && (totalDx > touchSlop || totalDy > touchSlop)) {
+                        isPanning = true
+                    }
+                    if (isPanning) {
+                        panX += event.x - lastTouchX
+                        panY += event.y - lastTouchY
+                        clampPan()
+                        invalidate()
+                    }
+                }
+                lastTouchX = event.x
+                lastTouchY = event.y
                 return true
             }
             MotionEvent.ACTION_UP -> {
                 val dx = abs(event.x - downX)
                 val dy = abs(event.y - downY)
-                if (dx < dp(16f) && dy < dp(16f)) {
+                if (!isPanning && !wasPinching && !eng.isShowcaseMode && dx < dp(16f) && dy < dp(16f)) {
                     handleTap(event.x, event.y, eng)
                 }
+                isPanning = false
+                wasPinching = false
+                touchStartedInTray = false
+                return true
+            }
+            MotionEvent.ACTION_CANCEL -> {
+                isPanning = false
+                wasPinching = false
+                touchStartedInTray = false
                 return true
             }
         }
-        return super.onTouchEvent(event)
+        return true
     }
 
     private fun handleTap(x: Float, y: Float, eng: BeadSortEngine) {
-        if (tray0Rect.contains(x, y)) {
-            processMoveResult(eng.onTrayTapped(0), eng)
-            return
-        }
-        if (tray1Rect.contains(x, y)) {
-            processMoveResult(eng.onTrayTapped(1), eng)
+        if (trayRect.contains(x, y)) {
+            val slot = hitTestTraySlot(x, y)
+            processMoveResult(eng.onTraySlotTapped(slot), eng)
             return
         }
 
-        if (cellSize > 0f) {
-            val col = ((x - boardLeft) / cellSize).toInt()
-            val row = ((y - boardTop) / cellSize).toInt()
+        if (cellSize > 0f && boardViewportRect.contains(x, y)) {
+            val (bx, by) = screenToBoard(x, y)
+            val col = floor((bx - boardLeft) / cellSize).toInt()
+            val row = floor((by - boardTop) / cellSize).toInt()
             if (row in 0 until eng.stage.gridHeight && col in 0 until eng.stage.gridWidth) {
                 if (eng.getCellAt(row, col) != null) {
                     processMoveResult(eng.onCellTapped(row, col), eng)
@@ -555,28 +726,26 @@ class BeadSortBoardView @JvmOverloads constructor(
         when (result) {
             is BeadMoveResult.BoardToTray -> {
                 val now = System.currentTimeMillis()
-                val traySlotR = (tray0Rect.width() * 0.84f / 3f) * 0.38f
                 result.fromCells.forEachIndexed { idx, (r, c) ->
-                    val (sx, sy) = cellCenter(r, c)
-                    val slotIdx = result.startTraySlot + idx
-                    val (ex, ey) = traySlotCenter(result.trayIndex, slotIdx)
-                    hiddenTraySlots.add(result.trayIndex to slotIdx)
+                    val (bx, by) = cellCenter(r, c)
+                    val (sx, sy) = boardToScreen(bx, by)
+                    val slotIdx = result.destSlots.getOrElse(idx) { idx }
+                    val (ex, ey) = traySlotCenter(slotIdx)
+                    hiddenTraySlots.add(slotIdx)
                     activeFlights.add(
                         FlyingBead(
                             startX = sx,
                             startY = sy,
                             endX = ex,
                             endY = ey,
-                            radius = cellSize * 0.41f,
+                            radius = (cellSize * 0.41f * zoomScale).coerceAtMost(dp(18f)),
                             color = result.color,
                             startTimeMs = now + idx * 24L,
                             durationMs = 220L,
                             isLandingCorrect = false,
-                            destTraySlot = result.trayIndex to slotIdx
+                            destTraySlot = slotIdx
                         )
                     )
-                    // Keep traySlotR referenced cleanly
-                    if (traySlotR < 0) Unit
                 }
                 startFlightLoop(eng)
                 MiniGamesApplication.instance.soundManager.playBeadTray()
@@ -586,8 +755,10 @@ class BeadSortBoardView @JvmOverloads constructor(
                 val now = System.currentTimeMillis()
                 result.fromCells.forEachIndexed { idx, (fr, fc) ->
                     val (tr, tc) = result.toCells[idx]
-                    val (sx, sy) = cellCenter(fr, fc)
-                    val (ex, ey) = cellCenter(tr, tc)
+                    val (sbx, sby) = cellCenter(fr, fc)
+                    val (ebx, eby) = cellCenter(tr, tc)
+                    val (sx, sy) = boardToScreen(sbx, sby)
+                    val (ex, ey) = boardToScreen(ebx, eby)
                     hiddenBoardCells.add(tr to tc)
                     activeFlights.add(
                         FlyingBead(
@@ -595,7 +766,7 @@ class BeadSortBoardView @JvmOverloads constructor(
                             startY = sy,
                             endX = ex,
                             endY = ey,
-                            radius = cellSize * 0.41f,
+                            radius = (cellSize * 0.41f * zoomScale).coerceAtMost(dp(20f)),
                             color = result.color,
                             startTimeMs = now + idx * 24L,
                             durationMs = 250L,
@@ -610,9 +781,10 @@ class BeadSortBoardView @JvmOverloads constructor(
             is BeadMoveResult.TrayToBoard -> {
                 val now = System.currentTimeMillis()
                 result.toCells.forEachIndexed { idx, (tr, tc) ->
-                    val slotIdx = (result.startTraySlot - idx).coerceAtLeast(0)
-                    val (sx, sy) = traySlotCenter(result.trayIndex, slotIdx)
-                    val (ex, ey) = cellCenter(tr, tc)
+                    val slotIdx = result.fromSlots.getOrElse(idx) { 0 }
+                    val (sx, sy) = traySlotCenter(slotIdx)
+                    val (ebx, eby) = cellCenter(tr, tc)
+                    val (ex, ey) = boardToScreen(ebx, eby)
                     hiddenBoardCells.add(tr to tc)
                     activeFlights.add(
                         FlyingBead(
@@ -620,7 +792,7 @@ class BeadSortBoardView @JvmOverloads constructor(
                             startY = sy,
                             endX = ex,
                             endY = ey,
-                            radius = cellSize * 0.41f,
+                            radius = (cellSize * 0.41f * zoomScale).coerceAtMost(dp(20f)),
                             color = result.color,
                             startTimeMs = now + idx * 24L,
                             durationMs = 240L,
@@ -632,35 +804,8 @@ class BeadSortBoardView @JvmOverloads constructor(
                 startFlightLoop(eng, result.color)
                 onMoveListener?.invoke()
             }
-            is BeadMoveResult.TrayTransfer -> {
-                val now = System.currentTimeMillis()
-                for (idx in 0 until result.movedCount) {
-                    val fromSlot = (result.startFromSlot - idx).coerceAtLeast(0)
-                    val toSlot = result.startToSlot + idx
-                    val (sx, sy) = traySlotCenter(result.fromTrayIndex, fromSlot)
-                    val (ex, ey) = traySlotCenter(result.toTrayIndex, toSlot)
-                    hiddenTraySlots.add(result.toTrayIndex to toSlot)
-                    activeFlights.add(
-                        FlyingBead(
-                            startX = sx,
-                            startY = sy,
-                            endX = ex,
-                            endY = ey,
-                            radius = (tray0Rect.width() * 0.84f / 3f) * 0.38f,
-                            color = result.color,
-                            startTimeMs = now + idx * 20L,
-                            durationMs = 200L,
-                            isLandingCorrect = false,
-                            destTraySlot = result.toTrayIndex to toSlot
-                        )
-                    )
-                }
-                startFlightLoop(eng)
-                MiniGamesApplication.instance.soundManager.playBeadTray()
-                onMoveListener?.invoke()
-            }
             BeadMoveResult.SelectionChanged -> {
-                if (eng.selectedBoardCells.isNotEmpty() || eng.selectedTrayIndex != -1) {
+                if (eng.selectedBoardCells.isNotEmpty() || eng.selectedTrayColor != 0) {
                     MiniGamesApplication.instance.soundManager.playBeadSelect()
                 }
                 invalidate()
@@ -745,7 +890,8 @@ class BeadSortBoardView @JvmOverloads constructor(
         colorCells.filterIndexed { i, _ -> i % step == 0 }.take(8).forEachIndexed { idx, c ->
             postDelayed({
                 if (isAttachedToWindow) {
-                    val (cx, cy) = cellCenter(c.row, c.col)
+                    val (bx, by) = cellCenter(c.row, c.col)
+                    val (cx, cy) = boardToScreen(bx, by)
                     triggerSparkle(cx, cy, color)
                 }
             }, idx * 40L)
@@ -783,7 +929,8 @@ class BeadSortBoardView @JvmOverloads constructor(
             val delay = (((c.row + c.col) / maxDiag) * 750L).toLong().coerceAtLeast(0L)
             postDelayed({
                 if (isAttachedToWindow) {
-                    val (cx, cy) = cellCenter(c.row, c.col)
+                    val (bx, by) = cellCenter(c.row, c.col)
+                    val (cx, cy) = boardToScreen(bx, by)
                     triggerSparkle(cx, cy, c.targetColor)
                 }
             }, delay)
@@ -814,9 +961,9 @@ class BeadSortBoardView @JvmOverloads constructor(
         val rng = java.util.Random()
         val particles = mutableListOf<SparkleParticle>()
         val colors = intArrayOf(
-            BeadColors.BRAND_CYAN,
-            BeadColors.GOLD,
-            BeadColors.WHITE,
+            terracottaColor,
+            warmOchreColor,
+            ivoryColor,
             accentColor
         )
 

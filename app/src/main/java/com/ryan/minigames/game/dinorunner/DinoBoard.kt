@@ -163,7 +163,7 @@ internal class DinoBoard(context: Context, private val game: DinoGame) : ActionB
 
         // Eye
         paint.style = Paint.Style.FILL
-        paint.color = 0xFFFFFFFF.toInt()
+        paint.color = 0xFFF9F4EA.toInt()
         canvas.drawCircle(x + w * 0.22f, midY - 4f, 6.5f, paint)
         paint.color = hazardOutline
         canvas.drawCircle(x + w * 0.20f, midY - 4f, 3.2f, paint)
@@ -310,7 +310,7 @@ internal class DinoBoard(context: Context, private val game: DinoGame) : ActionB
         val eyeX = if (!crouch) 22f else 42f
         val eyeY = if (!crouch) -124f else -51f
         paint.style = Paint.Style.FILL
-        paint.color = 0xFFFFFFFF.toInt()
+        paint.color = 0xFFF9F4EA.toInt()
         canvas.drawCircle(eyeX, eyeY, if (lost) 10f else 8f, paint)
         paint.color = outline
         if (lost) {

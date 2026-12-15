@@ -1,9 +1,5 @@
-﻿package com.ryan.minigames.game.beadsort
+package com.ryan.minigames.game.beadsort
 
-import com.ryan.minigames.game.beadsort.BeadMoveResult
-import com.ryan.minigames.game.beadsort.BeadSortEngine
-import com.ryan.minigames.game.beadsort.BeadSortStages
-import com.ryan.minigames.game.beadsort.BeadTray
 import org.junit.Assert.*
 import org.junit.Test
 import java.util.Random
@@ -20,7 +16,6 @@ class BeadSortEngineTest {
             assertTrue("Stage $stageNum should have >= 40 cells", stage.cells.size >= 40)
             titles.add(stage.title)
 
-            // Exact multiset conservation: count(bead == c) == count(target == c)
             val targetCounts = stage.cells.groupingBy { it.targetColor }.eachCount()
             val startCounts = stage.cells.mapNotNull { it.beadColor }.groupingBy { it }.eachCount()
             assertEquals("Color multiset mismatch at stage $stageNum", targetCounts, startCounts)
@@ -42,7 +37,27 @@ class BeadSortEngineTest {
     }
 
     @Test
-    fun tapWrongBeadLiftsClusterThenPlacesIntoTray() {
+    fun unifiedTrayAutoGroupsMixedColorsAndSelectsSingleColorOnly() {
+        val tray = BeadTray()
+        tray.addBeadsAutoGroup(BeadColors.RED, 2)
+        tray.addBeadsAutoGroup(BeadColors.BLACK, 2)
+        // Adding 2 more RED should auto-group directly next to existing RED!
+        val inserted = tray.addBeadsAutoGroup(BeadColors.RED, 2)
+        assertEquals(listOf(2, 3), inserted)
+        assertEquals(
+            listOf(BeadColors.RED, BeadColors.RED, BeadColors.RED, BeadColors.RED, BeadColors.BLACK, BeadColors.BLACK),
+            tray.slots
+        )
+        assertEquals(4, tray.countOfColor(BeadColors.RED))
+        assertEquals(2, tray.countOfColor(BeadColors.BLACK))
+
+        // Removing RED leaves BLACK compacted cleanly
+        tray.removeBeadsOfColor(BeadColors.RED, 4)
+        assertEquals(listOf(BeadColors.BLACK, BeadColors.BLACK), tray.slots)
+    }
+
+    @Test
+    fun tapWrongBeadLiftsClusterThenPlacesIntoUnifiedTray() {
         val engine = BeadSortEngine(1)
         val wrongCell = engine.cells.first { it.hasWrongBead }
         val expectedColor = wrongCell.beadColor!!
@@ -52,56 +67,44 @@ class BeadSortEngineTest {
         assertTrue(engine.selectedBoardCells.isNotEmpty())
         assertEquals(expectedColor, engine.selectedBoardColor)
 
-        val placeRes = engine.onTrayTapped(0)
+        val placeRes = engine.onTraySlotTapped(0)
         assertTrue(placeRes is BeadMoveResult.BoardToTray)
         val btt = placeRes as BeadMoveResult.BoardToTray
         assertTrue(btt.fromCells.size <= BeadTray.CAPACITY)
-        assertEquals(expectedColor, engine.trays[btt.trayIndex].color)
-        assertEquals(btt.fromCells.size, engine.trays[btt.trayIndex].count)
+        assertEquals(btt.fromCells.size, engine.tray.countOfColor(expectedColor))
         assertTrue(wrongCell.isEmpty)
     }
 
     @Test
-    fun emptySocketDoesNotAutoFillWithoutSelectedTrayAndLeftoverStaysSelected() {
+    fun emptySocketDoesNotAutoFillWithoutSelectedTrayColor() {
         val engine = BeadSortEngine(1)
         val wrongCell = engine.cells.first { it.hasWrongBead }
         val color = wrongCell.beadColor!!
 
         engine.onCellTapped(wrongCell.row, wrongCell.col)
-        val liftedCount = engine.selectedBoardCells.size
-        assertTrue(liftedCount > 0)
-
-        val placeRes = engine.onTrayTapped(0)
+        val placeRes = engine.onTraySlotTapped(0)
         assertTrue(placeRes is BeadMoveResult.BoardToTray)
-        if (liftedCount > BeadTray.CAPACITY) {
-            assertEquals(liftedCount - BeadTray.CAPACITY, engine.selectedBoardCells.size)
-            assertEquals(color, engine.selectedBoardColor)
-        } else {
-            assertTrue(engine.selectedBoardCells.isEmpty())
-        }
 
-        // Deselect any leftover board selection
         if (engine.selectedBoardCells.isNotEmpty()) {
             val (lr, lc) = engine.selectedBoardCells.first()
             engine.onCellTapped(lr, lc)
             assertTrue(engine.selectedBoardCells.isEmpty())
         }
 
-        // Now tray 0 has `color`, but NO tray is selected: tapping an empty socket of `color` must be Invalid
         val openSocket = engine.cells.firstOrNull { it.isEmpty && it.targetColor == color }
         if (openSocket != null) {
-            assertEquals(-1, engine.selectedTrayIndex)
+            assertEquals(0, engine.selectedTrayColor)
             val autoRes = engine.onCellTapped(openSocket.row, openSocket.col)
             assertTrue(autoRes is BeadMoveResult.Invalid)
         }
     }
 
     @Test
-    fun jsonPersistenceRoundTripAndRejectsVersion1() {
+    fun jsonPersistenceRoundTripAndRejectsOldVersion() {
         val engine = BeadSortEngine(5)
         val wrongCell = engine.cells.first { it.hasWrongBead }
         engine.onCellTapped(wrongCell.row, wrongCell.col)
-        engine.onTrayTapped(0)
+        engine.onTraySlotTapped(0)
         engine.elapsedSeconds = 42L
 
         val json = engine.toJson()
@@ -110,10 +113,8 @@ class BeadSortEngineTest {
         assertEquals(5, restored.stageNumber)
         assertEquals(1, restored.movesCount)
         assertEquals(42L, restored.elapsedSeconds)
-        assertEquals(engine.trays[0].color, restored.trays[0].color)
-        assertEquals(engine.trays[0].count, restored.trays[0].count)
+        assertEquals(engine.tray.slots, restored.tray.slots)
 
-        // Old v1 format must be rejected cleanly
         val oldV1 = "{\"version\":1,\"stageNumber\":1,\"movesCount\":3,\"blocks\":[]}"
         assertFalse(restored.restoreFromJson(oldV1))
     }
@@ -125,18 +126,15 @@ class BeadSortEngineTest {
         assertTrue(engine.isShowcaseMode)
         assertEquals(100, engine.progressPercent)
         assertTrue(engine.cells.all { it.isSolved })
-        // Showcase ignores board taps
         val firstCell = engine.cells.first()
         assertTrue(engine.onCellTapped(firstCell.row, firstCell.col) is BeadMoveResult.Invalid)
 
-        // First random retry
         engine.startRandomRetry()
         assertFalse(engine.isShowcaseMode)
         val seed1 = engine.currentSeed
         val layout1 = engine.cells.map { it.beadColor }
         assertTrue("No bead should start on its own target color", engine.cells.all { it.beadColor != it.targetColor })
 
-        // Second random retry produces a different seed & layout with zero fixed points
         engine.startRandomRetry()
         val seed2 = engine.currentSeed
         val layout2 = engine.cells.map { it.beadColor }
@@ -146,11 +144,11 @@ class BeadSortEngineTest {
     }
 
     @Test
-    fun all100StagesAreSolvableWithTwoTrays() {
+    fun all100StagesAreSolvableWithUnified18SlotTray() {
         val failed = mutableListOf<Int>()
         for (stageNum in 1..BeadSortStages.TOTAL_STAGES) {
             var solved = false
-            for (attempt in 0 until 80) {
+            for (attempt in 0 until 40) {
                 val engine = BeadSortEngine(stageNum)
                 if (solveEngineRollout(engine, attempt)) {
                     solved = true
@@ -169,47 +167,29 @@ class BeadSortEngineTest {
             steps++
             if (engine.isWon) return true
 
-            // 1. Pour tray into open matching sockets (clear any leftover board selection first)
+            // 1. Pour any matching color from unified tray into open sockets
             var poured = false
-            for (t in 0..1) {
-                val tray = engine.trays[t]
-                if (!tray.isEmpty) {
-                    val openCell = engine.cells.firstOrNull { it.isEmpty && it.targetColor == tray.color }
-                    if (openCell != null) {
-                        if (engine.selectedBoardCells.isNotEmpty()) {
-                            val (lr, lc) = engine.selectedBoardCells.first()
-                            engine.onCellTapped(lr, lc)
-                        }
-                        if (engine.selectedTrayIndex != t) {
-                            engine.onTrayTapped(t)
-                        }
-                        val res = engine.onCellTapped(openCell.row, openCell.col)
-                        assertTrue(res is BeadMoveResult.TrayToBoard)
-                        poured = true
-                        break
+            for (color in engine.tray.slots.toSet()) {
+                val openCell = engine.cells.firstOrNull { it.isEmpty && it.targetColor == color }
+                if (openCell != null) {
+                    if (engine.selectedBoardCells.isNotEmpty()) {
+                        val (lr, lc) = engine.selectedBoardCells.first()
+                        engine.onCellTapped(lr, lc)
                     }
+                    val slotIdx = engine.tray.slots.indexOf(color)
+                    if (engine.selectedTrayColor != color && slotIdx >= 0) {
+                        engine.onTraySlotTapped(slotIdx)
+                    }
+                    val res = engine.onCellTapped(openCell.row, openCell.col)
+                    assertTrue(res is BeadMoveResult.TrayToBoard)
+                    poured = true
+                    break
                 }
             }
             if (poured) continue
 
-            // 2. Merge trays if both hold same color and fit in 1 tray
-            if (!engine.trays[0].isEmpty && !engine.trays[1].isEmpty &&
-                engine.trays[0].color == engine.trays[1].color &&
-                engine.trays[0].count + engine.trays[1].count <= BeadTray.CAPACITY
-            ) {
-                if (engine.selectedBoardCells.isNotEmpty()) {
-                    val (lr, lc) = engine.selectedBoardCells.first()
-                    engine.onCellTapped(lr, lc)
-                }
-                if (engine.selectedTrayIndex != 0) {
-                    engine.onTrayTapped(0)
-                }
-                engine.onTrayTapped(1)
-                continue
-            }
-
-            // 3. Pick wrong cluster: lift it, then place directly onto open socket or into a tray
-            val trayColors = engine.trays.filter { !it.isEmpty }.map { it.color }.toSet()
+            // 2. Pick a wrong cluster on the board -> place onto open socket or into unified 18-slot tray
+            val trayColors = engine.tray.slots.toSet()
             val emptyCounts = engine.cells.filter { it.isEmpty }.groupingBy { it.targetColor }.eachCount()
 
             val scored = engine.cells.mapNotNull { cell ->
@@ -217,16 +197,13 @@ class BeadSortEngineTest {
                 else {
                     val bc = cell.beadColor!!
                     val openCnt = emptyCounts[bc] ?: 0
-                    val targetTray = engine.trays.firstOrNull { !it.isEmpty && it.color == bc && !it.isFull }
-                        ?: engine.trays.firstOrNull { it.isEmpty }
-                    if (openCnt == 0 && targetTray == null) null
+                    if (openCnt == 0 && engine.tray.isFull) null
                     else {
                         val directBonus = if (openCnt > 0) 60 else 0
-                        val fullPourBonus = if (targetTray != null && openCnt >= targetTray.remainingSpace) 40 else if (openCnt > 0) 15 else 0
                         val unlockBonus = if (cell.targetColor in trayColors) 35 else 0
-                        val sameBonus = if (targetTray != null && !targetTray.isEmpty && targetTray.color == bc) 25 else 0
+                        val sameBonus = if (bc in trayColors) 25 else 0
                         val noise = if (rseed > 0) rng.nextInt(40) else 0
-                        (directBonus + fullPourBonus + unlockBonus + sameBonus + noise) to cell
+                        (directBonus + unlockBonus + sameBonus + noise) to cell
                     }
                 }
             }.sortedByDescending { it.first }
@@ -244,10 +221,8 @@ class BeadSortEngineTest {
                 val res = engine.onCellTapped(openCell.row, openCell.col)
                 if (res is BeadMoveResult.Invalid) return false
             } else {
-                val targetTray = engine.trays.firstOrNull { !it.isEmpty && it.color == bc && !it.isFull }
-                    ?: engine.trays.firstOrNull { it.isEmpty }
-                    ?: return false
-                val res = engine.onTrayTapped(targetTray.index)
+                if (engine.tray.isFull) return false
+                val res = engine.onTraySlotTapped(0)
                 if (res is BeadMoveResult.Invalid) return false
             }
         }

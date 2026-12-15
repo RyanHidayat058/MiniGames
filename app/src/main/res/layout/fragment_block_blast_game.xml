@@ -71,9 +71,9 @@
                 android:layout_height="48dp"
                 android:fontFamily="sans-serif-black"
                 android:text="RESTART"
-                android:textColor="#000000"
+                android:textColor="#231E1A"
                 android:textSize="12sp"
-                app:backgroundTint="#B9E4E8"
+                app:backgroundTint="#D9A64C"
                 app:cornerRadius="12dp"
                 app:strokeColor="@color/border_color"
                 app:strokeWidth="2.5dp" />
@@ -92,7 +92,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="6dp"
                 android:layout_weight="1"
-                app:cardBackgroundColor="#B9E4E8"
+                app:cardBackgroundColor="#D9A64C"
                 app:cardCornerRadius="12dp"
                 app:cardElevation="0dp"
                 app:strokeColor="@color/border_color"
@@ -110,7 +110,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="sans-serif-black"
                         android:text="SKOR"
-                        android:textColor="#000000"
+                        android:textColor="#231E1A"
                         android:textSize="11sp" />
 
                     <TextView
@@ -119,7 +119,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="sans-serif-black"
                         android:text="0"
-                        android:textColor="#000000"
+                        android:textColor="#231E1A"
                         android:textSize="22sp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
@@ -130,7 +130,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="6dp"
                 android:layout_weight="1"
-                app:cardBackgroundColor="#B9E4E8"
+                app:cardBackgroundColor="#D9A64C"
                 app:cardCornerRadius="12dp"
                 app:cardElevation="0dp"
                 app:strokeColor="@color/border_color"
@@ -148,7 +148,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="sans-serif-black"
                         android:text="TERBAIK"
-                        android:textColor="#000000"
+                        android:textColor="#231E1A"
                         android:textSize="11sp" />
 
                     <TextView
@@ -157,7 +157,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="sans-serif-black"
                         android:text="0"
-                        android:textColor="#000000"
+                        android:textColor="#231E1A"
                         android:textSize="22sp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
@@ -172,7 +172,7 @@
             android:layout_marginTop="10dp"
             android:fontFamily="sans-serif-black"
             android:text="COMBO x2!"
-            android:textColor="#000000"
+            android:textColor="#231E1A"
             android:textSize="16sp"
             android:visibility="invisible" />
 
@@ -227,7 +227,7 @@
             android:layout_marginTop="8dp"
             android:fontFamily="sans-serif-medium"
             android:text="Tarik balok ke papan untuk bermain"
-            android:textColor="#000000"
+            android:textColor="#231E1A"
             android:textSize="12sp" />
     </LinearLayout>
 

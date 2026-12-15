@@ -310,13 +310,13 @@ class TicTacToeActivity : AppCompatActivity() {
                 app.preferences.recordDailyCompletion()
                 app.authAndSocialRepository.syncCurrentStreakToCloud()
             }
-            showResultDialog("KAMU MENANG!", "#000000", "Hebat! Kamu berhasil mengalahkan Bot Pintar!")
+            showResultDialog("KAMU MENANG!", "#231E1A", "Hebat! Kamu berhasil mengalahkan Bot Pintar!")
         } else if (winner == "DRAW") {
             app.soundManager.playTttDraw()
-            showResultDialog("PERMAINAN SERI!", "#000000", "Pertandingan yang sengit, tidak ada pemenang.")
+            showResultDialog("PERMAINAN SERI!", "#231E1A", "Pertandingan yang sengit, tidak ada pemenang.")
         } else {
             app.soundManager.playTttLose()
-            showResultDialog("KAMU KALAH!", "#000000", "Jangan menyerah, coba lagi strategi lain!")
+            showResultDialog("KAMU KALAH!", "#231E1A", "Jangan menyerah, coba lagi strategi lain!")
         }
     }
 
@@ -333,7 +333,7 @@ class TicTacToeActivity : AppCompatActivity() {
             val btnSecondary = dialog.findViewById<MaterialButton>(R.id.dialog_btn_secondary)
 
             tvTitle.text = "KELUAR PERMAINAN?"
-            tvTitle.setTextColor(Color.BLACK)
+            tvTitle.setTextColor(0xFF231E1A.toInt())
             tvMessage.text = "Jika kamu keluar sekarang, lawan akan otomatis dinyatakan menang."
             btnPrimary.text = "KELUAR"
             btnSecondary.text = "BATAL"
@@ -513,7 +513,7 @@ class TicTacToeActivity : AppCompatActivity() {
                 binding.tvGuestName.text = "@${lobby.leftByUsername} (Keluar)"
                 binding.tvGuestReadyStatus.text = "KELUAR"
                 binding.tvGuestReadyStatus.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#FFB4B4"))
-                binding.tvGuestReadyStatus.setTextColor(Color.BLACK)
+                binding.tvGuestReadyStatus.setTextColor(0xFF231E1A.toInt())
                 binding.btnHostStart.isEnabled = false
                 binding.btnHostStart.alpha = 0.45f
                 binding.tvLobbyHint.text = "@${lobby.leftByUsername} keluar. Bagikan Kode Room #$lobbyId untuk ajak teman lain."
@@ -522,8 +522,8 @@ class TicTacToeActivity : AppCompatActivity() {
                 val targetName = if (lobby.guestUsername.isNotEmpty()) "@${lobby.guestUsername}" else "teman"
                 binding.tvGuestName.text = "Menunggu $targetName masuk..."
                 binding.tvGuestReadyStatus.text = "BELUM MASUK"
-                binding.tvGuestReadyStatus.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#FFFFFF"))
-                binding.tvGuestReadyStatus.setTextColor(Color.BLACK)
+                binding.tvGuestReadyStatus.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#F9F4EA"))
+                binding.tvGuestReadyStatus.setTextColor(0xFF231E1A.toInt())
                 binding.btnHostStart.isEnabled = false
                 binding.btnHostStart.alpha = 0.45f
                 binding.tvLobbyHint.text = "Menunggu $targetName bergabung ke room..."
@@ -532,7 +532,7 @@ class TicTacToeActivity : AppCompatActivity() {
                 binding.tvGuestName.text = "@${lobby.guestUsername} (Tamu - O)"
                 binding.tvGuestReadyStatus.text = "SIAP ✓"
                 binding.tvGuestReadyStatus.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#A7E9AF"))
-                binding.tvGuestReadyStatus.setTextColor(Color.BLACK)
+                binding.tvGuestReadyStatus.setTextColor(0xFF231E1A.toInt())
                 binding.btnHostStart.isEnabled = true
                 binding.btnHostStart.alpha = 1f
                 binding.tvLobbyHint.text = "@${lobby.guestUsername} sudah siap! Host bisa mulai permainan."
@@ -541,7 +541,7 @@ class TicTacToeActivity : AppCompatActivity() {
                 binding.tvGuestName.text = "@${lobby.guestUsername} (Tamu - O)"
                 binding.tvGuestReadyStatus.text = "BELUM SIAP"
                 binding.tvGuestReadyStatus.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#FFE58F"))
-                binding.tvGuestReadyStatus.setTextColor(Color.BLACK)
+                binding.tvGuestReadyStatus.setTextColor(0xFF231E1A.toInt())
                 binding.btnHostStart.isEnabled = false
                 binding.btnHostStart.alpha = 0.45f
                 binding.tvLobbyHint.text = "Menunggu @${lobby.guestUsername} menekan tombol SIAP..."
@@ -553,14 +553,14 @@ class TicTacToeActivity : AppCompatActivity() {
                 binding.btnGuestReady.isEnabled = false
                 binding.btnGuestReady.alpha = 0.45f
                 binding.btnGuestReady.text = "MENUNGGU HOST..."
-                binding.btnGuestReady.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#FFFFFF"))
+                binding.btnGuestReady.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#F9F4EA"))
                 binding.tvLobbyHint.text = "Menunggu @${lobby.hostUsername} memilih lanjut bermain atau keluar..."
             } else {
                 binding.btnGuestReady.isEnabled = lobby.hostInRoom && lobby.status == "WAITING"
                 binding.btnGuestReady.alpha = if (binding.btnGuestReady.isEnabled) 1f else 0.45f
                 binding.btnGuestReady.text = if (lobby.guestReady) "BATALKAN SIAP" else "SAYA SIAP (READY)"
                 binding.btnGuestReady.backgroundTintList = ColorStateList.valueOf(
-                    Color.parseColor(if (lobby.guestReady) "#FFFFFF" else "#A7E9AF")
+                    Color.parseColor(if (lobby.guestReady) "#F9F4EA" else "#A7E9AF")
                 )
             }
         }
@@ -669,7 +669,7 @@ class TicTacToeActivity : AppCompatActivity() {
         val btnSecondary = dialog.findViewById<MaterialButton>(R.id.dialog_btn_secondary)
 
         tvTitle.text = title
-        tvTitle.setTextColor(Color.BLACK)
+        tvTitle.setTextColor(0xFF231E1A.toInt())
 
         if (!isHost && !hostStillInRoom) {
             tvMessage.text = "$message\n\nHost telah keluar dari room."
@@ -757,7 +757,7 @@ class TicTacToeActivity : AppCompatActivity() {
             val (ink, surface) = when (value) {
                 "X" -> Color.rgb(162, 38, 64) to Color.rgb(255, 213, 217)
                 "O" -> Color.rgb(37, 68, 161) to Color.rgb(215, 226, 255)
-                else -> Color.BLACK to Color.rgb(255, 249, 235)
+                else -> 0xFF231E1A.toInt() to Color.rgb(255, 249, 235)
             }
             cell.setTextColor(ink)
             cell.backgroundTintList = ColorStateList.valueOf(surface)

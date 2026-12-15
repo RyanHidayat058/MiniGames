@@ -27,13 +27,13 @@ class SudokuBoardView @JvmOverloads constructor(
 
     // Paints
     private val boardBgPaint = Paint().apply {
-        color = android.graphics.Color.WHITE
+        color = 0xFFF9F4EA.toInt()
         style = Paint.Style.FILL
     }
 
     private val completionShimmerPaint = Paint().apply {
         style = Paint.Style.FILL
-        color = android.graphics.Color.parseColor("#B9E4E8") // Bright Neobrutalism gold
+        color = android.graphics.Color.parseColor("#D9A64C") // Bright Neobrutalism gold
     }
 
     private val activeAnimatedCells = mutableSetOf<Pair<Int, Int>>()

@@ -9,34 +9,36 @@ import kotlinx.coroutines.flow.map
 import org.json.JSONObject
 
 enum class TrackedGame(val title: String, val color: Int, val modes: List<String> = emptyList()) {
-    WORDLE("Wordle", 0xFFF1BA62.toInt()),
-    SUDOKU("Sudoku Klasik", 0xFF82B1F1.toInt()),
-    KILLER("Killer Sudoku", 0xFFC894E9.toInt()),
-    MINES("Minesweeper", 0xFF99BF70.toInt()),
-    BLOCK_PUZZLE("Block Puzzle", 0xFF9A9DF7.toInt()),
-    BLOCK_BLAST("Block Blast", 0xFFEE93C5.toInt()),
-    SAND("Sand Sorting", 0xFFECB083.toInt()),
-    FLOW("Flow Free", 0xFFAA92EB.toInt()),
-    HASHI("Hashi Bridges", 0xFF70C6C7.toInt()),
-    UNBLOCK("Unblock Me", 0xFFCB9B63.toInt()),
-    MAHJONG("Mahjong", 0xFF82C4A1.toInt()),
-    TIC_TAC_TOE("Tic-Tac-Toe", 0xFFED8996.toInt()),
-    BEAD_SORT("Bead Sort", 0xFFB9E4E8.toInt()),
-    SNAKE("Snake", 0xFFAFDB83.toInt()),
-    MARBLE_ORBIT("Marble Orbit", 0xFFC5B5EE.toInt()),
-    NONOGRAM("Nonogram", 0xFF92D3C4.toInt(), listOf("Mudah", "Sedang", "Sulit")),
-    CIRCUIT_ROTATE("Circuit Rotate", 0xFF83DCD9.toInt(), listOf("Mudah", "Sedang", "Sulit")),
-    MEMORY_GRID("Memory Grid", 0xFFCCB2F2.toInt(), listOf("Mudah", "Sedang", "Sulit")),
-    CARD_MEMORY("Cocokkan Kartu", 0xFFF6BCAD.toInt(), listOf("Sedang (20 kartu)", "Sulit (28 kartu)")),
-    LIGHTS_OUT("Lights Out", 0xFFF2CC76.toInt(), listOf("Mudah", "Sedang", "Sulit")),
-    QUEENS("Queens", 0xFFD2B9EE.toInt(), listOf("Mudah", "Sedang", "Sulit")),
-    SHIKAKU("Shikaku", 0xFFB7DDF1.toInt(), listOf("Mudah", "Sedang", "Sulit")),
-    SOKOBAN("Sokoban", 0xFFE0AB7D.toInt(), listOf("Mudah", "Sedang", "Sulit")),
-    HANOI("Tower of Hanoi", 0xFFF4AF9B.toInt(), listOf("Mudah (3 cakram)", "Sedang (4 cakram)", "Sulit (5 cakram)")),
-    GAME_24("Game 24", 0xFFB9C7F3.toInt(), listOf("Mudah", "Sedang", "Sulit")),
-    FLAPPY_DODGER("Flappy Dodger", 0xFF9CDDD3.toInt(), listOf("Endless")),
-    DINO_RUNNER("Dino Endless Runner", 0xFFC7A8E1.toInt(), listOf("Endless")),
-    FRUIT_SLICER("Fruit Slicer", 0xFFF5BD82.toInt(), listOf("Mudah", "Sulit"))
+    WORDLE("Wordle", 0xFF3A6E53.toInt()),
+    SUDOKU("Sudoku Klasik", 0xFF395575.toInt()),
+    KILLER("Killer Sudoku", 0xFF734966.toInt()),
+    MINES("Minesweeper", 0xFFB54438.toInt()),
+    BLOCK_PUZZLE("Block Puzzle", 0xFFC45A3D.toInt()),
+    BLOCK_BLAST("Block Blast", 0xFFC98C32.toInt()),
+    SAND("Sand Sorting", 0xFFC47A3D.toInt()),
+    FLOW("Flow Free", 0xFF4B6C8B.toInt()),
+    HASHI("Hashi Bridges", 0xFF2F6F68.toInt()),
+    UNBLOCK("Unblock Me", 0xFFA6633C.toInt()),
+    MAHJONG("Mahjong", 0xFF4A7856.toInt()),
+    TIC_TAC_TOE("Tic-Tac-Toe", 0xFFC45A3D.toInt()),
+    MONOPOLY("Monopoli Nusantara", 0xFFC98C32.toInt()),
+    BEAD_SORT("Bead Sort", 0xFF7A5A82.toInt()),
+    SNAKE("Snake", 0xFF4F7A46.toInt()),
+    MARBLE_ORBIT("Marble Orbit", 0xFF4C5B80.toInt()),
+    NONOGRAM("Nonogram", 0xFF3D736A.toInt()),
+    CIRCUIT_ROTATE("Circuit Rotate", 0xFF395575.toInt()),
+    MEMORY_GRID("Memory Grid", 0xFF734966.toInt(), listOf("Mudah", "Sedang", "Sulit")),
+    CARD_MEMORY("Cocokkan Kartu", 0xFFB55B4B.toInt(), listOf("Sedang (20 kartu)", "Sulit (28 kartu)")),
+    LIGHTS_OUT("Lights Out", 0xFFC98C32.toInt(), listOf("Mudah", "Sedang", "Sulit")),
+    QUEENS("Queens", 0xFF8C5368.toInt()),
+    SHIKAKU("Shikaku", 0xFF4A6B82.toInt()),
+    SOKOBAN("Sokoban", 0xFFB5723F.toInt()),
+    HANOI("Tower of Hanoi", 0xFFC46B54.toInt(), listOf("Mudah (3 cakram)", "Sedang (4 cakram)", "Sulit (5 cakram)")),
+    GAME_24("Game 24", 0xFF546385.toInt()),
+    FLAPPY_DODGER("Flappy Dodger", 0xFF3E7866.toInt(), listOf("Endless")),
+    DINO_RUNNER("Dino Endless Runner", 0xFF7D5C78.toInt(), listOf("Endless")),
+    FRUIT_SLICER("Fruit Slicer", 0xFFC97E36.toInt(), listOf("Mudah", "Sulit")),
+    SAND_BUS("Sand Bus", 0xFFC45A3D.toInt())
 }
 
 enum class RoundOutcome { WON, LOST, DRAW, FINISHED }
@@ -76,6 +78,8 @@ data class RoundTotals(
 }
 
 class GameResultsStore(private val preferences: DataStore<Preferences>) {
+    var onRoundRecorded: (() -> Unit)? = null
+
     val totals = preferences.data.map { prefs ->
         TrackedGame.entries.associateWith { game ->
             val stored = read(prefs[resultKey(game)])
@@ -91,6 +95,7 @@ class GameResultsStore(private val preferences: DataStore<Preferences>) {
         resultId: String? = null
     ) {
         preferences.edit { update(it, game, outcome, mode, metrics, resultId) }
+        onRoundRecorded?.invoke()
     }
 
     internal fun update(

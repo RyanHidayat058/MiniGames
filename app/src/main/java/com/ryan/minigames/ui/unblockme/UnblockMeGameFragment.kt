@@ -85,7 +85,7 @@ class UnblockMeGameFragment : Fragment() {
 
     private fun observeViewModel() {
         viewModel.engineState.observe(viewLifecycleOwner) { engine ->
-            binding.tvLevelBadge.text = "Level ${engine.currentLevel}"
+            binding.tvLevelBadge.text = "Stage ${engine.currentLevel}"
             binding.tvMoves.text = "${engine.movesCount} Langkah"
             binding.btnUndo.isEnabled = engine.canUndo()
             binding.boardView.engine = engine
@@ -113,12 +113,12 @@ class UnblockMeGameFragment : Fragment() {
         val btnPrimary = dialog.findViewById<MaterialButton>(R.id.dialog_btn_primary)
         val btnSecondary = dialog.findViewById<MaterialButton>(R.id.dialog_btn_secondary)
 
-        tvTitle.text = "LEVEL SELESAI!"
-        tvTitle.setTextColor(Color.parseColor("#000000"))
+        tvTitle.text = "STAGE SELESAI!"
+        tvTitle.setTextColor(Color.parseColor("#231E1A"))
         tvMessage.text = "Hebat! Balok merah berhasil keluar dengan sempurna!\n\nLangkah: $moves\nStreak harianmu tetap terjaga!"
 
-        btnPrimary.text = "LEVEL BERIKUTNYA"
-        btnSecondary.text = "DASHBOARD"
+        btnPrimary.text = "STAGE BERIKUTNYA"
+        btnSecondary.text = "PILIH STAGE"
         btnSecondary.visibility = View.VISIBLE
 
         btnPrimary.setOnClickListener {

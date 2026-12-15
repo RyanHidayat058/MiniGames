@@ -1,0 +1,440 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg_main">
+
+    <!-- ==================== 1. ONLINE LOBBY VIEW ==================== -->
+    <ScrollView
+        android:id="@+id/layout_lobby"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true"
+        android:padding="14dp"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <!-- Left Column: Room Info & Slots -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="12dp"
+                android:layout_weight="1.25"
+                android:background="@drawable/bg_editorial_card"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:fontFamily="sans-serif-black"
+                        android:text="LOBBY MONOPOLI NUSANTARA"
+                        android:textColor="@color/text_primary"
+                        android:textSize="15sp" />
+
+                    <TextView
+                        android:id="@+id/tv_lobby_room_code"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_streak_pill"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:fontFamily="sans-serif-black"
+                        android:paddingStart="12dp"
+                        android:paddingTop="5dp"
+                        android:paddingEnd="12dp"
+                        android:paddingBottom="8dp"
+                        android:text="KODE: ------"
+                        android:textColor="@color/text_primary"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tv_lobby_subtitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="Ketuk kode room untuk menyalin. Maksimal 4 pemain."
+                    android:textColor="@color/text_secondary"
+                    android:textSize="11sp" />
+
+                <LinearLayout
+                    android:id="@+id/layout_lobby_slots"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:orientation="vertical" />
+            </LinearLayout>
+
+            <!-- Right Column: Host Controls or Guest Wait Card -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="0.9"
+                android:background="@drawable/bg_editorial_card"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <TextView
+                    android:id="@+id/tv_lobby_your_pawn"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_editorial_tab_container"
+                    android:fontFamily="sans-serif-black"
+                    android:gravity="center"
+                    android:padding="10dp"
+                    android:text="Pion Kamu: Merah"
+                    android:textColor="@color/text_primary"
+                    android:textSize="13sp" />
+
+                <!-- HOST ONLY: Add Bot, Invite Friend, Start Game -->
+                <LinearLayout
+                    android:id="@+id/layout_host_controls"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:orientation="vertical">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_lobby_add_bot"
+                        android:layout_width="match_parent"
+                        android:layout_height="44dp"
+                        android:fontFamily="sans-serif-black"
+                        android:text="+ TAMBAH BOT"
+                        android:textColor="@color/text_primary"
+                        android:textSize="12sp"
+                        app:backgroundTint="@color/surface_muted"
+                        app:cornerRadius="10dp"
+                        app:elevation="0dp"
+                        app:strokeColor="@color/border_color"
+                        app:strokeWidth="1.5dp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_lobby_invite_friend"
+                        android:layout_width="match_parent"
+                        android:layout_height="44dp"
+                        android:layout_marginTop="6dp"
+                        android:fontFamily="sans-serif-black"
+                        android:text="UNDANG TEMAN"
+                        android:textColor="@color/text_primary"
+                        android:textSize="12sp"
+                        app:backgroundTint="@color/unblock_button"
+                        app:cornerRadius="10dp"
+                        app:elevation="0dp"
+                        app:strokeColor="@color/border_color"
+                        app:strokeWidth="1.5dp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_lobby_start"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp"
+                        android:layout_marginTop="8dp"
+                        android:fontFamily="sans-serif-black"
+                        android:text="MULAI PERMAINAN"
+                        android:textColor="@color/surface"
+                        android:textSize="13sp"
+                        app:backgroundTint="@color/accent_forest"
+                        app:cornerRadius="10dp"
+                        app:elevation="0dp"
+                        app:strokeColor="@color/border_color"
+                        app:strokeWidth="1.5dp" />
+                </LinearLayout>
+
+                <!-- GUEST ONLY Ready button & status text -->
+                <LinearLayout
+                    android:id="@+id/layout_guest_controls"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_lobby_ready"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp"
+                        android:fontFamily="sans-serif-black"
+                        android:text="SIAP (READY)"
+                        android:textColor="@color/surface"
+                        android:textSize="13sp"
+                        app:backgroundTint="@color/accent_forest"
+                        app:cornerRadius="10dp"
+                        app:elevation="0dp"
+                        app:strokeColor="@color/border_color"
+                        app:strokeWidth="1.5dp" />
+
+                    <TextView
+                        android:id="@+id/tv_guest_waiting"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:fontFamily="sans-serif-bold"
+                        android:gravity="center"
+                        android:text="Tekan SIAP agar Host bisa memulai permainan."
+                        android:textColor="@color/text_secondary"
+                        android:textSize="11.5sp" />
+                </LinearLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_lobby_leave"
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp"
+                    android:layout_marginTop="10dp"
+                    android:fontFamily="sans-serif-black"
+                    android:text="KELUAR LOBBY"
+                    android:textColor="@color/surface"
+                    android:textSize="12sp"
+                    app:backgroundTint="@color/accent_terracotta"
+                    app:cornerRadius="10dp"
+                    app:elevation="0dp"
+                    app:strokeColor="@color/border_color"
+                    app:strokeWidth="1.5dp" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- ==================== 2. IN-GAME LANDSCAPE VIEW ==================== -->
+    <LinearLayout
+        android:id="@+id/layout_game"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="horizontal"
+        android:padding="8dp">
+
+        <!-- Left: Square 11x11 Nusantara Board -->
+        <FrameLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1.15"
+            android:paddingEnd="8dp">
+
+            <com.ryan.minigames.game.monopoly.MonopolyBoardView
+                android:id="@+id/monopoly_board_view"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_gravity="center" />
+        </FrameLayout>
+
+        <!-- Right: Compact Editorial Control & Players Panel -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1.0"
+            android:orientation="vertical">
+
+            <!-- Top Header Row: Back, Your Pawn Badge, Guide -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_game_back"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:insetLeft="0dp"
+                    android:insetTop="0dp"
+                    android:insetRight="0dp"
+                    android:insetBottom="0dp"
+                    app:backgroundTint="@color/surface"
+                    app:cornerRadius="10dp"
+                    app:elevation="0dp"
+                    app:icon="@drawable/ic_back"
+                    app:iconGravity="textStart"
+                    app:iconPadding="0dp"
+                    app:iconSize="18dp"
+                    app:iconTint="@color/text_primary"
+                    app:strokeColor="@color/border_color"
+                    app:strokeWidth="1.5dp" />
+
+                <!-- Clear Local Player Pawn Color Identity Badge -->
+                <LinearLayout
+                    android:id="@+id/layout_my_pawn_badge"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_marginStart="6dp"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_editorial_card"
+                    android:gravity="center"
+                    android:orientation="horizontal"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="10dp"
+                    android:paddingBottom="3dp">
+
+                    <View
+                        android:id="@+id/view_my_pawn_dot"
+                        android:layout_width="14dp"
+                        android:layout_height="14dp"
+                        android:layout_marginEnd="6dp" />
+
+                    <TextView
+                        android:id="@+id/tv_my_pawn_label"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:fontFamily="sans-serif-black"
+                        android:maxLines="1"
+                        android:text="Pion Kamu: Merah"
+                        android:textColor="@color/text_primary"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_game_guide"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:insetLeft="0dp"
+                    android:insetTop="0dp"
+                    android:insetRight="0dp"
+                    android:insetBottom="0dp"
+                    app:backgroundTint="@color/surface"
+                    app:cornerRadius="10dp"
+                    app:elevation="0dp"
+                    app:icon="@drawable/ic_guide_book"
+                    app:iconGravity="textStart"
+                    app:iconPadding="0dp"
+                    app:iconSize="18dp"
+                    app:iconTint="@color/text_primary"
+                    app:strokeColor="@color/border_color"
+                    app:strokeWidth="1.5dp" />
+            </LinearLayout>
+
+            <!-- Players Scoreboard List -->
+            <ScrollView
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_marginTop="6dp"
+                android:layout_weight="1"
+                android:overScrollMode="never">
+
+                <LinearLayout
+                    android:id="@+id/layout_players_list"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+            </ScrollView>
+
+            <!-- Event Log Box -->
+            <TextView
+                android:id="@+id/tv_event_log"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="5dp"
+                android:background="@drawable/bg_editorial_tab_container"
+                android:fontFamily="sans-serif-medium"
+                android:maxLines="3"
+                android:minLines="2"
+                android:paddingStart="10dp"
+                android:paddingTop="6dp"
+                android:paddingEnd="10dp"
+                android:paddingBottom="9dp"
+                android:text="Permainan Monopoli Nusantara dimulai!"
+                android:textColor="@color/text_primary"
+                android:textSize="11sp" />
+
+            <!-- Action Buttons Row 1 (Primary + Optional Skip/Jail) -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="5dp"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_primary_action"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_weight="1"
+                    android:fontFamily="sans-serif-black"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:text="KOCOK DADU"
+                    android:textColor="@color/surface"
+                    android:textSize="12sp"
+                    app:backgroundTint="@color/accent_terracotta"
+                    app:cornerRadius="10dp"
+                    app:elevation="0dp"
+                    app:strokeColor="@color/border_color"
+                    app:strokeWidth="1.5dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_secondary_action"
+                    android:layout_width="wrap_content"
+                    android:layout_height="44dp"
+                    android:layout_marginStart="6dp"
+                    android:fontFamily="sans-serif-black"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:minWidth="86dp"
+                    android:text="LEWATI"
+                    android:textColor="@color/text_primary"
+                    android:textSize="11sp"
+                    android:visibility="gone"
+                    app:backgroundTint="@color/surface_muted"
+                    app:cornerRadius="10dp"
+                    app:elevation="0dp"
+                    app:strokeColor="@color/border_color"
+                    app:strokeWidth="1.5dp" />
+            </LinearLayout>
+
+            <!-- Action Buttons Row 2: Property Manager & Trade -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="5dp"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_my_properties"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_marginEnd="4dp"
+                    android:layout_weight="1"
+                    android:fontFamily="sans-serif-black"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:text="PROPERTI"
+                    android:textColor="@color/text_primary"
+                    android:textSize="11sp"
+                    app:backgroundTint="@color/surface"
+                    app:cornerRadius="10dp"
+                    app:elevation="0dp"
+                    app:strokeColor="@color/border_color"
+                    app:strokeWidth="1.5dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_trade"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_marginStart="4dp"
+                    android:layout_weight="1"
+                    android:fontFamily="sans-serif-black"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:text="TUKAR (TRADE)"
+                    android:textColor="@color/text_primary"
+                    android:textSize="11sp"
+                    app:backgroundTint="@color/unblock_button"
+                    app:cornerRadius="10dp"
+                    app:elevation="0dp"
+                    app:strokeColor="@color/border_color"
+                    app:strokeWidth="1.5dp" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

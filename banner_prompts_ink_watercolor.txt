@@ -1,0 +1,108 @@
+================================================================================
+PANDUAN & PROMPT BANNER/LOGO DASHBOARD MINI GAMES (29 GAME)
+Gaya Lukisan: East Asian Ink-Wash & Watercolor on Warm Rice Paper
+(100% SESUAI ISI REAL DI DALAM GAME — BUKAN KARANGAN JUDUL & TANPA DEKORASI LIAR)
+================================================================================
+
+[ATURAN UKURAN & ANTI-KEPOTONG]
+- Rasio WAJIB  : 16:10 (contoh: 1600x1000 px, 1280x800 px, atau 960x600 px)
+- Margin Aman  : 20% area kertas kosong di seluruh tepi agar TIDAK KEPOTONG.
+- Format akhir : .webp (taruh di app/src/main/res/drawable-nodpi/ dengan nama file persis di bawah)
+- TANPA TEKS   : Jangan ada judul/huruf di gambar karena nama game sudah ada di kartu.
+
+[NEGATIVE PROMPT - COPY JIKA GENERATOR MENDUKUNG]
+text, words, letters, typography, watermark, signature, extra props, clutter, desk, tea cup, brush, people, characters, scenery, mountains, trees, flowers, petals, frame border, pure black, pure white, neon colors, glossy 3D plastic, CGI render, cropped edges
+
+================================================================================
+DAFTAR 29 PROMPT LOGO GAME SIAP COPY-PASTE (URUT A-Z)
+================================================================================
+
+1. BEAD SORT -> banner_bead_sort.webp
+Clean centered mobile game logo illustration in traditional East Asian ink-wash and delicate watercolor style on plain warm cream rice paper, fine espresso ink linework. Strictly ONLY a neat square pegboard filled with colorful matte round beads arranged in a simple symmetric pixel-art shape, nothing else. Generous 20% empty rice paper margin on all sides, 16:10 aspect ratio, no extra props, no bowls, no tweezers, no background scenery, no text, no watermark.
+
+2. BLOCK BLAST -> banner_block_blast.webp
+Clean centered mobile game logo illustration in traditional East Asian ink-wash and delicate watercolor style on plain warm cream rice paper, fine espresso ink linework. Strictly ONLY a compact 4x4 square puzzle grid with colorful square wooden blocks (terracotta, sage green, warm ochre, slate blue) fitted cleanly together, nothing else. Generous 20% empty rice paper margin on all sides, 16:10 aspect ratio, no extra props, no background scenery, no text, no watermark.
+
+3. BLOCK PUZZLE -> banner_block_puzzle.webp
+Clean centered mobile game logo illustration in traditional East Asian ink-wash and delicate watercolor style on plain warm cream rice paper, fine espresso ink linework. Strictly ONLY classic falling tetromino puzzle blocks (L-shape, T-shape, Z-shape, square) stacking cleanly inside a minimal vertical grid frame in terracotta, sage green, and ochre, nothing else. Generous 20% empty rice paper margin on all sides, 16:10 aspect ratio, no extra props, no background scenery, no text, no watermark.
+
+4. CIRCUIT ROTATE -> banner_circuit_rotate.webp
+Clean centered mobile game logo illustration in traditional East Asian ink-wash and delicate watercolor style on plain warm cream rice paper, fine espresso ink linework. Strictly ONLY a clean 4x4 square tile grid where ALL golden-ochre and sage-green circuit pipe lines are completely connected together without any broken ends, linking a central power core to every outer terminal bulb, nothing else. Generous 20% empty rice paper margin on all sides, 16:10 aspect ratio, no neon, no extra props, no background scenery, no text, no watermark.
+
+5. COCOKKAN KARTU (CARD MEMORY) -> banner_card_memory.webp
+Clean centered mobile game logo illustration in traditional East Asian ink-wash and delicate watercolor style on plain warm cream rice paper, fine espresso ink linework. Strictly ONLY two overlapping rectangular game cards side by side, one flipped face-up showing a bold crimson red love heart symbol in the center and the other face-down with a neat ink back pattern, nothing else. Generous 20% empty rice paper margin on all sides, 16:10 aspect ratio, no extra props, no background scenery, no text, no watermark.
+
+6. DINO ENDLESS RUNNER -> banner_dino_runner.webp
+Clean centered mobile game logo illustration in traditional East Asian ink-wash and delicate watercolor style on plain warm cream rice paper, fine espresso ink linework. Strictly ONLY a cute stylized sage-green running T-Rex dinosaur leaping cleanly over a jagged gray-brown stone rock on a minimal ink ground line, nothing else. Generous 20% empty rice paper margin on all sides, 16:10 aspect ratio, no cactus, no extra props, no background scenery, no text, no watermark.
+
+7. FLAPPY DODGER -> banner_flappy_dodger.webp
+Clean centered mobile game logo illustration in traditional East Asian ink-wash and delicate watercolor style on plain warm cream rice paper, fine espresso ink linework. Strictly ONLY a crisp folded ivory paper airplane gliding cleanly through the center gap between two vertical sage-green barrier pillars (one from top, one from bottom), nothing else. Generous 20% empty rice paper margin on all sides, 16:10 aspect ratio, no bird, no extra props, no background scenery, no text, no watermark.
+
+8. FLOW FREE -> banner_flow_free.webp
+Clean centered mobile game logo illustration in traditional East Asian ink-wash and delicate watercolor style on plain warm cream rice paper, fine espresso ink linework. Strictly ONLY a clean 5x5 square grid with smooth continuous colored pipe paths (terracotta, sage green, warm ochre, slate blue) connecting matching round endpoint dots without crossing, nothing else. Generous 20% empty rice paper margin on all sides, 16:10 aspect ratio, no extra props, no background scenery, no text, no watermark.
+
+9. FRUIT SLICER -> banner_fruit_slicer.webp
+Clean centered mobile game logo illustration in traditional East Asian ink-wash and delicate watercolor style on plain warm cream rice paper, fine espresso ink linework. Strictly ONLY a fresh watermelon and an orange cleanly sliced in half mid-air by a single curved ink-brush blade slash arc, nothing else. Generous 20% empty rice paper margin on all sides, 16:10 aspect ratio, no extra props, no background scenery, no text, no watermark.
+
+10. GAME 24 -> banner_game24.webp
+Clean centered mobile game logo illustration in traditional East Asian ink-wash and delicate watercolor style on plain warm cream rice paper, fine espresso ink linework. Strictly ONLY four neat square ivory number tiles arranged around four tiny circular math operator tokens (+, -, x, ÷) in terracotta and espresso ink, nothing else. Generous 20% empty rice paper margin on all sides, 16:10 aspect ratio, no extra props, no background scenery, no words, no watermark.
+
+11. HASHI BRIDGES -> banner_hashi.webp
+Clean centered mobile game logo illustration in traditional East Asian ink-wash and delicate watercolor style on plain warm cream rice paper, fine espresso ink linework. Strictly ONLY five clean round island spheres (in sage green and warm ivory) connected by crisp single and double horizontal and vertical ink bridge lines, nothing else. Generous 20% empty rice paper margin on all sides, 16:10 aspect ratio, no extra props, no background scenery, no text, no watermark.
+
+12. KILLER SUDOKU -> banner_killer_sudoku.webp
+Clean centered mobile game logo illustration in traditional East Asian ink-wash and delicate watercolor style on plain warm cream rice paper, fine espresso ink linework. Strictly ONLY a clean 3x3 Sudoku grid divided into colorful dashed-outline sum cages tinted in soft warm ochre, sage green, and terracotta washes, nothing else. Generous 20% empty rice paper margin on all sides, 16:10 aspect ratio, no extra props, no background scenery, no text, no watermark.
+
+13. LIGHTS OUT -> banner_lights_out.webp
+Clean centered mobile game logo illustration in traditional East Asian ink-wash and delicate watercolor style on plain warm cream rice paper, fine espresso ink linework. Strictly ONLY a clean 4x4 square grid of light tiles where half the tiles glow warmly in golden ochre (ON) and the rest are off in muted slate-taupe (OFF), nothing else. Generous 20% empty rice paper margin on all sides, 16:10 aspect ratio, no neon, no extra props, no background scenery, no text, no watermark.
+
+14. MAHJONG -> banner_mahjong.webp
+Clean centered mobile game logo illustration in traditional East Asian ink-wash and delicate watercolor style on plain warm cream rice paper, fine espresso ink linework. Strictly ONLY a neat layered stack of rectangular ivory mahjong tiles showing crisp red dot and green bamboo tile symbols, nothing else. Generous 20% empty rice paper margin on all sides, 16:10 aspect ratio, no extra props, no background scenery, no text, no watermark.
+
+15. MARBLE ORBIT -> banner_marble_orbit.webp
+Clean centered mobile game logo illustration in traditional East Asian ink-wash and delicate watercolor style on plain warm cream rice paper, fine espresso ink linework. Strictly ONLY a curved spiral chain of miniature painted planet marbles (blue-green Earth, terracotta Mars, ochre Saturn) rolling toward a dark ink black-hole vortex with one small sleek 1-seat space jet pointing at the chain, nothing else. Generous 20% empty rice paper margin on all sides, 16:10 aspect ratio, no extra props, no background scenery, no text, no watermark.
+
+16. MEMORY GRID -> banner_memory_grid.webp
+Clean centered mobile game logo illustration in traditional East Asian ink-wash and delicate watercolor style on plain warm cream rice paper, fine espresso ink linework. Strictly ONLY a clean 4x4 square tile grid with four squares highlighted in warm terracotta and golden ochre forming a memory pattern and the remaining squares in plain oat sand, nothing else. Generous 20% empty rice paper margin on all sides, 16:10 aspect ratio, no extra props, no background scenery, no text, no watermark.
+
+17. MINESWEEPER -> banner_minesweeper.webp
+Clean centered mobile game logo illustration in traditional East Asian ink-wash and delicate watercolor style on plain warm cream rice paper, fine espresso ink linework. Strictly ONLY a compact 3x3 square tile grid showing one classic round dark espresso ink spiked sea-mine and one crisp crimson warning flag planted on a tile, nothing else. Generous 20% empty rice paper margin on all sides, 16:10 aspect ratio, no extra props, no background scenery, no text, no watermark.
+
+18. MONOPOLI NUSANTARA (MULTIPLAYER) -> banner_monopoly.webp
+Clean centered mobile game logo illustration in traditional East Asian ink-wash and delicate watercolor style on plain warm cream rice paper, fine espresso ink linework. Strictly ONLY a clean minimalist Monopoly board corner tile with colorful property strips, two ivory dice, four simple colored pawns (terracotta red, slate blue, sage green, ochre yellow), and one tiny house icon, nothing else. Generous 20% empty rice paper margin on all sides, 16:10 aspect ratio, no extra props, no background scenery, no text, no watermark.
+
+19. NONOGRAM -> banner_nonogram.webp
+Clean centered mobile game logo illustration in traditional East Asian ink-wash and delicate watercolor style on plain warm cream rice paper, fine espresso ink linework. Strictly ONLY a clean 5x5 pixel-art logic grid with filled terracotta and crimson squares forming a crisp heart pixel picture inside fine ink grid lines, nothing else. Generous 20% empty rice paper margin on all sides, 16:10 aspect ratio, no extra props, no background scenery, no text, no watermark.
+
+20. QUEENS -> banner_queens.webp
+Clean centered mobile game logo illustration in traditional East Asian ink-wash and delicate watercolor style on plain warm cream rice paper, fine espresso ink linework. Strictly ONLY a clean 4x4 colored-region puzzle grid (soft terracotta, sage, ochre, slate regions) with golden queen crown icons placed one per region and subtle small X marks on empty cells, nothing else. Generous 20% empty rice paper margin on all sides, 16:10 aspect ratio, no extra props, no background scenery, no text, no watermark.
+
+21. SAND SORTING -> banner_sand_sort.webp
+Clean centered mobile game logo illustration in traditional East Asian ink-wash and delicate watercolor style on plain warm cream rice paper, fine espresso ink linework. Strictly ONLY three slender glass test tubes standing side by side filled with layered matte colored sand (terracotta, sage green, warm ochre, slate blue), with one tube tilting slightly to pour sand into the next, nothing else. Generous 20% empty rice paper margin on all sides, 16:10 aspect ratio, no extra props, no background scenery, no text, no watermark.
+
+22. SHIKAKU -> banner_shikaku.webp
+Clean centered mobile game logo illustration in traditional East Asian ink-wash and delicate watercolor style on plain warm cream rice paper, fine espresso ink linework. Strictly ONLY a clean square puzzle grid neatly divided into four colored rectangles (terracotta, sage green, warm ochre, slate blue) with crisp dark ink outlines, nothing else. Generous 20% empty rice paper margin on all sides, 16:10 aspect ratio, no extra props, no background scenery, no text, no watermark.
+
+23. SNAKE -> banner_snake.webp
+Clean centered mobile game logo illustration in traditional East Asian ink-wash and delicate watercolor style on plain warm cream rice paper, fine espresso ink linework. Strictly ONLY a clean stylized S-curved sage-green grid snake moving toward one small crimson apple beside a single tiny stone obstacle block, nothing else. Generous 20% empty rice paper margin on all sides, 16:10 aspect ratio, no extra props, no background scenery, no text, no watermark.
+
+24. SOKOBAN -> banner_sokoban.webp
+Clean centered mobile game logo illustration in traditional East Asian ink-wash and delicate watercolor style on plain warm cream rice paper, fine espresso ink linework. Strictly ONLY a minimalist dark-ink stickman figure pushing a single square wooden crate onto a marked terracotta target circle on a minimal 3x3 stone tile floor, nothing else. Generous 20% empty rice paper margin on all sides, 16:10 aspect ratio, no extra props, no background scenery, no text, no watermark.
+
+25. SUDOKU -> banner_sudoku.webp
+Clean centered mobile game logo illustration in traditional East Asian ink-wash and delicate watercolor style on plain warm cream rice paper, fine espresso ink linework. Strictly ONLY a clean classic 3x3 Sudoku sub-grid square icon with bold espresso ink outer border and soft alternating ivory and oat-sand cells, nothing else. Generous 20% empty rice paper margin on all sides, 16:10 aspect ratio, no extra props, no background scenery, no text, no watermark.
+
+26. TIC-TAC-TOE (MULTIPLAYER) -> banner_tictactoe.webp
+Clean centered mobile game logo illustration in traditional East Asian ink-wash and delicate watercolor style on plain warm cream rice paper, fine espresso ink linework. Strictly ONLY a crisp 3x3 hash grid with bold terracotta X marks and slate-blue O rings arranged in a winning diagonal line, nothing else. Generous 20% empty rice paper margin on all sides, 16:10 aspect ratio, no extra props, no background scenery, no text, no watermark.
+
+27. TOWER OF HANOI -> banner_hanoi.webp
+Clean centered mobile game logo illustration in traditional East Asian ink-wash and delicate watercolor style on plain warm cream rice paper, fine espresso ink linework. Strictly ONLY a minimalist wooden Tower of Hanoi base with three slender vertical pegs and four graduated stacked discs (terracotta, ochre, sage green, muted plum), nothing else. Generous 20% empty rice paper margin on all sides, 16:10 aspect ratio, no extra props, no background scenery, no text, no watermark.
+
+28. UNBLOCK ME -> banner_unblock_me.webp
+Clean centered mobile game logo illustration in traditional East Asian ink-wash and delicate watercolor style on plain warm cream rice paper, fine espresso ink linework. Strictly ONLY a square wooden sliding-block puzzle frame filled with horizontal and vertical cedar bars and one standout crimson block sliding toward the open right-side exit gap, nothing else. Generous 20% empty rice paper margin on all sides, 16:10 aspect ratio, no extra props, no background scenery, no text, no watermark.
+
+29. WORDLE -> banner_wordle.webp
+Clean centered mobile game logo illustration in traditional East Asian ink-wash and delicate watercolor style on plain warm cream rice paper, fine espresso ink linework. Strictly ONLY a clean 5-column by 3-row grid of blank square tiles colored in sage green, warm ochre, and muted taupe stone with crisp ink outlines, nothing else. Generous 20% empty rice paper margin on all sides, 16:10 aspect ratio, no letters, no text, no extra props, no background scenery, no watermark.
+
+30. SAND BUS -> banner_sand_bus.webp
+Clean centered mobile game logo illustration in traditional East Asian ink-wash and delicate watercolor style on plain warm cream rice paper, fine espresso ink linework. Strictly ONLY a small glass rectangular sand tank filled with layered colorful sand (terracotta red, ochre yellow, slate blue, sage green) pouring thin sand streams directly down into three cute minimalist colored buses parked side by side underneath, nothing else. Generous 20% empty rice paper margin on all sides, 16:10 aspect ratio, no extra props, no background scenery, no text, no watermark.

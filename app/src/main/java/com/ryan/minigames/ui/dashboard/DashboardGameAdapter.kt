@@ -1,7 +1,6 @@
 package com.ryan.minigames.ui.dashboard
 
 import android.content.res.ColorStateList
-import android.graphics.Color
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -11,17 +10,15 @@ import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
-import com.google.android.material.card.MaterialCardView
 import com.ryan.minigames.R
 
 data class DashboardGameItem(
     val id: String,
     val title: String,
-    val iconResId: Int,
-    val accentColor: Int,
+    val bannerResId: Int,
+    val isMultiplayer: Boolean = false,
     val isPlayable: Boolean = true,
     val hasActiveGame: Boolean = false,
-    val badgeText: String = "PLAY",
     val onPlayClick: () -> Unit,
     val onStatsClick: (() -> Unit)? = null
 )
@@ -39,60 +36,37 @@ class DashboardGameAdapter : ListAdapter<DashboardGameItem, DashboardGameAdapter
 
     class GameViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         private val rootCard: View = itemView.findViewById(R.id.card_game_root)
-        private val iconContainer: MaterialCardView = itemView.findViewById(R.id.icon_container)
-        private val ivGameIcon: ImageView = itemView.findViewById(R.id.iv_game_icon)
+        private val ivGameBanner: ImageView = itemView.findViewById(R.id.iv_game_banner)
         private val tvGameTitle: TextView = itemView.findViewById(R.id.tv_game_title)
         private val tvGameBadge: TextView = itemView.findViewById(R.id.tv_game_badge)
 
         fun bind(item: DashboardGameItem) {
-            val hasCustomIcon = item.id in listOf(
-                "block_blast",
-                "block_puzzle",
-                "flow_free",
-                "hashi",
-                "killer_sudoku"
-            )
-
+            val ctx = itemView.context
             tvGameTitle.text = item.title
-            ivGameIcon.setImageResource(item.iconResId)
+            ivGameBanner.setImageResource(item.bannerResId)
 
-            if (hasCustomIcon) {
-                // Direct full custom icon without any outer background color or border
-                iconContainer.setCardBackgroundColor(Color.TRANSPARENT)
-                iconContainer.strokeWidth = 0
-                ivGameIcon.setPadding(0, 0, 0, 0)
-                ivGameIcon.scaleType = ImageView.ScaleType.FIT_CENTER
-            } else {
-                // Fallback for placeholder vector icons until rest are provided
-                iconContainer.setCardBackgroundColor(item.accentColor)
-                iconContainer.strokeWidth = (1.5f * itemView.resources.displayMetrics.density).toInt()
-                iconContainer.strokeColor = Color.BLACK
-                val pad = (8 * itemView.resources.displayMetrics.density).toInt()
-                ivGameIcon.setPadding(pad, pad, pad, pad)
-                ivGameIcon.scaleType = ImageView.ScaleType.FIT_CENTER
-            }
-
-            // Status Badge UI
-            tvGameBadge.text = item.badgeText
             when {
                 item.hasActiveGame -> {
-                    // Bright Warning / Amber Resume Badge
-                    tvGameBadge.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#B9E4E8"))
-                    tvGameBadge.setTextColor(Color.BLACK)
+                    tvGameBadge.visibility = View.VISIBLE
+                    tvGameBadge.text = "LANJUT"
+                    tvGameBadge.backgroundTintList = ColorStateList.valueOf(
+                        ContextCompat.getColor(ctx, R.color.accent_forest)
+                    )
+                    tvGameBadge.setTextColor(ContextCompat.getColor(ctx, R.color.surface))
                 }
-                item.isPlayable -> {
-                    // Accent Play Badge
-                    tvGameBadge.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#B9E4E8"))
-                    tvGameBadge.setTextColor(Color.BLACK)
+                item.isMultiplayer -> {
+                    tvGameBadge.visibility = View.VISIBLE
+                    tvGameBadge.text = "ONLINE"
+                    tvGameBadge.backgroundTintList = ColorStateList.valueOf(
+                        ContextCompat.getColor(ctx, R.color.accent_terracotta)
+                    )
+                    tvGameBadge.setTextColor(ContextCompat.getColor(ctx, R.color.surface))
                 }
                 else -> {
-                    // Gray Coming Soon Badge
-                    tvGameBadge.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#FFFFFF"))
-                    tvGameBadge.setTextColor(Color.parseColor("#000000"))
+                    tvGameBadge.visibility = View.GONE
                 }
             }
 
-            // Card Click
             rootCard.setOnClickListener {
                 item.onPlayClick.invoke()
             }
@@ -105,9 +79,9 @@ class DashboardGameAdapter : ListAdapter<DashboardGameItem, DashboardGameAdapter
 
         override fun areContentsTheSame(oldItem: DashboardGameItem, newItem: DashboardGameItem): Boolean =
             oldItem.title == newItem.title &&
-            oldItem.hasActiveGame == newItem.hasActiveGame &&
-            oldItem.badgeText == newItem.badgeText &&
-            oldItem.isPlayable == newItem.isPlayable
+                oldItem.bannerResId == newItem.bannerResId &&
+                oldItem.isMultiplayer == newItem.isMultiplayer &&
+                oldItem.hasActiveGame == newItem.hasActiveGame &&
+                oldItem.isPlayable == newItem.isPlayable
     }
 }
-

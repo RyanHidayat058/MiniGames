@@ -548,7 +548,7 @@ internal class Game24Board(context: Context, private val game: Game24) : ArcadeB
         val pillPop = popScale(bracketPopAt)
 
         // Prev button ◀
-        drawMiniButton(canvas, bracketPrevRect, "\u25C0", bracketBtnBg, 0xFFFFFFFF.toInt(), 32f)
+        drawMiniButton(canvas, bracketPrevRect, "\u25C0", bracketBtnBg, 0xFFF9F4EA.toInt(), 32f)
 
         // Center Pattern Pill (tappable)
         canvas.save()
@@ -563,11 +563,11 @@ internal class Game24Board(context: Context, private val game: Game24) : ArcadeB
         canvas.restore()
 
         // Next button ▶
-        drawMiniButton(canvas, bracketNextRect, "\u25B6", bracketBtnBg, 0xFFFFFFFF.toInt(), 32f)
+        drawMiniButton(canvas, bracketNextRect, "\u25B6", bracketBtnBg, 0xFFF9F4EA.toInt(), 32f)
 
         // Clear brackets button ✕
         val clearFill = if (hasBracket) clearActiveBg else 0xFF2A364F.toInt()
-        val clearTextCol = if (hasBracket) 0xFFFFFFFF.toInt() else 0x55B8C7E0
+        val clearTextCol = if (hasBracket) 0xFFF9F4EA.toInt() else 0x55B8C7E0
         drawMiniButton(canvas, bracketClearRect, "\u2715", clearFill, clearTextCol, 34f)
     }
 
@@ -597,7 +597,7 @@ internal class Game24Board(context: Context, private val game: Game24) : ArcadeB
         canvas.drawCircle(r.left + 20f, r.bottom - 20f, 5f, paint)
         canvas.drawCircle(r.right - 20f, r.bottom - 20f, 5f, paint)
 
-        drawTextCentered(canvas, "= 24", r.centerX(), r.centerY() + 24f, 66f, 0xFFFFFFFF.toInt())
+        drawTextCentered(canvas, "= 24", r.centerX(), r.centerY() + 24f, 66f, 0xFFF9F4EA.toInt())
         canvas.restore()
     }
 
@@ -669,7 +669,7 @@ internal class Game24Board(context: Context, private val game: Game24) : ArcadeB
 
         rect(canvas, r.left, r.top, r.right, r.bottom, 24f, bg)
 
-        strokePaint.color = if (hovered) 0xFFFFFFFF.toInt() else ColorUtils.setAlphaComponent(borderCol, if (highlighted) 245 else 160)
+        strokePaint.color = if (hovered) 0xFFF9F4EA.toInt() else ColorUtils.setAlphaComponent(borderCol, if (highlighted) 245 else 160)
         strokePaint.strokeWidth = if (hovered) 7f else if (highlighted) 6f else 4.5f
         strokePaint.pathEffect = if (hovered) null else dashEffect
         canvas.drawRoundRect(r.left + 3f, r.top + 3f, r.right - 3f, r.bottom - 3f, 22f, 22f, strokePaint)

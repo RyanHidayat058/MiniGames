@@ -208,7 +208,7 @@ class SokobanFragment : Fragment() {
 
         val hasNext = wonGame.stageNumber < SokobanStages.TOTAL_STAGES
         tvTitle.text = "STAGE ${wonGame.stageNumber} SELESAI!"
-        tvTitle.setTextColor(Color.BLACK)
+        tvTitle.setTextColor(0xFF231E1A.toInt())
         tvMessage.text = "Semua ${wonGame.boxes.size} peti berhasil didorong ke target dalam ${wonGame.moves} langkah!"
 
         if (hasNext) {
@@ -255,7 +255,7 @@ class SokobanFragment : Fragment() {
         val btnSecondary = dialog.findViewById<MaterialButton>(R.id.dialog_btn_secondary)
 
         tvTitle.text = "PANDUAN SOKOBAN"
-        tvTitle.setTextColor(Color.BLACK)
+        tvTitle.setTextColor(0xFF231E1A.toInt())
         tvMessage.text = buildString {
             append(guide.goal)
             append("\n\n")

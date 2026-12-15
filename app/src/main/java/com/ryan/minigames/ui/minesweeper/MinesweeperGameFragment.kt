@@ -105,9 +105,9 @@ class MinesweeperGameFragment : Fragment() {
             binding.tvDifficultyLabel.text = "${engine.difficulty.label.uppercase()} ▼"
 
             val badgeColor = when (engine.difficulty) {
-                MinesweeperDifficulty.EASY -> Color.parseColor("#B9E4E8")
-                MinesweeperDifficulty.MEDIUM -> Color.parseColor("#B9E4E8")
-                MinesweeperDifficulty.HARD -> Color.parseColor("#B9E4E8")
+                MinesweeperDifficulty.EASY -> Color.parseColor("#D9A64C")
+                MinesweeperDifficulty.MEDIUM -> Color.parseColor("#D9A64C")
+                MinesweeperDifficulty.HARD -> Color.parseColor("#D9A64C")
             }
             binding.cardDifficultyBadge.setCardBackgroundColor(badgeColor)
         }
@@ -117,11 +117,11 @@ class MinesweeperGameFragment : Fragment() {
             if (mode == MinesweeperInteractionMode.DIG) {
                 binding.btnToggleMode.text = "MODE GALI"
                 binding.btnToggleMode.setIconResource(R.drawable.ic_shovel)
-                binding.btnToggleMode.backgroundTintList = android.content.res.ColorStateList.valueOf(Color.parseColor("#B9E4E8"))
+                binding.btnToggleMode.backgroundTintList = android.content.res.ColorStateList.valueOf(Color.parseColor("#D9A64C"))
             } else {
                 binding.btnToggleMode.text = "MODE BENDERA"
                 binding.btnToggleMode.setIconResource(R.drawable.ic_flag)
-                binding.btnToggleMode.backgroundTintList = android.content.res.ColorStateList.valueOf(Color.parseColor("#B9E4E8"))
+                binding.btnToggleMode.backgroundTintList = android.content.res.ColorStateList.valueOf(Color.parseColor("#D9A64C"))
             }
         }
 
@@ -214,7 +214,7 @@ class MinesweeperGameFragment : Fragment() {
         val timeFormatted = String.format("%02d:%02d", minutes, seconds)
 
         tvTitle.text = "KAMU MENANG!"
-        tvTitle.setTextColor(Color.parseColor("#000000"))
+        tvTitle.setTextColor(Color.parseColor("#231E1A"))
         tvMessage.text = "Luar biasa! Seluruh area ranjau berhasil kamu bersihkan dengan selamat!\n\nWaktu Selesai: $timeFormatted\nStreak harianmu bertambah!"
 
         btnPrimary.text = "MAIN LAGI"
@@ -257,7 +257,7 @@ class MinesweeperGameFragment : Fragment() {
         val btnSecondary = dialog.findViewById<MaterialButton>(R.id.dialog_btn_secondary)
 
         tvTitle.text = "BOOOM! KENA RANJAU!"
-        tvTitle.setTextColor(Color.parseColor("#000000"))
+        tvTitle.setTextColor(Color.parseColor("#231E1A"))
         tvMessage.text = "Sayang sekali, kamu menginjak ranjau aktif! Jangan menyerah, coba lagi dengan lebih hati-hati!"
 
         btnPrimary.text = "COBA LAGI"

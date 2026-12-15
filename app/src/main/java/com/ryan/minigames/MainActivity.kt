@@ -19,13 +19,17 @@ import androidx.fragment.app.FragmentManager
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
 import com.google.firebase.firestore.ListenerRegistration
+import com.ryan.minigames.data.repository.MonopolyLobby
 import com.ryan.minigames.data.repository.TicTacToeLobby
 import com.ryan.minigames.databinding.ActivityMainBinding
 import com.ryan.minigames.ui.dashboard.DashboardFragment
 import com.ryan.minigames.ui.friends.FriendsFragment
+import com.ryan.minigames.ui.monopoly.MonopolyActivity
 import com.ryan.minigames.ui.profile.ProfileFragment
 import com.ryan.minigames.ui.profile.SettingsFragment
 import com.ryan.minigames.ui.tictactoe.TicTacToeActivity
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 
@@ -33,6 +37,7 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
     private var incomingInviteListener: ListenerRegistration? = null
+    private var monopolyInviteJob: Job? = null
     private var listeningInviteUserId: String? = null
     private var activeInviteDialog: Dialog? = null
     private val handledInviteIds = HashSet<String>()
@@ -136,6 +141,8 @@ class MainActivity : AppCompatActivity() {
         activeInviteDialog = null
         incomingInviteListener?.remove()
         incomingInviteListener = null
+        monopolyInviteJob?.cancel()
+        monopolyInviteJob = null
         listeningInviteUserId = null
     }
 
@@ -165,6 +172,14 @@ class MainActivity : AppCompatActivity() {
                     showIncomingInviteDialog(lobby)
                 }
             }
+            monopolyInviteJob?.cancel()
+            monopolyInviteJob = lifecycleScope.launch {
+                app.monopolyLobbyRepository.observeIncomingInvites(session.userId).collectLatest { invites ->
+                    val invite = invites.firstOrNull { "mono_${it.lobbyId}" !in handledInviteIds } ?: return@collectLatest
+                    if (activeInviteDialog?.isShowing == true) return@collectLatest
+                    showIncomingMonopolyInviteDialog(invite)
+                }
+            }
         }
     }
 
@@ -185,7 +200,7 @@ class MainActivity : AppCompatActivity() {
         val btnSecondary = dialog.findViewById<MaterialButton>(R.id.dialog_btn_secondary)
 
         tvTitle.text = "UNDANGAN TIC-TAC-TOE!"
-        tvTitle.setTextColor(Color.BLACK)
+        tvTitle.setTextColor(0xFF231E1A.toInt())
         tvMessage.text = "@${lobby.hostUsername} mengajakmu duel Tic-Tac-Toe online!\n\nKode Room: #${lobby.lobbyId}"
         btnPrimary.text = "TERIMA & MAIN"
         btnSecondary.text = "TOLAK"
@@ -202,6 +217,60 @@ class MainActivity : AppCompatActivity() {
             lifecycleScope.launch {
                 MiniGamesApplication.instance.authAndSocialRepository.declineLobby(lobby.lobbyId)
             }
+        }
+
+        activeInviteDialog = dialog
+        dialog.show()
+        val width = (resources.displayMetrics.widthPixels * 0.88).toInt().coerceIn(
+            (300 * resources.displayMetrics.density).toInt(),
+            (420 * resources.displayMetrics.density).toInt()
+        )
+        dialog.window?.setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT)
+    }
+
+    private fun showIncomingMonopolyInviteDialog(lobby: MonopolyLobby) {
+        if (isFinishing || isDestroyed) return
+        val key = "mono_${lobby.lobbyId}"
+        if (key in handledInviteIds) return
+        handledInviteIds.add(key)
+
+        activeInviteDialog?.dismiss()
+        val dialog = Dialog(this)
+        dialog.setContentView(R.layout.dialog_game_result)
+        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        dialog.setCancelable(true)
+
+        val tvTitle = dialog.findViewById<TextView>(R.id.dialog_title)
+        val tvMessage = dialog.findViewById<TextView>(R.id.dialog_message)
+        val btnPrimary = dialog.findViewById<MaterialButton>(R.id.dialog_btn_primary)
+        val btnSecondary = dialog.findViewById<MaterialButton>(R.id.dialog_btn_secondary)
+
+        tvTitle.text = "UNDANGAN MONOPOLI!"
+        tvTitle.setTextColor(0xFF231E1A.toInt())
+        tvMessage.text = "@${lobby.hostUsername} mengundangmu bermain Monopoli Nusantara!\nKode Room: ${lobby.roomCode} (${lobby.slots.size}/4 pemain)"
+        btnPrimary.text = "GABUNG SEKARANG"
+        btnSecondary.text = "NANTI"
+        btnSecondary.visibility = View.VISIBLE
+
+        btnPrimary.setOnClickListener {
+            dialog.dismiss()
+            activeInviteDialog = null
+            lifecycleScope.launch {
+                val (res, joined) = MiniGamesApplication.instance.monopolyLobbyRepository.joinLobbyByCode(lobby.roomCode)
+                if (res is com.ryan.minigames.data.repository.OperationResult.Success && joined != null) {
+                    MonopolyActivity.startOnline(this@MainActivity, joined.lobbyId, isHost = false)
+                } else {
+                    android.widget.Toast.makeText(
+                        this@MainActivity,
+                        (res as? com.ryan.minigames.data.repository.OperationResult.Error)?.message ?: "Gagal gabung room",
+                        android.widget.Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
+        }
+        btnSecondary.setOnClickListener {
+            dialog.dismiss()
+            activeInviteDialog = null
         }
 
         activeInviteDialog = dialog

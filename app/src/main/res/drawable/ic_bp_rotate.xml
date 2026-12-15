@@ -5,7 +5,7 @@
     android:viewportHeight="24">
     <!-- Bold Circular Rotate Arrow -->
     <path
-        android:fillColor="#000000"
+        android:fillColor="#231E1A"
         android:pathData="M15.55,5.55L11,1v3.07C7.06,4.56 4,7.92 4,12c0,4.42 3.58,8 8,8s8,-3.58 8,-8h-2.5c0,3.04 -2.46,5.5 -5.5,5.5S6.5,15.04 6.5,12c0,-2.76 2.03,-5.05 4.5,-5.43V10l4.55,-4.45z" />
 </vector>
 

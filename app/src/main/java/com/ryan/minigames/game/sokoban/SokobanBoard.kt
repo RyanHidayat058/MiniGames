@@ -305,7 +305,7 @@ internal class SokobanBoard(
                 canvas.drawCircle(headX + dir * headR * 0.08f, headY - headR * 0.08f, headR * 0.82f, paint)
                 paint.color = coreHighlight
                 canvas.drawCircle(headX + dir * headR * 0.24f, headY - headR * 0.30f, headR * 0.32f, paint)
-                paint.color = 0xFFFFFFFF.toInt()
+                paint.color = 0xFFF9F4EA.toInt()
                 canvas.drawCircle(headX + dir * headR * 0.44f, headY - headR * 0.04f, headR * 0.22f, paint)
                 paint.color = 0xFF101820.toInt()
                 canvas.drawCircle(headX + dir * headR * 0.50f, headY - headR * 0.04f, headR * 0.10f, paint)
@@ -338,7 +338,7 @@ internal class SokobanBoard(
                 for (side in -1..1 step 2) {
                     val ex = cx + side * headR * 0.32f
                     val ey = headY + headR * 0.02f
-                    paint.color = 0xFFFFFFFF.toInt()
+                    paint.color = 0xFFF9F4EA.toInt()
                     canvas.drawCircle(ex, ey, headR * 0.21f, paint)
                     paint.color = 0xFF101820.toInt()
                     canvas.drawCircle(ex, ey + headR * 0.05f, headR * 0.10f, paint)

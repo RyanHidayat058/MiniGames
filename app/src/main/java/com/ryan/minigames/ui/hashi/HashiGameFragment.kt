@@ -154,7 +154,7 @@ class HashiGameFragment : Fragment() {
         val btnSecondary = dialog.findViewById<MaterialButton>(R.id.dialog_btn_secondary)
 
         tvTitle.text = "STAGE $stageNum SELESAI!"
-        tvTitle.setTextColor(Color.BLACK)
+        tvTitle.setTextColor(0xFF231E1A.toInt())
         tvMessage.text =
             "Semua ${viewModel.engine.level.islands.size} pulau (${viewModel.engine.difficulty.displayName}) terhubung sempurna!\n\nStreak harianmu bertambah!"
 

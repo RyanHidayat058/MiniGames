@@ -123,7 +123,7 @@ class BeadSortStageSelectFragment : Fragment() {
         val btnSecondary = dialog.findViewById<MaterialButton>(R.id.dialog_btn_secondary)
 
         tvTitle.text = "Stage $stage Belum Selesai"
-        tvTitle.setTextColor(Color.BLACK)
+        tvTitle.setTextColor(0xFF231E1A.toInt())
         tvMessage.text = "Kamu memiliki progress tersimpan di Stage $stage. Ingin melanjutkan atau mulai dari awal?"
 
         btnPrimary.text = "LANJUT STAGE"

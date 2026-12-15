@@ -89,10 +89,9 @@ class BlockBlastGameFragment : Fragment() {
 
             val density = resources.displayMetrics.density
             val cellSize = binding.boardView.calculateCellSize().takeIf { it > 0 } ?: (42f * density)
-            // Offset so the piece sits naturally right above user's finger (not blocked by thumb)
-            val fingerOffset = 24f * density
+            // Center the dragged piece right on the user's finger (horizontal & vertical center)
             val pieceScreenX = event.rawX - (piece.width * cellSize) / 2f
-            val pieceScreenY = event.rawY - (piece.height * cellSize) - fingerOffset
+            val pieceScreenY = event.rawY - (piece.height * cellSize) / 2f
 
             when (event.action) {
                 MotionEvent.ACTION_DOWN -> {
@@ -268,7 +267,7 @@ class BlockBlastGameFragment : Fragment() {
         val btnSecondary = dialog.findViewById<MaterialButton>(R.id.dialog_btn_secondary)
 
         tvTitle.text = "PERMAINAN BERAKHIR"
-        tvTitle.setTextColor(Color.parseColor("#000000"))
+        tvTitle.setTextColor(Color.parseColor("#231E1A"))
         tvMessage.text = "Tidak ada balok lagi yang bisa muat di papan!\n\nSkor Akhir: $finalScore\nSkor Terbaik: ${viewModel.bestScore.value ?: finalScore}"
 
         btnPrimary.text = "MAIN LAGI"

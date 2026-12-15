@@ -153,7 +153,7 @@ internal class QueensBoard(
             val tapped = pulse(now - stamps[i], 0.24f)
             val blocked = pulse(now - blockedStamps[i], 0.30f)
             val baseColor = colors[game.regions[i] % colors.size]
-            var finalColor = ColorUtils.blendARGB(baseColor, 0xFFFFFFFF.toInt(), (wave * 0.48f + tapped * 0.22f).coerceIn(0f, 1f))
+            var finalColor = ColorUtils.blendARGB(baseColor, 0xFFF9F4EA.toInt(), (wave * 0.48f + tapped * 0.22f).coerceIn(0f, 1f))
             if (blocked > 0.01f) {
                 finalColor = ColorUtils.blendARGB(finalColor, clashRed, blocked * 0.42f)
             }

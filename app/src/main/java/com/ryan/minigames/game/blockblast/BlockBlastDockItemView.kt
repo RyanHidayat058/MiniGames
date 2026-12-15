@@ -53,12 +53,12 @@ class BlockBlastDockItemView @JvmOverloads constructor(
     private val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = 3f
-        color = Color.BLACK
+        color = 0xFF231E1A.toInt()
     }
 
     private val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
-        color = Color.parseColor("#FFFFFF")
+        color = Color.parseColor("#F9F4EA")
     }
 
     private val selectedBgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -69,7 +69,7 @@ class BlockBlastDockItemView @JvmOverloads constructor(
     private val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = 4f
-        color = Color.BLACK
+        color = 0xFF231E1A.toInt()
     }
 
     private val cornerRadius = 12f
@@ -82,9 +82,9 @@ class BlockBlastDockItemView @JvmOverloads constructor(
         val h = height.toFloat()
         if (w <= 0 || h <= 0) return
 
-        borderPaint.color = Color.BLACK
-        bgPaint.color = Color.WHITE
-        strokePaint.color = Color.BLACK
+        borderPaint.color = 0xFF231E1A.toInt()
+        bgPaint.color = 0xFFF9F4EA.toInt()
+        strokePaint.color = 0xFF231E1A.toInt()
 
         // 1. Draw Dock Slot Background (Card)
         val bgRect = RectF(2f, 2f, w - 2f, h - 2f)

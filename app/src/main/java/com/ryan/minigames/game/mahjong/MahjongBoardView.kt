@@ -111,7 +111,7 @@ class MahjongBoardView @JvmOverloads constructor(
         val colors = intArrayOf(
             Color.rgb(255, 224, 96),
             Color.rgb(92, 232, 168),
-            Color.WHITE,
+            0xFFF9F4EA.toInt(),
             sym.ink
         )
         val centers = listOf(Pair(r1.centerX(), r1.centerY()), Pair(r2.centerX(), r2.centerY()))

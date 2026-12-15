@@ -8,13 +8,14 @@ import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
 import android.view.animation.DecelerateInterpolator
+import com.ryan.minigames.audio.HasCustomTouchSound
 import kotlin.math.roundToInt
 
 class UnblockMeBoardView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0
-) : View(context, attrs, defStyleAttr) {
+) : View(context, attrs, defStyleAttr), HasCustomTouchSound {
 
     private var drawnBoardVersion = -1
 
@@ -57,7 +58,7 @@ class UnblockMeBoardView @JvmOverloads constructor(
     }
     private val exitPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
-        color = Color.BLACK
+        color = 0xFF231E1A.toInt()
     }
     private val woodTones = intArrayOf(0xFFF6C96A.toInt(), 0xFFF4BE57.toInt(), 0xFFFAD788.toInt())
     private val grainPath = Path()
@@ -100,11 +101,11 @@ class UnblockMeBoardView @JvmOverloads constructor(
         val h = height.toFloat()
         if (w <= 0 || h <= 0) return
 
-        val outlineColor = Color.BLACK
+        val outlineColor = 0xFF231E1A.toInt()
 
         borderPaint.color = outlineColor
         blockStrokePaint.color = outlineColor
-        shadowPaint.color = Color.BLACK
+        shadowPaint.color = 0xFF231E1A.toInt()
 
         bgPaint.color = Color.rgb(160, 101, 47)
         gridCellPaint.color = Color.rgb(188, 130, 70)

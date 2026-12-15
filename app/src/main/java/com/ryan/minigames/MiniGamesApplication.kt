@@ -9,6 +9,7 @@ import com.ryan.minigames.data.database.MiniGamesDatabase
 import com.ryan.minigames.data.preferences.GamePreferences
 import com.ryan.minigames.data.repository.AuthAndSocialRepository
 import com.ryan.minigames.data.repository.BlockPuzzleRepository
+import com.ryan.minigames.data.repository.MonopolyLobbyRepository
 import com.ryan.minigames.data.repository.SudokuRepository
 import com.ryan.minigames.data.repository.WordleRepository
 import com.ryan.minigames.game.wordle.DictionaryManager
@@ -31,6 +32,7 @@ class MiniGamesApplication : Application() {
     val preferences by lazy { GamePreferences(this) }
     val dictionaryManager by lazy { DictionaryManager(this) }
     val authAndSocialRepository by lazy { AuthAndSocialRepository(this, preferences, database) }
+    val monopolyLobbyRepository by lazy { MonopolyLobbyRepository(preferences) }
     val soundManager by lazy { SoundManager(this) }
 
     val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -45,6 +47,17 @@ class MiniGamesApplication : Application() {
         NotificationHelper.ensureChatPollAlarm(this)
 
         androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_NO)
+
+        // Instant zero-lag background sync to Firestore whenever any game round finishes
+        preferences.gameResults.onRoundRecorded = {
+            applicationScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                authAndSocialRepository.syncFullStatsToCloud()
+            }
+        }
+        // Initial background sync once on startup so existing local stats appear on friends' profiles
+        applicationScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            authAndSocialRepository.syncFullStatsToCloud()
+        }
 
         registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
             override fun onActivityStarted(activity: Activity) {

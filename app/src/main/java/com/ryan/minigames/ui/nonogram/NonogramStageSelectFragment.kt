@@ -124,7 +124,7 @@ class NonogramStageSelectFragment : Fragment() {
         val btnSecondary = dialog.findViewById<MaterialButton>(R.id.dialog_btn_secondary)
 
         tvTitle.text = "STAGE $stage TERSIMPAN"
-        tvTitle.setTextColor(Color.BLACK)
+        tvTitle.setTextColor(0xFF231E1A.toInt())
         tvMessage.text = "Kamu memiliki progres di Stage $stage. Ingin melanjutkan atau mulai ulang dari awal?"
         btnPrimary.text = "LANJUTKAN"
         btnSecondary.text = "ULANG BARU"
@@ -161,7 +161,7 @@ class NonogramStageSelectFragment : Fragment() {
         val btnSecondary = dialog.findViewById<MaterialButton>(R.id.dialog_btn_secondary)
 
         tvTitle.text = "PANDUAN NONOGRAM"
-        tvTitle.setTextColor(Color.BLACK)
+        tvTitle.setTextColor(0xFF231E1A.toInt())
         tvMessage.text = buildString {
             append(guide.goal)
             append("\n\n")

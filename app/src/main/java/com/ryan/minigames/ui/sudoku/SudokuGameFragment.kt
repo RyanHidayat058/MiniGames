@@ -238,8 +238,8 @@ class SudokuGameFragment : Fragment() {
 
     private fun updatePencilButtonUI(isPencilMode: Boolean) {
         if (isPencilMode) {
-            binding.btnPencil.backgroundTintList = android.content.res.ColorStateList.valueOf(android.graphics.Color.parseColor("#B9E4E8"))
-            binding.btnPencil.iconTint = android.content.res.ColorStateList.valueOf(android.graphics.Color.BLACK)
+            binding.btnPencil.backgroundTintList = android.content.res.ColorStateList.valueOf(android.graphics.Color.parseColor("#D9A64C"))
+            binding.btnPencil.iconTint = android.content.res.ColorStateList.valueOf(0xFF231E1A.toInt())
         } else {
             binding.btnPencil.backgroundTintList = android.content.res.ColorStateList.valueOf(android.graphics.Color.TRANSPARENT)
             binding.btnPencil.iconTint = ContextCompat.getColorStateList(requireContext(), R.color.text_primary)

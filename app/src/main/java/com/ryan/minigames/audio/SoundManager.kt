@@ -308,6 +308,57 @@ class SoundManager(private val context: Context) {
     fun playMjBlocked() = playRes(R.raw.sfx_mj_blocked, rate = 1.0f, gain = 0.80f)
     fun playMjWrong() = playRes(R.raw.sfx_mj_wrong, rate = 1.0f, gain = 0.95f)
     fun playMjMatch() = playRes(R.raw.sfx_mj_match, rate = 1.0f, gain = 1.0f)
+
+    // Monopoli Nusantara SFX
+    fun playMonopolyDice() = playRes(R.raw.sfx_mono_dice, rate = 1.0f, gain = 0.92f)
+    fun playMonopolyStep(stepIndex: Int = 0) {
+        val rate = 0.95f + (stepIndex % 6) * 0.03f
+        playRes(R.raw.sfx_mono_step, rate = rate, gain = 0.72f)
+    }
+    fun playMonopolyBuy() = playRes(R.raw.sfx_mono_buy, rate = 1.0f, gain = 0.95f)
+    fun playMonopolyRent() = playRes(R.raw.sfx_mono_rent, rate = 1.0f, gain = 0.90f)
+    fun playMonopolyBuild() = playRes(R.raw.sfx_mono_build, rate = 1.0f, gain = 0.92f)
+    fun playMonopolyCard() = playRes(R.raw.sfx_mono_card, rate = 1.0f, gain = 0.90f)
+    fun playMonopolyJail() = playRes(R.raw.sfx_mono_jail, rate = 1.0f, gain = 0.95f)
+    fun playMonopolyBankrupt() = playRes(R.raw.sfx_mono_bankrupt, rate = 1.0f, gain = 0.98f)
+    fun playMonopolyWin() = playRes(R.raw.sfx_mono_win, rate = 1.0f, gain = 1.0f)
+
+    // Tower of Hanoi SFX
+    fun playHanoiMove(discIndex: Int = 2) {
+        val rate = (1.22f - discIndex.coerceIn(0, 5) * 0.08f).coerceIn(0.82f, 1.25f)
+        playRes(R.raw.sfx_hanoi_move, rate = rate, gain = 0.90f)
+    }
+    fun playHanoiInvalid() = playRes(R.raw.sfx_hanoi_invalid, rate = 1.0f, gain = 0.85f)
+    fun playHanoiWin() = playRes(R.raw.sfx_hanoi_win, rate = 1.0f, gain = 1.0f)
+
+    // Unblock Me SFX
+    fun playUnblockSlide(isTargetBlock: Boolean = false) =
+        playRes(R.raw.sfx_unblock_slide, rate = if (isTargetBlock) 1.12f else 1.0f, gain = 0.88f)
+    fun playUnblockWin() = playRes(R.raw.sfx_unblock_win, rate = 1.0f, gain = 1.0f)
+
+    // Wordle SFX
+    fun playWordleKey(isDelete: Boolean = false) =
+        playRes(R.raw.sfx_wordle_key, rate = if (isDelete) 0.84f else 1.06f, gain = 0.78f)
+    fun playWordleError() = playRes(R.raw.sfx_wordle_error, rate = 1.0f, gain = 0.90f)
+    fun playWordleFlip(matchType: Int) {
+        // 0 = absent, 1 = present, 2 = correct
+        val rate = when (matchType) {
+            2 -> 1.24f
+            1 -> 1.02f
+            else -> 0.80f
+        }
+        playRes(R.raw.sfx_wordle_flip, rate = rate, gain = 0.86f)
+    }
+    fun playWordleWin() = playRes(R.raw.sfx_wordle_win, rate = 1.0f, gain = 1.0f)
+    fun playWordleLose() = playRes(R.raw.sfx_wordle_lose, rate = 1.0f, gain = 0.92f)
+
+    // Sand Bus SFX
+    fun playSandBusTap() = playRes(R.raw.sfx_sb_tap, rate = 1.0f, gain = 0.88f)
+    fun playSandBusBump() = playRes(R.raw.sfx_sb_bump, rate = 1.0f, gain = 0.90f)
+    fun playSandBusSuction() = playRes(R.raw.sfx_sb_suction, rate = 1.0f, gain = 0.55f)
+    fun playSandBusFull() = playRes(R.raw.sfx_sb_full, rate = 1.0f, gain = 0.95f)
+    fun playSandBusLose() = playRes(R.raw.sfx_sb_lose, rate = 1.0f, gain = 0.92f)
+    fun playSandBusWin() = playRes(R.raw.sfx_sb_win, rate = 1.0f, gain = 1.0f)
     fun playMjWin() = playRes(R.raw.sfx_mj_win, rate = 1.0f, gain = 1.0f)
 
     fun playMoShoot() = playRes(R.raw.sfx_mo_shoot, rate = 1.0f, gain = 0.84f)

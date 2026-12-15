@@ -66,8 +66,8 @@ suspend fun loadGameStatsReport(app: MiniGamesApplication): FullGameStatsReport 
 
     val difficulties = listOf("EASY", "MEDIUM", "HARD")
     for (game in listOf(TrackedGame.KILLER, TrackedGame.MINES, TrackedGame.HASHI)) {
-        val recorded = local[game].orEmpty()
-        local[game] = difficulties.associateWith { difficulty ->
+        val recorded = local[game].orEmpty().toMutableMap()
+        for (difficulty in difficulties) {
             val fresh = recorded[difficulty] ?: RoundTotals()
             val wins = when (game) {
                 TrackedGame.KILLER -> prefs.getKillerSudokuWins(difficulty).first()
@@ -80,12 +80,14 @@ suspend fun loadGameStatsReport(app: MiniGamesApplication): FullGameStatsReport 
                 else -> null
             }
             val time = fresh.metrics[RoundMetric.SECONDS] ?: MetricTotals(0, 0, null)
-            fresh.copy(
+            recorded[difficulty] = fresh.copy(
                 outcomes = fresh.outcomes + (RoundOutcome.WON to maxOf(wins, fresh.count(RoundOutcome.WON))),
                 metrics = if (best == null) fresh.metrics else fresh.metrics +
                     (RoundMetric.SECONDS to time.copy(fastestWin = minOf(best, time.fastestWin ?: best)))
             )
         }
+        // Preserve any extra modes recorded (e.g., EXTREME / Boss stages in Hashi)
+        local[game] = recorded
     }
 
     val sections = TrackedGame.entries.map { game ->
@@ -99,9 +101,34 @@ suspend fun loadGameStatsReport(app: MiniGamesApplication): FullGameStatsReport 
             )
             TrackedGame.BLOCK_BLAST -> listOf(StatRow("Skor tertinggi",
                 maxOf(prefs.blockBlastBestScore.first(), aggregate.metrics[RoundMetric.SCORE]?.maximum?.toInt() ?: 0).toString()))
-            TrackedGame.SAND -> listOf(StatRow("Level tersimpan", prefs.sandSortLevel.first().toString()))
-            TrackedGame.FLOW -> listOf(StatRow("Level tersimpan", prefs.flowFreeLevel.first().toString()))
-            TrackedGame.UNBLOCK -> listOf(StatRow("Level tersimpan", prefs.unblockMeLevel.first().toString()))
+            TrackedGame.BEAD_SORT -> listOf(StatRow("Stage selesai", "${prefs.beadSortCompletedStages.first().size} / 100"))
+            TrackedGame.SAND -> listOf(StatRow("Stage selesai", "${prefs.sandSortCompletedStages.first().size} / 100"))
+            TrackedGame.FLOW -> listOf(StatRow("Stage selesai", "${prefs.flowFreeCompletedStages.first().size} / 100"))
+            TrackedGame.HASHI -> listOf(StatRow("Stage selesai", "${prefs.hashiCompletedStages.first().size} / 100"))
+            TrackedGame.MAHJONG -> listOf(StatRow("Stage selesai", "${prefs.mahjongCompletedStages.first().size} / 100"))
+            TrackedGame.MARBLE_ORBIT -> listOf(StatRow("Stage selesai", "${prefs.marbleCompletedStages.first().size} / 100"))
+            TrackedGame.NONOGRAM -> listOf(StatRow("Stage selesai", "${prefs.nonogramCompletedStages.first().size} / 100"))
+            TrackedGame.CIRCUIT_ROTATE -> listOf(StatRow("Stage selesai", "${prefs.circuitCompletedStages.first().size} / 100"))
+            TrackedGame.QUEENS -> listOf(StatRow("Stage selesai", "${prefs.queensCompletedStages.first().size} / 100"))
+            TrackedGame.SHIKAKU -> listOf(StatRow("Stage selesai", "${prefs.shikakuCompletedStages.first().size} / 100"))
+            TrackedGame.SOKOBAN -> listOf(StatRow("Stage selesai", "${prefs.sokobanCompletedStages.first().size} / 100"))
+            TrackedGame.GAME_24 -> listOf(StatRow("Stage selesai", "${prefs.game24CompletedStages.first().size} / 100"))
+            TrackedGame.SNAKE -> listOf(
+                StatRow("Stage Tembus selesai", "${prefs.snakeCompletedStages(wraps = true).first().size} / 100"),
+                StatRow("Stage Nabrak selesai", "${prefs.snakeCompletedStages(wraps = false).first().size} / 100")
+            )
+            TrackedGame.UNBLOCK -> listOf(StatRow("Stage selesai", "${prefs.unblockMeCompletedStages.first().size} / 100"))
+            TrackedGame.SAND_BUS -> {
+                val allCompleted = prefs.sandBusCompletedStages.first()
+                val regularDone = allCompleted.count { it in 1..100 }
+                val specialDone = com.ryan.minigames.game.sandbus.SandBusStages.SPECIAL_STAGE_IDS.count { it in allCompleted }
+                listOf(
+                    StatRow("Stage selesai", "$regularDone / 100"),
+                    StatRow("Special Stage selesai", "$specialDone / ${com.ryan.minigames.game.sandbus.SandBusStages.SPECIAL_STAGE_IDS.size}"),
+                    StatRow("Pemakaian slot tambahan", "${prefs.sandBusExtraSlotStages.first().size} stage"),
+                    StatRow("Pemakaian booster", "${prefs.sandBusBoosterStages.first().size} stage")
+                )
+            }
             else -> emptyList()
         }
         val rows = listOf(StatRow("Ronde tercatat", aggregate.played.toString())) +
@@ -119,8 +146,12 @@ private fun outcome(status: String) = when (status) {
 }
 
 private val difficultyNames = linkedMapOf(
-    "EASY" to "Mudah", "MEDIUM" to "Sedang", "HARD" to "Sulit",
-    "EXPERT" to "Pakar", "MASTER" to "Master", "EXTREME" to "Ekstrem"
+    "EASY" to "Mudah", "Mudah" to "Mudah",
+    "MEDIUM" to "Sedang", "Sedang" to "Sedang",
+    "HARD" to "Sulit", "Sulit" to "Sulit",
+    "EXPERT" to "Pakar", "MASTER" to "Master",
+    "EXTREME" to "Ekstrem", "Ekstrem" to "Ekstrem",
+    "BOSS" to "Boss", "Boss" to "Boss"
 )
 
 private fun difficultyLabel(mode: String) = difficultyNames[mode] ?: mode
@@ -153,7 +184,8 @@ private fun statRows(game: TrackedGame, stats: RoundTotals): List<StatRow> = bui
         val wins = stats.count(RoundOutcome.WON)
         add(StatRow("Menang", wins.toString()))
         if (game in setOf(TrackedGame.WORDLE, TrackedGame.SUDOKU, TrackedGame.KILLER, TrackedGame.MINES,
-                TrackedGame.TIC_TAC_TOE, TrackedGame.SNAKE, TrackedGame.MARBLE_ORBIT, TrackedGame.MEMORY_GRID)) {
+                TrackedGame.TIC_TAC_TOE, TrackedGame.MONOPOLY, TrackedGame.SNAKE, TrackedGame.MARBLE_ORBIT, TrackedGame.MEMORY_GRID,
+                TrackedGame.SAND_BUS)) {
             add(StatRow("Kalah", stats.count(RoundOutcome.LOST).toString()))
         }
         if (game == TrackedGame.TIC_TAC_TOE) add(StatRow("Seri", stats.count(RoundOutcome.DRAW).toString()))
@@ -219,3 +251,83 @@ private fun statRows(game: TrackedGame, stats: RoundTotals): List<StatRow> = bui
 private fun formatDuration(seconds: Long): String =
     if (seconds < 3600) "%02d:%02d".format(seconds / 60, seconds % 60)
     else "%d:%02d:%02d".format(seconds / 3600, (seconds / 60) % 60, seconds % 60)
+
+fun serializeFullStatsReport(report: FullGameStatsReport): String {
+    val root = org.json.JSONObject()
+    val sectionsArr = org.json.JSONArray()
+    for (sec in report.sections) {
+        val secObj = org.json.JSONObject()
+        secObj.put("g", sec.game.name)
+        secObj.put("c", sec.completed)
+        val rowsArr = org.json.JSONArray()
+        for (r in sec.rows) {
+            rowsArr.put(org.json.JSONObject().put("l", r.label).put("v", r.value))
+        }
+        secObj.put("r", rowsArr)
+        if (sec.groups.isNotEmpty()) {
+            val groupsArr = org.json.JSONArray()
+            for (gr in sec.groups) {
+                val gObj = org.json.JSONObject().put("n", gr.name)
+                val gRows = org.json.JSONArray()
+                for (r in gr.rows) {
+                    gRows.put(org.json.JSONObject().put("l", r.label).put("v", r.value))
+                }
+                gObj.put("r", gRows)
+                groupsArr.put(gObj)
+            }
+            secObj.put("gr", groupsArr)
+        }
+        sectionsArr.put(secObj)
+    }
+    root.put("sections", sectionsArr)
+    return root.toString()
+}
+
+fun deserializeFullStatsReport(
+    json: String,
+    username: String,
+    displayName: String,
+    streakDays: Int,
+    isStreakActiveToday: Boolean
+): FullGameStatsReport? {
+    if (json.isBlank()) return null
+    return try {
+        val root = org.json.JSONObject(json)
+        val sectionsArr = root.optJSONArray("sections") ?: return null
+        val sections = mutableListOf<GameStatsSection>()
+        for (i in 0 until sectionsArr.length()) {
+            val secObj = sectionsArr.getJSONObject(i)
+            val gameName = secObj.optString("g")
+            val game = runCatching { TrackedGame.valueOf(gameName) }.getOrNull() ?: continue
+            val completed = secObj.optInt("c", 0)
+            val rows = mutableListOf<StatRow>()
+            val rowsArr = secObj.optJSONArray("r")
+            if (rowsArr != null) {
+                for (j in 0 until rowsArr.length()) {
+                    val rObj = rowsArr.getJSONObject(j)
+                    rows.add(StatRow(rObj.optString("l"), rObj.optString("v")))
+                }
+            }
+            val groups = mutableListOf<GameStatsGroup>()
+            val groupsArr = secObj.optJSONArray("gr")
+            if (groupsArr != null) {
+                for (k in 0 until groupsArr.length()) {
+                    val gObj = groupsArr.getJSONObject(k)
+                    val gRows = mutableListOf<StatRow>()
+                    val grArr = gObj.optJSONArray("r")
+                    if (grArr != null) {
+                        for (m in 0 until grArr.length()) {
+                            val rObj = grArr.getJSONObject(m)
+                            gRows.add(StatRow(rObj.optString("l"), rObj.optString("v")))
+                        }
+                    }
+                    groups.add(GameStatsGroup(gObj.optString("n"), gRows))
+                }
+            }
+            sections.add(GameStatsSection(game, completed, rows, groups))
+        }
+        FullGameStatsReport(username, displayName, streakDays, isStreakActiveToday, sections)
+    } catch (_: Exception) {
+        null
+    }
+}

@@ -37,6 +37,7 @@ import com.ryan.minigames.ui.wordle.WordleGameFragment
 import com.ryan.minigames.ui.wordle.WordleStatsFragment
 import com.ryan.minigames.ui.blockblast.BlockBlastGameFragment
 import com.ryan.minigames.ui.sandsort.SandSortGameFragment
+import com.ryan.minigames.ui.monopoly.MonopolyActivity
 import com.ryan.minigames.ui.tictactoe.TicTacToeActivity
 import com.ryan.minigames.ui.auth.AuthActivity
 import android.content.Intent
@@ -54,6 +55,7 @@ class DashboardFragment : Fragment() {
     }
 
     private lateinit var gameAdapter: DashboardGameAdapter
+    private var showMultiplayerTab = false
 
     private var activeWordleState: WordleGameEntity? = null
     private var activeSudokuState: SudokuGameEntity? = null
@@ -82,6 +84,7 @@ class DashboardFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         setupRecyclerView()
+        setupModeTabs()
         setupStreakBanner()
         observeData()
         updateGameList()
@@ -110,10 +113,49 @@ class DashboardFragment : Fragment() {
 
     private fun setupRecyclerView() {
         gameAdapter = DashboardGameAdapter()
+        val spanCount = if (resources.configuration.smallestScreenWidthDp >= 600) 3 else 2
         binding.rvGamesGrid.apply {
-            layoutManager = GridLayoutManager(requireContext(), 3)
+            layoutManager = GridLayoutManager(requireContext(), spanCount)
             adapter = gameAdapter
             setHasFixedSize(true)
+        }
+    }
+
+    private fun setupModeTabs() {
+        binding.tabSolo.setOnClickListener {
+            if (showMultiplayerTab) {
+                showMultiplayerTab = false
+                updateTabVisuals()
+                updateGameList()
+                binding.rvGamesGrid.scrollToPosition(0)
+            }
+        }
+        binding.tabMultiplayer.setOnClickListener {
+            if (!showMultiplayerTab) {
+                showMultiplayerTab = true
+                updateTabVisuals()
+                updateGameList()
+                binding.rvGamesGrid.scrollToPosition(0)
+            }
+        }
+        updateTabVisuals()
+    }
+
+    private fun updateTabVisuals() {
+        val ctx = requireContext()
+        val activeText = ContextCompat.getColor(ctx, R.color.surface)
+        val inactiveText = ContextCompat.getColor(ctx, R.color.text_primary)
+
+        if (showMultiplayerTab) {
+            binding.tabSolo.background = null
+            binding.tabSolo.setTextColor(inactiveText)
+            binding.tabMultiplayer.setBackgroundResource(R.drawable.bg_editorial_tab_active)
+            binding.tabMultiplayer.setTextColor(activeText)
+        } else {
+            binding.tabSolo.setBackgroundResource(R.drawable.bg_editorial_tab_active)
+            binding.tabSolo.setTextColor(activeText)
+            binding.tabMultiplayer.background = null
+            binding.tabMultiplayer.setTextColor(inactiveText)
         }
     }
 
@@ -172,7 +214,11 @@ class DashboardFragment : Fragment() {
     private fun observeData() {
         viewModel.streakInfo.observe(viewLifecycleOwner) { streak ->
             binding.tvStreakCount.text = "${streak.count} HARI"
-            val flameColor = if (streak.isActiveToday) Color.rgb(223, 84, 22) else Color.rgb(109, 123, 129)
+            val flameColor = if (streak.isActiveToday) {
+                ContextCompat.getColor(requireContext(), R.color.accent_terracotta)
+            } else {
+                ContextCompat.getColor(requireContext(), R.color.text_secondary)
+            }
             binding.ivStreakFlame.imageTintList = ColorStateList.valueOf(flameColor)
             binding.layoutStreakFlame.contentDescription = when {
                 streak.recoveryCount > 0 -> "Streak padam, pemulihan ${streak.recoveryCount} hari"
@@ -208,11 +254,8 @@ class DashboardFragment : Fragment() {
             DashboardGameItem(
                 id = "bead_sort",
                 title = "Bead Sort",
-                iconResId = R.drawable.dashboard_game_bead_sort,
-                accentColor = Color.parseColor("#B9E4E8"),
-                isPlayable = true,
+                bannerResId = R.drawable.banner_bead_sort,
                 hasActiveGame = hasActiveBeadSort,
-                badgeText = if (hasActiveBeadSort) getString(R.string.btn_resume).uppercase() else getString(R.string.btn_play).uppercase(),
                 onPlayClick = {
                     val prefs = (requireActivity().application as MiniGamesApplication).preferences
                     viewLifecycleOwner.lifecycleScope.launch {
@@ -221,7 +264,7 @@ class DashboardFragment : Fragment() {
                         hasActiveBeadSort = hasSaved
                         if (hasSaved) {
                             showBeadSortResumeDialog(
-                                title = "Circuit Rotate",
+                                title = "Bead Sort",
                                 onResume = {
                                     navigateTo(com.ryan.minigames.ui.beadsort.BeadSortGameFragment.newInstance(continueExisting = true))
                                 },
@@ -233,34 +276,26 @@ class DashboardFragment : Fragment() {
                             navigateTo(com.ryan.minigames.ui.beadsort.BeadSortStageSelectFragment.newInstance())
                         }
                     }
-                },
-                onStatsClick = null
+                }
             ),
 
             // 1. Block Blast
             DashboardGameItem(
                 id = "block_blast",
                 title = "Block Blast",
-                iconResId = R.drawable.dashboard_game_block_blast,
-                accentColor = Color.parseColor("#B9E4E8"), // Cyan
-                isPlayable = true,
+                bannerResId = R.drawable.banner_block_blast,
                 hasActiveGame = hasActiveBlockBlast,
-                badgeText = if (hasActiveBlockBlast) getString(R.string.btn_resume).uppercase() else getString(R.string.btn_play).uppercase(),
                 onPlayClick = {
                     navigateTo(BlockBlastGameFragment.newInstance())
-                },
-                onStatsClick = null
+                }
             ),
 
             // 2. Block Puzzle
             DashboardGameItem(
                 id = "block_puzzle",
                 title = getString(R.string.block_puzzle_title),
-                iconResId = R.drawable.dashboard_game_block_puzzle,
-                accentColor = ContextCompat.getColor(requireContext(), R.color.accent_block_puzzle),
-                isPlayable = true,
+                bannerResId = R.drawable.banner_block_puzzle,
                 hasActiveGame = bpActive,
-                badgeText = if (bpActive) getString(R.string.btn_resume).uppercase() else getString(R.string.btn_play).uppercase(),
                 onPlayClick = {
                     val active = activeBlockPuzzleState
                     if (active != null && active.status != "GAME_OVER") {
@@ -277,19 +312,15 @@ class DashboardFragment : Fragment() {
                     } else {
                         navigateTo(BlockPuzzleGameFragment.newInstance(continueExisting = false))
                     }
-                },
-                onStatsClick = null
+                }
             ),
 
             // 3. Flow Free (Color Connect)
             DashboardGameItem(
                 id = "flow_free",
                 title = "Flow Free",
-                iconResId = R.drawable.dashboard_game_flow_free,
-                accentColor = Color.parseColor("#B9E4E8"), // Blue
-                isPlayable = true,
+                bannerResId = R.drawable.banner_flow_free,
                 hasActiveGame = hasActiveFlowFree,
-                badgeText = if (hasActiveFlowFree) getString(R.string.btn_resume).uppercase() else getString(R.string.btn_play).uppercase(),
                 onPlayClick = {
                     val prefs = (requireActivity().application as MiniGamesApplication).preferences
                     viewLifecycleOwner.lifecycleScope.launch {
@@ -310,34 +341,26 @@ class DashboardFragment : Fragment() {
                             navigateTo(com.ryan.minigames.ui.flowfree.FlowFreeStageSelectFragment.newInstance())
                         }
                     }
-                },
-                onStatsClick = null
+                }
             ),
 
             // 4. Hashi (Bridges)
             DashboardGameItem(
                 id = "hashi",
                 title = "Hashi Bridges",
-                iconResId = R.drawable.dashboard_game_hashi,
-                accentColor = Color.parseColor("#B9E4E8"), // Emerald Green
-                isPlayable = true,
+                bannerResId = R.drawable.banner_hashi,
                 hasActiveGame = hasActiveHashi,
-                badgeText = if (hasActiveHashi) getString(R.string.btn_resume).uppercase() else getString(R.string.btn_play).uppercase(),
                 onPlayClick = {
                     navigateTo(com.ryan.minigames.ui.hashi.HashiStageSelectFragment.newInstance())
-                },
-                onStatsClick = null
+                }
             ),
 
-            // 5. Killer Sudoku (Dedicated Independent Game)
+            // 5. Killer Sudoku
             DashboardGameItem(
                 id = "killer_sudoku",
                 title = "Killer Sudoku",
-                iconResId = R.drawable.dashboard_game_killer_sudoku,
-                accentColor = Color.parseColor("#B9E4E8"), // Indigo
-                isPlayable = true,
+                bannerResId = R.drawable.banner_killer_sudoku,
                 hasActiveGame = hasActiveKillerSudoku,
-                badgeText = if (hasActiveKillerSudoku) getString(R.string.btn_resume).uppercase() else getString(R.string.btn_play).uppercase(),
                 onPlayClick = {
                     if (hasActiveKillerSudoku) {
                         showResumeOrNewGameDialog(
@@ -353,34 +376,26 @@ class DashboardFragment : Fragment() {
                     } else {
                         showKillerSudokuDifficultyDialog()
                     }
-                },
-                onStatsClick = null
+                }
             ),
 
-            // 8. Mahjong Solitaire (Shanghai Tile)
+            // 6. Mahjong Solitaire
             DashboardGameItem(
                 id = "mahjong",
                 title = "Mahjong",
-                iconResId = R.drawable.dashboard_game_mahjong,
-                accentColor = Color.parseColor("#B9E4E8"), // Pink
-                isPlayable = true,
+                bannerResId = R.drawable.banner_mahjong,
                 hasActiveGame = hasActiveMahjong,
-                badgeText = if (hasActiveMahjong) getString(R.string.btn_resume).uppercase() else getString(R.string.btn_play).uppercase(),
                 onPlayClick = {
                     navigateTo(com.ryan.minigames.ui.mahjong.MahjongStageSelectFragment.newInstance())
-                },
-                onStatsClick = null
+                }
             ),
 
-            // 9. Minesweeper
+            // 7. Minesweeper
             DashboardGameItem(
                 id = "minesweeper",
                 title = "Minesweeper",
-                iconResId = R.drawable.dashboard_game_minesweeper,
-                accentColor = Color.parseColor("#B9E4E8"), // Rose Red
-                isPlayable = true,
+                bannerResId = R.drawable.banner_minesweeper,
                 hasActiveGame = hasActiveMinesweeper,
-                badgeText = if (hasActiveMinesweeper) getString(R.string.btn_resume).uppercase() else getString(R.string.btn_play).uppercase(),
                 onPlayClick = {
                     if (hasActiveMinesweeper) {
                         showResumeOrNewGameDialog(
@@ -396,34 +411,36 @@ class DashboardFragment : Fragment() {
                     } else {
                         showMinesweeperDifficultyDialog()
                     }
-                },
-                onStatsClick = null
+                }
             ),
 
-            // 10. Sand Sorting
+            // 8. Sand Sorting
             DashboardGameItem(
                 id = "sand_sort",
                 title = "Sand Sorting",
-                iconResId = R.drawable.dashboard_game_sand_sort,
-                accentColor = Color.parseColor("#B9E4E8"), // Orange
-                isPlayable = true,
+                bannerResId = R.drawable.banner_sand_sort,
                 hasActiveGame = hasActiveSandSort,
-                badgeText = if (hasActiveSandSort) getString(R.string.btn_resume).uppercase() else getString(R.string.btn_play).uppercase(),
                 onPlayClick = {
                     navigateTo(com.ryan.minigames.ui.sandsort.SandSortStageSelectFragment.newInstance())
-                },
-                onStatsClick = null
+                }
             ),
 
-            // 11. Sudoku (Classic)
+            // 8b. Sand Bus (Falling Sand + Parking Jam)
+            DashboardGameItem(
+                id = "sand_bus",
+                title = "Sand Bus",
+                bannerResId = R.drawable.banner_sand_bus,
+                onPlayClick = {
+                    navigateTo(com.ryan.minigames.ui.sandbus.SandBusStageSelectFragment.newInstance())
+                }
+            ),
+
+            // 9. Sudoku (Classic)
             DashboardGameItem(
                 id = "sudoku",
                 title = getString(R.string.sudoku_title),
-                iconResId = R.drawable.dashboard_game_sudoku,
-                accentColor = ContextCompat.getColor(requireContext(), R.color.accent_sudoku),
-                isPlayable = true,
+                bannerResId = R.drawable.banner_sudoku,
                 hasActiveGame = sudokuActive,
-                badgeText = if (sudokuActive) getString(R.string.btn_resume).uppercase() else getString(R.string.btn_play).uppercase(),
                 onPlayClick = {
                     val active = activeSudokuState
                     if (active != null && (active.status == "IN_PROGRESS" || active.status == "PAUSED")) {
@@ -440,109 +457,102 @@ class DashboardFragment : Fragment() {
                     } else {
                         navigateTo(SudokuDifficultyFragment())
                     }
-                },
-                onStatsClick = null
+                }
             ),
 
-            // 12. Tic-Tac-Toe
+            // 10. Tic-Tac-Toe (Multiplayer + Bot)
             DashboardGameItem(
                 id = "tictactoe",
                 title = "Tic-Tac-Toe",
-                iconResId = R.drawable.dashboard_game_tictactoe,
-                accentColor = Color.parseColor("#B9E4E8"), // Pastel Cyan
-                isPlayable = true,
-                hasActiveGame = false,
-                badgeText = getString(R.string.btn_play).uppercase(),
+                bannerResId = R.drawable.banner_tictactoe,
+                isMultiplayer = true,
                 onPlayClick = {
                     showTicTacToeChoiceDialog()
-                },
-                onStatsClick = null
+                }
+            ),
+
+            // 11. Monopoli Nusantara (2-4 Players, Offline vs Bot + Online + Trade)
+            DashboardGameItem(
+                id = "monopoly",
+                title = "Monopoli Nusantara",
+                bannerResId = R.drawable.banner_monopoly,
+                isMultiplayer = true,
+                onPlayClick = {
+                    showMonopolyChoiceDialog()
+                }
             ),
 
             DashboardGameItem(
                 id = "snake",
                 title = "Snake",
-                iconResId = R.drawable.dashboard_game_snake,
-                accentColor = 0xFFAFDB83.toInt(),
+                bannerResId = R.drawable.banner_snake,
                 onPlayClick = { navigateTo(com.ryan.minigames.ui.snake.SnakeMenuFragment.newInstance()) }
             ),
             DashboardGameItem(
                 id = "lights_out",
                 title = com.ryan.minigames.data.preferences.TrackedGame.LIGHTS_OUT.title,
-                iconResId = R.drawable.dashboard_game_lights_out,
-                accentColor = com.ryan.minigames.data.preferences.TrackedGame.LIGHTS_OUT.color,
+                bannerResId = R.drawable.banner_lights_out,
                 onPlayClick = { navigateTo(com.ryan.minigames.ui.lightsout.LightsOutFragment()) }
             ),
             DashboardGameItem(
                 id = "queens",
                 title = com.ryan.minigames.data.preferences.TrackedGame.QUEENS.title,
-                iconResId = R.drawable.dashboard_game_queens,
-                accentColor = com.ryan.minigames.data.preferences.TrackedGame.QUEENS.color,
+                bannerResId = R.drawable.banner_queens,
                 onPlayClick = { navigateTo(com.ryan.minigames.ui.queens.QueensStageSelectFragment.newInstance()) }
             ),
             DashboardGameItem(
                 id = "shikaku",
                 title = com.ryan.minigames.data.preferences.TrackedGame.SHIKAKU.title,
-                iconResId = R.drawable.dashboard_game_shikaku,
-                accentColor = com.ryan.minigames.data.preferences.TrackedGame.SHIKAKU.color,
+                bannerResId = R.drawable.banner_shikaku,
                 onPlayClick = { navigateTo(com.ryan.minigames.ui.shikaku.ShikakuStageSelectFragment.newInstance()) }
             ),
             DashboardGameItem(
                 id = "sokoban",
                 title = com.ryan.minigames.data.preferences.TrackedGame.SOKOBAN.title,
-                iconResId = R.drawable.dashboard_game_sokoban,
-                accentColor = com.ryan.minigames.data.preferences.TrackedGame.SOKOBAN.color,
+                bannerResId = R.drawable.banner_sokoban,
                 onPlayClick = { navigateTo(com.ryan.minigames.ui.sokoban.SokobanStageSelectFragment.newInstance()) }
             ),
             DashboardGameItem(
                 id = "hanoi",
                 title = com.ryan.minigames.data.preferences.TrackedGame.HANOI.title,
-                iconResId = R.drawable.dashboard_game_hanoi,
-                accentColor = com.ryan.minigames.data.preferences.TrackedGame.HANOI.color,
+                bannerResId = R.drawable.banner_hanoi,
                 onPlayClick = { navigateTo(com.ryan.minigames.ui.hanoi.HanoiFragment()) }
             ),
             DashboardGameItem(
                 id = "game24",
                 title = com.ryan.minigames.data.preferences.TrackedGame.GAME_24.title,
-                iconResId = R.drawable.dashboard_game_game24,
-                accentColor = com.ryan.minigames.data.preferences.TrackedGame.GAME_24.color,
+                bannerResId = R.drawable.banner_game24,
                 onPlayClick = { navigateTo(com.ryan.minigames.ui.game24.Game24StageSelectFragment.newInstance()) }
             ),
             DashboardGameItem(
                 id = "flappy_dodger",
                 title = com.ryan.minigames.data.preferences.TrackedGame.FLAPPY_DODGER.title,
-                iconResId = R.drawable.dashboard_game_flappy_dodger,
-                accentColor = com.ryan.minigames.data.preferences.TrackedGame.FLAPPY_DODGER.color,
+                bannerResId = R.drawable.banner_flappy_dodger,
                 onPlayClick = { navigateTo(com.ryan.minigames.ui.flappydodger.FlappyDodgerFragment()) }
             ),
             DashboardGameItem(
                 id = "dino_runner",
                 title = com.ryan.minigames.data.preferences.TrackedGame.DINO_RUNNER.title,
-                iconResId = R.drawable.dashboard_game_dino_runner,
-                accentColor = com.ryan.minigames.data.preferences.TrackedGame.DINO_RUNNER.color,
+                bannerResId = R.drawable.banner_dino_runner,
                 onPlayClick = { navigateTo(com.ryan.minigames.ui.dinorunner.DinoRunnerFragment()) }
             ),
             DashboardGameItem(
                 id = "fruit_slicer",
                 title = com.ryan.minigames.data.preferences.TrackedGame.FRUIT_SLICER.title,
-                iconResId = R.drawable.dashboard_game_fruit_slicer,
-                accentColor = com.ryan.minigames.data.preferences.TrackedGame.FRUIT_SLICER.color,
+                bannerResId = R.drawable.banner_fruit_slicer,
                 onPlayClick = { navigateTo(com.ryan.minigames.ui.fruitslicer.FruitSlicerFragment()) }
             ),
             DashboardGameItem(
                 id = "nonogram",
                 title = "Nonogram",
-                iconResId = R.drawable.dashboard_game_nonogram,
-                accentColor = 0xFF92D3C4.toInt(),
+                bannerResId = R.drawable.banner_nonogram,
                 onPlayClick = { navigateTo(com.ryan.minigames.ui.nonogram.NonogramStageSelectFragment.newInstance()) }
             ),
             DashboardGameItem(
                 id = "circuit_rotate",
                 title = "Circuit Rotate",
-                iconResId = R.drawable.dashboard_game_circuit_rotate,
-                accentColor = 0xFF83DCD9.toInt(),
+                bannerResId = R.drawable.banner_circuit_rotate,
                 hasActiveGame = hasActiveCircuitRotate,
-                badgeText = if (hasActiveCircuitRotate) getString(R.string.btn_resume).uppercase() else getString(R.string.btn_play).uppercase(),
                 onPlayClick = {
                     val prefs = (requireActivity().application as MiniGamesApplication).preferences
                     viewLifecycleOwner.lifecycleScope.launch {
@@ -568,49 +578,39 @@ class DashboardFragment : Fragment() {
             DashboardGameItem(
                 id = "memory_grid",
                 title = "Memory Grid",
-                iconResId = R.drawable.dashboard_game_memory_grid,
-                accentColor = 0xFFCCB2F2.toInt(),
+                bannerResId = R.drawable.banner_memory_grid,
                 onPlayClick = { navigateTo(com.ryan.minigames.ui.memorygrid.MemoryGridFragment()) }
             ),
             DashboardGameItem(
                 id = "card_memory",
                 title = "Cocokkan Kartu",
-                iconResId = R.drawable.dashboard_game_card_memory,
-                accentColor = 0xFFF6BCAD.toInt(),
+                bannerResId = R.drawable.banner_card_memory,
                 onPlayClick = { navigateTo(com.ryan.minigames.ui.cardmemory.CardMemoryFragment()) }
             ),
             DashboardGameItem(
                 id = "marble_orbit",
                 title = "Marble Orbit",
-                iconResId = R.drawable.dashboard_game_marble_orbit,
-                accentColor = 0xFFC5B5EE.toInt(),
+                bannerResId = R.drawable.banner_marble_orbit,
                 onPlayClick = { navigateTo(com.ryan.minigames.ui.marbleorbit.MarbleOrbitStageSelectFragment.newInstance()) }
             ),
 
-            // 13. Unblock Me (Sliding Block Puzzle)
+            // Unblock Me
             DashboardGameItem(
                 id = "unblock_me",
                 title = "Unblock Me",
-                iconResId = R.drawable.dashboard_game_unblock_me,
-                accentColor = Color.parseColor("#B9E4E8"), // Red
-                isPlayable = true,
+                bannerResId = R.drawable.banner_unblock_me,
                 hasActiveGame = hasActiveUnblockMe,
-                badgeText = if (hasActiveUnblockMe) getString(R.string.btn_resume).uppercase() else getString(R.string.btn_play).uppercase(),
                 onPlayClick = {
-                    navigateTo(com.ryan.minigames.ui.unblockme.UnblockMeGameFragment.newInstance())
-                },
-                onStatsClick = null
+                    navigateTo(com.ryan.minigames.ui.unblockme.UnblockMeStageSelectFragment.newInstance())
+                }
             ),
 
-            // 14. Wordle
+            // Wordle
             DashboardGameItem(
                 id = "wordle",
                 title = getString(R.string.wordle_title),
-                iconResId = R.drawable.dashboard_game_wordle,
-                accentColor = ContextCompat.getColor(requireContext(), R.color.accent_wordle),
-                isPlayable = true,
+                bannerResId = R.drawable.banner_wordle,
                 hasActiveGame = wordleActive,
-                badgeText = if (wordleActive) getString(R.string.btn_resume).uppercase() else getString(R.string.btn_play).uppercase(),
                 onPlayClick = {
                     val active = activeWordleState
                     if (active != null && active.status == "IN_PROGRESS") {
@@ -627,14 +627,17 @@ class DashboardFragment : Fragment() {
                     } else {
                         navigateTo(WordleConfigFragment())
                     }
-                },
-                onStatsClick = null
+                }
             )
         )
 
-        // Sort all games alphabetically A-Z by title
-        val sortedGames = games.sortedBy { it.title.lowercase() }
-        gameAdapter.submitList(sortedGames)
+        val soloGames = games.filter { !it.isMultiplayer }.sortedBy { it.title.lowercase() }
+        val multiplayerGames = games.filter { it.isMultiplayer }.sortedBy { it.title.lowercase() }
+
+        binding.tabSolo.text = "SOLO (${soloGames.size})"
+        binding.tabMultiplayer.text = "MULTIPLAYER (${multiplayerGames.size})"
+
+        gameAdapter.submitList(if (showMultiplayerTab) multiplayerGames else soloGames)
     }
 
     private fun showSandSortBottleDialog() {
@@ -789,7 +792,7 @@ class DashboardFragment : Fragment() {
         val btnSecondary = dialog.findViewById<MaterialButton>(R.id.dialog_btn_secondary)
 
         tvTitle.text = "TIC-TAC-TOE"
-        tvTitle.setTextColor(Color.BLACK)
+        tvTitle.setTextColor(ContextCompat.getColor(requireContext(), R.color.text_primary))
         tvMessage.text = "Pilih mode permainan yang ingin kamu mainkan:\n\n• Main Sendiri (vs Bot): Langsung main melawan AI pintar.\n• Ajak Teman (Online): Kirim undangan ke teman lewat chat untuk bertanding!"
 
         btnPrimary.text = "MAIN SENDIRI (VS BOT)"
@@ -812,6 +815,121 @@ class DashboardFragment : Fragment() {
             (420 * resources.displayMetrics.density).toInt()
         )
         dialog.window?.setLayout(dialogWidth, ViewGroup.LayoutParams.WRAP_CONTENT)
+    }
+
+    private fun showMonopolyChoiceDialog() {
+        val dialog = Dialog(requireContext())
+        dialog.setContentView(R.layout.dialog_game_result)
+        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        dialog.setCancelable(true)
+
+        val tvTitle = dialog.findViewById<TextView>(R.id.dialog_title)
+        val tvMessage = dialog.findViewById<TextView>(R.id.dialog_message)
+        val btnPrimary = dialog.findViewById<MaterialButton>(R.id.dialog_btn_primary)
+        val btnSecondary = dialog.findViewById<MaterialButton>(R.id.dialog_btn_secondary)
+
+        tvTitle.text = "MONOPOLI NUSANTARA"
+        tvTitle.setTextColor(ContextCompat.getColor(requireContext(), R.color.text_primary))
+        tvMessage.text = "Monopoli tema Indonesia untuk 2–4 pemain!\n\n• Main Offline (vs Bot): Pilih 1–3 lawan AI Bot langsung.\n• Main Online (2–4 Pemain): Buat room (Host bisa tambah Bot & undang teman) atau gabung pakai kode room!"
+
+        btnPrimary.text = "MAIN OFFLINE (VS BOT)"
+        btnSecondary.text = "MAIN ONLINE (2–4 PEMAIN)"
+        btnSecondary.visibility = View.VISIBLE
+
+        btnPrimary.setOnClickListener {
+            dialog.dismiss()
+            val options = arrayOf("2 Pemain (Kamu + 1 Bot)", "3 Pemain (Kamu + 2 Bot)", "4 Pemain (Kamu + 3 Bot)")
+            androidx.appcompat.app.AlertDialog.Builder(requireContext())
+                .setTitle("Pilih Jumlah Pemain")
+                .setItems(options) { _, which ->
+                    MonopolyActivity.startOffline(requireContext(), botCount = which + 1)
+                }
+                .setNegativeButton("Batal", null)
+                .show()
+        }
+
+        btnSecondary.setOnClickListener {
+            dialog.dismiss()
+            startMonopolyOnlineFlow()
+        }
+
+        dialog.show()
+        val dialogWidth = (resources.displayMetrics.widthPixels * 0.88).toInt().coerceIn(
+            (310 * resources.displayMetrics.density).toInt(),
+            (420 * resources.displayMetrics.density).toInt()
+        )
+        dialog.window?.setLayout(dialogWidth, ViewGroup.LayoutParams.WRAP_CONTENT)
+    }
+
+    private fun startMonopolyOnlineFlow() {
+        lifecycleScope.launch {
+            val app = MiniGamesApplication.instance
+            val session = app.preferences.userSession.firstOrNull()
+            if (session == null) {
+                Toast.makeText(requireContext(), "Silakan masuk akun terlebih dahulu untuk bermain online!", Toast.LENGTH_LONG).show()
+                startActivity(Intent(requireContext(), AuthActivity::class.java))
+                return@launch
+            }
+
+            val options = arrayOf("Buat Room Baru (Host)", "Gabung Pakai Kode Room")
+            androidx.appcompat.app.AlertDialog.Builder(requireContext())
+                .setTitle("Monopoli Nusantara Online")
+                .setItems(options) { _, which ->
+                    if (which == 0) {
+                        lifecycleScope.launch {
+                            Toast.makeText(requireContext(), "Membuat room Monopoli...", Toast.LENGTH_SHORT).show()
+                            val (res, code) = app.monopolyLobbyRepository.createLobby()
+                            if (res is com.ryan.minigames.data.repository.OperationResult.Success && code != null) {
+                                MonopolyActivity.startOnline(requireContext(), code, isHost = true)
+                            } else {
+                                Toast.makeText(
+                                    requireContext(),
+                                    (res as? com.ryan.minigames.data.repository.OperationResult.Error)?.message ?: "Gagal membuat room",
+                                    Toast.LENGTH_LONG
+                                ).show()
+                            }
+                        }
+                    } else {
+                        showJoinMonopolyCodeDialog()
+                    }
+                }
+                .setNegativeButton("Batal", null)
+                .show()
+        }
+    }
+
+    private fun showJoinMonopolyCodeDialog() {
+        val input = android.widget.EditText(requireContext()).apply {
+            hint = "Contoh: A7K9M2"
+            inputType = android.text.InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS
+            setPadding(48, 32, 48, 32)
+        }
+        androidx.appcompat.app.AlertDialog.Builder(requireContext())
+            .setTitle("Gabung Room Monopoli")
+            .setMessage("Masukkan kode 6 huruf/angka dari Host:")
+            .setView(input)
+            .setPositiveButton("GABUNG") { _, _ ->
+                val code = input.text.toString().trim()
+                lifecycleScope.launch {
+                    val (res, lobby) = MiniGamesApplication.instance.monopolyLobbyRepository.joinLobbyByCode(code)
+                    if (res is com.ryan.minigames.data.repository.OperationResult.Success && lobby != null) {
+                        val myUid = MiniGamesApplication.instance.preferences.userSession.firstOrNull()?.userId ?: ""
+                        MonopolyActivity.startOnline(
+                            requireContext(),
+                            lobby.lobbyId,
+                            isHost = (lobby.hostUid == myUid)
+                        )
+                    } else {
+                        Toast.makeText(
+                            requireContext(),
+                            (res as? com.ryan.minigames.data.repository.OperationResult.Error)?.message ?: "Gagal gabung room",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+                }
+            }
+            .setNegativeButton("Batal", null)
+            .show()
     }
 
     private fun startOnlineInviteFlow() {
@@ -856,7 +974,7 @@ class DashboardFragment : Fragment() {
                 val btnSecondary = dialog.findViewById<MaterialButton>(R.id.dialog_btn_secondary)
 
                 tvTitle.text = "Belum Ada Teman"
-                tvTitle.setTextColor(Color.BLACK)
+                tvTitle.setTextColor(ContextCompat.getColor(requireContext(), R.color.text_primary))
                 tvMessage.text = "Kamu belum memiliki teman yang terhubung. Buka tab 'Teman' untuk mencari teman berdasarkan username!"
                 btnPrimary.text = "Mengerti"
                 btnSecondary.visibility = View.GONE
@@ -954,7 +1072,7 @@ class DashboardFragment : Fragment() {
         val btnSecondary = dialog.findViewById<MaterialButton>(R.id.dialog_btn_secondary)
 
         tvTitle.text = title
-        tvTitle.setTextColor(Color.BLACK)
+        tvTitle.setTextColor(ContextCompat.getColor(requireContext(), R.color.text_primary))
         tvMessage.text = message
 
         btnPrimary.text = getString(R.string.btn_resume)
@@ -996,7 +1114,7 @@ class DashboardFragment : Fragment() {
         val btnSecondary = dialog.findViewById<MaterialButton>(R.id.dialog_btn_secondary)
 
         tvTitle.text = title
-        tvTitle.setTextColor(Color.BLACK)
+        tvTitle.setTextColor(ContextCompat.getColor(requireContext(), R.color.text_primary))
         tvMessage.text = "Ditemukan stage yang belum selesai. Ingin melanjutkan permainan atau memilih stage?"
 
         btnPrimary.text = "LANJUT STAGE"

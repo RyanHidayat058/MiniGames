@@ -149,7 +149,7 @@ class FlowFreeGameFragment : Fragment() {
 
         val stageNum = viewModel.engine.currentLevel
         tvTitle.text = "STAGE $stageNum SELESAI!"
-        tvTitle.setTextColor(Color.BLACK)
+        tvTitle.setTextColor(0xFF231E1A.toInt())
         tvMessage.text = "Luar biasa! Seluruh pipa terhubung dan 100% kotak papan terisi penuh!\n\nStreak harianmu bertambah!"
 
         btnPrimary.text = if (stageNum < FlowFreeLevels.TOTAL_STAGES) "STAGE BERIKUTNYA" else "MAIN LAGI STAGE 1"

@@ -1,4 +1,4 @@
-﻿package com.ryan.minigames.data.preferences
+package com.ryan.minigames.data.preferences
 
 import com.ryan.minigames.data.preferences.RoundMetric
 import com.ryan.minigames.data.preferences.RoundOutcome
@@ -11,7 +11,7 @@ import org.junit.Test
 class GameResultsTest {
     @Test
     fun newlyAddedGamesShowEveryDifficultyEvenBeforeTheFirstRound() {
-        for (game in listOf(TrackedGame.NONOGRAM, TrackedGame.CIRCUIT_ROTATE, TrackedGame.MEMORY_GRID)) {
+        for (game in listOf(TrackedGame.MEMORY_GRID, TrackedGame.LIGHTS_OUT)) {
             val groups = gameStatsGroups(game, emptyMap())
             assertEquals(listOf("Mudah", "Sedang", "Sulit"), groups.map { it.name })
             assertEquals(listOf("0", "0", "0"), groups.map { it.rows.first().value })

@@ -53,7 +53,7 @@ object PdfReportGenerator {
                         startPage()
                         drawSectionHeader(section.game.title, section.game.color)
                     }
-                    fill.color = ColorUtils.blendARGB(section.game.color, Color.WHITE, 0.57f)
+                    fill.color = ColorUtils.blendARGB(section.game.color, 0xFFF9F4EA.toInt(), 0.57f)
                     canvas.drawRect(38f, y, 557f, y + 21f, fill)
                     writeText(group.name, 49f, y + 14f, 9.5f, true, ink, 496f)
                     y += 21f
@@ -114,7 +114,7 @@ object PdfReportGenerator {
                 val title = if (group == null) section.game.title else "${section.game.title} / $group"
                 drawSectionHeader(title, section.game.color)
             }
-            fill.color = if (index % 2 == 0) Color.WHITE else Color.rgb(240, 245, 245)
+            fill.color = if (index % 2 == 0) 0xFFF9F4EA.toInt() else Color.rgb(240, 245, 245)
             canvas.drawRect(38f, y, 557f, y + 20f, fill)
             writeText(row.label, 49f, y + 14f, 9.5f, false, muted, 320f)
             writeText(row.value, 393f, y + 14f, 9.5f, true, ink, 151f)

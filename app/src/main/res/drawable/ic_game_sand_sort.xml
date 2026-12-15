@@ -5,32 +5,32 @@
     android:viewportHeight="24">
     <!-- Test Tube Body -->
     <path
-        android:fillColor="#FFFFFF"
-        android:strokeColor="#000000"
+        android:fillColor="#F9F4EA"
+        android:strokeColor="#231E1A"
         android:strokeWidth="1.8"
         android:strokeLineJoin="round"
         android:pathData="M7,3h10v13c0,2.76 -2.24,5 -5,5s-5,-2.24 -5,-5V3z"/>
     <!-- Sand Layer 1 Bottom -->
     <path
-        android:fillColor="#000000"
-        android:strokeColor="#000000"
+        android:fillColor="#231E1A"
+        android:strokeColor="#231E1A"
         android:strokeWidth="1.2"
         android:pathData="M7,16c0,2.76 2.24,5 5,5s5,-2.24 5,-5H7z"/>
     <!-- Sand Layer 2 -->
     <path
-        android:fillColor="#B9E4E8"
-        android:strokeColor="#000000"
+        android:fillColor="#D9A64C"
+        android:strokeColor="#231E1A"
         android:strokeWidth="1.2"
         android:pathData="M7,12h10v4H7z"/>
     <!-- Sand Layer 3 -->
     <path
-        android:fillColor="#B9E4E8"
-        android:strokeColor="#000000"
+        android:fillColor="#D9A64C"
+        android:strokeColor="#231E1A"
         android:strokeWidth="1.2"
         android:pathData="M7,8h10v4H7z"/>
     <!-- Tube Rim Top -->
     <path
-        android:strokeColor="#000000"
+        android:strokeColor="#231E1A"
         android:strokeWidth="2"
         android:strokeLineCap="round"
         android:pathData="M5,3h14"/>

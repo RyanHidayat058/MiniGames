@@ -194,7 +194,7 @@ class QueensFragment : Fragment() {
 
         val hasNext = wonGame.stageNumber < QueensStages.TOTAL_STAGES
         tvTitle.text = "STAGE ${wonGame.stageNumber} SELESAI!"
-        tvTitle.setTextColor(Color.BLACK)
+        tvTitle.setTextColor(0xFF231E1A.toInt())
         tvMessage.text = "Semua ${wonGame.size} mahkota terpasang sempurna dalam ${wonGame.moves} langkah!"
 
         if (hasNext) {
@@ -241,7 +241,7 @@ class QueensFragment : Fragment() {
         val btnSecondary = dialog.findViewById<MaterialButton>(R.id.dialog_btn_secondary)
 
         tvTitle.text = "PANDUAN QUEENS"
-        tvTitle.setTextColor(Color.BLACK)
+        tvTitle.setTextColor(0xFF231E1A.toInt())
         tvMessage.text = buildString {
             append(guide.goal)
             append("\n\n")

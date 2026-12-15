@@ -80,7 +80,7 @@ class ChatAdapter(
                 val bgColor = try {
                     Color.parseColor(sticker.bgColorHex)
                 } catch (e: Exception) {
-                    Color.parseColor("#B9E4E8")
+                    Color.parseColor("#D9A64C")
                 }
 
                 if (isMine) {

@@ -22,14 +22,14 @@
             android:insetTop="0dp"
             android:insetRight="0dp"
             android:insetBottom="0dp"
-            app:backgroundTint="#FFFFFF"
+            app:backgroundTint="#F9F4EA"
             app:cornerRadius="12dp"
             app:icon="@drawable/ic_back"
             app:iconGravity="textStart"
             app:iconPadding="0dp"
             app:iconSize="22dp"
-            app:iconTint="#000000"
-            app:strokeColor="#000000"
+            app:iconTint="#231E1A"
+            app:strokeColor="#231E1A"
             app:strokeWidth="2.5dp" />
 
         <LinearLayout
@@ -48,7 +48,7 @@
                 android:fontFamily="sans-serif-black"
                 android:singleLine="true"
                 android:text="CIRCUIT ROTATE"
-                android:textColor="#000000"
+                android:textColor="#231E1A"
                 android:textSize="18sp" />
 
             <TextView
@@ -58,7 +58,7 @@
                 android:layout_marginTop="2dp"
                 android:fontFamily="sans-serif-bold"
                 android:text="Stage 1 • Mudah • 5×5"
-                android:textColor="#000000"
+                android:textColor="#231E1A"
                 android:textSize="12sp" />
         </LinearLayout>
 
@@ -70,14 +70,14 @@
             android:insetTop="0dp"
             android:insetRight="0dp"
             android:insetBottom="0dp"
-            app:backgroundTint="#FFFFFF"
+            app:backgroundTint="#F9F4EA"
             app:cornerRadius="12dp"
             app:icon="@drawable/ic_guide_book"
             app:iconGravity="textStart"
             app:iconPadding="0dp"
             app:iconSize="22dp"
-            app:iconTint="#000000"
-            app:strokeColor="#000000"
+            app:iconTint="#231E1A"
+            app:strokeColor="#231E1A"
             app:strokeWidth="2.5dp" />
     </LinearLayout>
 
@@ -94,12 +94,12 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:background="#FFFFFF"
+            android:background="#F9F4EA"
             android:fontFamily="sans-serif-bold"
             android:paddingHorizontal="12dp"
             android:paddingVertical="10dp"
             android:text="0/5 terminal • 0 bocor"
-            android:textColor="#000000"
+            android:textColor="#231E1A"
             android:textSize="12sp" />
 
         <TextView
@@ -107,12 +107,12 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="10dp"
-            android:background="#FFFFFF"
+            android:background="#F9F4EA"
             android:fontFamily="sans-serif-black"
             android:paddingHorizontal="14dp"
             android:paddingVertical="10dp"
             android:text="0 Putaran"
-            android:textColor="#000000"
+            android:textColor="#231E1A"
             android:textSize="12sp" />
     </LinearLayout>
 
@@ -133,12 +133,12 @@
         android:layout_marginBottom="4dp"
         android:fontFamily="sans-serif-black"
         android:text="COBA LAGI"
-        android:textColor="#000000"
+        android:textColor="#231E1A"
         android:textSize="16sp"
         android:visibility="gone"
-        app:backgroundTint="#FFFFFF"
+        app:backgroundTint="#F9F4EA"
         app:cornerRadius="14dp"
-        app:strokeColor="#000000"
+        app:strokeColor="#231E1A"
         app:strokeWidth="3dp" />
 
 </LinearLayout>

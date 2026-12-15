@@ -118,7 +118,7 @@ class MahjongGameFragment : Fragment() {
         val btnSecondary = dialog.findViewById<MaterialButton>(R.id.dialog_btn_secondary)
 
         tvTitle.text = "STAGE $stageNum SELESAI!"
-        tvTitle.setTextColor(Color.BLACK)
+        tvTitle.setTextColor(0xFF231E1A.toInt())
         tvMessage.text =
             "Meja Mahjong (${viewModel.engine.tiles.size} kartu) bersih sempurna!\n\nStreak harianmu bertambah!"
 

@@ -119,10 +119,12 @@ class WordleGameFragment : Fragment() {
             if (result == null) return@observe
             when (result) {
                 is GuessResult.NotEnoughLetters -> {
+                    MiniGamesApplication.instance.soundManager.playWordleError()
                     showNotice(getString(R.string.wordle_not_enough_letters))
                     shakeActiveRow()
                 }
                 is GuessResult.WordNotInDictionary -> {
+                    MiniGamesApplication.instance.soundManager.playWordleError()
                     showNotice(getString(R.string.wordle_not_in_dictionary))
                     shakeActiveRow()
                 }
@@ -132,8 +134,10 @@ class WordleGameFragment : Fragment() {
                     val lastGuess = currentGuesses.getOrNull(completedRow) ?: ""
                     animateRowReveal(completedRow, lastGuess, result.evaluations, result.isWin) {
                         if (result.isWin) {
+                            MiniGamesApplication.instance.soundManager.playWordleWin()
                             showResultDialog(isWin = true)
                         } else if (result.isGameOver) {
+                            MiniGamesApplication.instance.soundManager.playWordleLose()
                             showResultDialog(isWin = false)
                         }
                     }
@@ -201,14 +205,14 @@ class WordleGameFragment : Fragment() {
 
         // Row 1
         for (ch in row1) {
-            val key = createKeyView(ch.toString(), 1f) { viewModel.addLetter(ch) }
+            val key = createKeyView(ch.toString(), 1f) { onLetterKeyPressed(ch) }
             binding.rowKb1.addView(key)
             keyViews[ch] = key
         }
 
         // Row 2
         for (ch in row2) {
-            val key = createKeyView(ch.toString(), 1f) { viewModel.addLetter(ch) }
+            val key = createKeyView(ch.toString(), 1f) { onLetterKeyPressed(ch) }
             binding.rowKb2.addView(key)
             keyViews[ch] = key
         }
@@ -219,13 +223,30 @@ class WordleGameFragment : Fragment() {
         binding.rowKb3.addView(enterKey)
 
         for (ch in row3) {
-            val key = createKeyView(ch.toString(), 1f) { viewModel.addLetter(ch) }
+            val key = createKeyView(ch.toString(), 1f) { onLetterKeyPressed(ch) }
             binding.rowKb3.addView(key)
             keyViews[ch] = key
         }
 
-        val backKey = createKeyView("⌫", 1.5f) { viewModel.deleteLetter() }
+        val backKey = createKeyView("⌫", 1.5f) {
+            MiniGamesApplication.instance.soundManager.playWordleKey(isDelete = true)
+            viewModel.deleteLetter()
+        }
         binding.rowKb3.addView(backKey)
+    }
+
+    private fun onLetterKeyPressed(ch: Char) {
+        val eng = viewModel.engine
+        val targetRow = eng.guesses.size
+        val targetCol = eng.currentGuess.length
+        MiniGamesApplication.instance.soundManager.playWordleKey(isDelete = false)
+        viewModel.addLetter(ch)
+        // Tactile pop animation on the newly typed tile
+        val tile = tileViews.getOrNull(targetRow)?.getOrNull(targetCol) ?: return
+        tile.animate().cancel()
+        tile.scaleX = 1.12f
+        tile.scaleY = 1.12f
+        tile.animate().scaleX(1f).scaleY(1f).setDuration(90L).start()
     }
 
     private fun createKeyView(text: String, weight: Float, onClick: () -> Unit): TextView {
@@ -296,7 +317,7 @@ class WordleGameFragment : Fragment() {
                         else -> emptyTileColor
                     }
                     tile.background = createTileDrawable(bgColor)
-                    tile.setTextColor(if (eval == TileEvaluation.ABSENT) Color.WHITE else Color.BLACK)
+                    tile.setTextColor(0xFFF9F4EA.toInt())
                 }
             } else if (r == engine.guesses.size) {
                 // Active typing row
@@ -306,7 +327,7 @@ class WordleGameFragment : Fragment() {
                     if (c < currentText.length) {
                         tile.text = currentText[c].toString()
                         tile.background = createTileDrawable(filledTileColor)
-                        tile.setTextColor(Color.BLACK)
+                        tile.setTextColor(0xFF231E1A.toInt())
                     } else {
                         tile.text = ""
                         tile.background = createTileDrawable(emptyTileColor)
@@ -357,13 +378,19 @@ class WordleGameFragment : Fragment() {
                 TileEvaluation.ABSENT -> greyColor
                 else -> ContextCompat.getColor(requireContext(), R.color.wordle_tile_empty)
             }
-            val textColor = if (eval == TileEvaluation.ABSENT) Color.WHITE else Color.BLACK
+            val textColor = 0xFFF9F4EA.toInt()
+            val matchType = when (eval) {
+                TileEvaluation.CORRECT -> 2
+                TileEvaluation.PRESENT -> 1
+                else -> 0
+            }
 
             tile.animate()
                 .rotationX(90f)
                 .setDuration(160)
                 .setStartDelay(delay)
                 .withEndAction {
+                    MiniGamesApplication.instance.soundManager.playWordleFlip(matchType)
                     tile.text = char
                     tile.background = createTileDrawable(bgColor)
                     tile.setTextColor(textColor)
@@ -436,15 +463,15 @@ class WordleGameFragment : Fragment() {
             when (status) {
                 KeyEvaluation.CORRECT -> {
                     keyView.background = createKeyDrawable(greenColor)
-                    keyView.setTextColor(Color.BLACK)
+                    keyView.setTextColor(0xFFF9F4EA.toInt())
                 }
                 KeyEvaluation.PRESENT -> {
                     keyView.background = createKeyDrawable(yellowColor)
-                    keyView.setTextColor(Color.BLACK)
+                    keyView.setTextColor(0xFFF9F4EA.toInt())
                 }
                 KeyEvaluation.ABSENT -> {
                     keyView.background = createKeyDrawable(greyColor)
-                    keyView.setTextColor(Color.WHITE)
+                    keyView.setTextColor(0xFFF9F4EA.toInt())
                 }
                 KeyEvaluation.UNUSED -> {
                     keyView.background = createKeyDrawable(surfaceColor)

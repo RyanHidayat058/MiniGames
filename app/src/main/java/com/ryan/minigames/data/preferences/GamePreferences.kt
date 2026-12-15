@@ -77,6 +77,8 @@ class GamePreferences(private val context: Context) {
         // 6 New Games Keys
         val KEY_UNBLOCK_ME_SAVED_STATE = stringPreferencesKey("unblock_me_saved_state")
         val KEY_UNBLOCK_ME_LEVEL = intPreferencesKey("unblock_me_level")
+        val KEY_UNBLOCK_HIGHEST_UNLOCKED = intPreferencesKey("unblock_highest_unlocked")
+        val KEY_UNBLOCK_COMPLETED_STAGES = stringSetPreferencesKey("unblock_completed_stages")
 
         val KEY_FLOW_FREE_SAVED_STATE = stringPreferencesKey("flow_free_saved_state")
         val KEY_FLOW_FREE_LEVEL = intPreferencesKey("flow_free_level")
@@ -123,6 +125,11 @@ class GamePreferences(private val context: Context) {
 
         val KEY_SAND_HIGHEST_UNLOCKED = intPreferencesKey("sand_sort_highest_unlocked")
         val KEY_SAND_COMPLETED_STAGES = stringSetPreferencesKey("sand_sort_completed_stages")
+
+        val KEY_SAND_BUS_HIGHEST_UNLOCKED = intPreferencesKey("sand_bus_highest_unlocked")
+        val KEY_SAND_BUS_COMPLETED_STAGES = stringSetPreferencesKey("sand_bus_completed_stages")
+        val KEY_SAND_BUS_EXTRA_SLOT_STAGES = stringSetPreferencesKey("sand_bus_extra_slot_stages")
+        val KEY_SAND_BUS_BOOSTER_STAGES = stringSetPreferencesKey("sand_bus_booster_stages")
 
         val KEY_SHIKAKU_HIGHEST_UNLOCKED = intPreferencesKey("shikaku_highest_unlocked")
         val KEY_SHIKAKU_COMPLETED_STAGES = stringSetPreferencesKey("shikaku_completed_stages")
@@ -1093,6 +1100,86 @@ class GamePreferences(private val context: Context) {
             val nextUnlocked = (validStage + 1).coerceAtMost(100)
             if (nextUnlocked > currentHighest) {
                 prefs[KEY_SOKOBAN_HIGHEST_UNLOCKED] = nextUnlocked
+            }
+        }
+    }
+
+    // Unblock Me 100-Stage Progress
+    val unblockMeHighestUnlocked: Flow<Int> = context.dataStore.data.map { prefs ->
+        val legacy = prefs[KEY_UNBLOCK_ME_LEVEL] ?: 1
+        maxOf(prefs[KEY_UNBLOCK_HIGHEST_UNLOCKED] ?: 1, legacy).coerceIn(1, 100)
+    }
+
+    val unblockMeCompletedStages: Flow<Set<Int>> = context.dataStore.data.map { prefs ->
+        (prefs[KEY_UNBLOCK_COMPLETED_STAGES] ?: emptySet())
+            .mapNotNull { it.toIntOrNull() }
+            .toSet()
+    }
+
+    suspend fun saveUnblockMeCompletedStage(stageNumber: Int) {
+        val validStage = stageNumber.coerceIn(1, 100)
+        context.dataStore.edit { prefs ->
+            val currentCompleted = (prefs[KEY_UNBLOCK_COMPLETED_STAGES] ?: emptySet()).toMutableSet()
+            currentCompleted.add(validStage.toString())
+            prefs[KEY_UNBLOCK_COMPLETED_STAGES] = currentCompleted
+            val currentHighest = maxOf(prefs[KEY_UNBLOCK_HIGHEST_UNLOCKED] ?: 1, prefs[KEY_UNBLOCK_ME_LEVEL] ?: 1)
+            val nextUnlocked = (validStage + 1).coerceAtMost(100)
+            if (nextUnlocked > currentHighest) {
+                prefs[KEY_UNBLOCK_HIGHEST_UNLOCKED] = nextUnlocked
+            }
+        }
+    }
+
+    // Sand Bus 100-Stage Progress & Per-Stage Assist Overwrite Tracking
+    val sandBusHighestUnlocked: Flow<Int> = context.dataStore.data.map { prefs ->
+        (prefs[KEY_SAND_BUS_HIGHEST_UNLOCKED] ?: 1).coerceIn(1, 100)
+    }
+
+    val sandBusCompletedStages: Flow<Set<Int>> = context.dataStore.data.map { prefs ->
+        (prefs[KEY_SAND_BUS_COMPLETED_STAGES] ?: emptySet())
+            .mapNotNull { it.toIntOrNull() }
+            .toSet()
+    }
+
+    val sandBusExtraSlotStages: Flow<Set<Int>> = context.dataStore.data.map { prefs ->
+        (prefs[KEY_SAND_BUS_EXTRA_SLOT_STAGES] ?: emptySet())
+            .mapNotNull { it.toIntOrNull() }
+            .toSet()
+    }
+
+    val sandBusBoosterStages: Flow<Set<Int>> = context.dataStore.data.map { prefs ->
+        (prefs[KEY_SAND_BUS_BOOSTER_STAGES] ?: emptySet())
+            .mapNotNull { it.toIntOrNull() }
+            .toSet()
+    }
+
+    suspend fun saveSandBusCompletedStage(
+        stageNumber: Int,
+        usedExtraSlot: Boolean,
+        usedBooster: Boolean
+    ) {
+        val isSpecial = com.ryan.minigames.game.sandbus.SandBusStages.isSpecialStage(stageNumber)
+        val validStage = if (isSpecial) stageNumber else stageNumber.coerceIn(1, 100)
+        val token = validStage.toString()
+        context.dataStore.edit { prefs ->
+            val currentCompleted = (prefs[KEY_SAND_BUS_COMPLETED_STAGES] ?: emptySet()).toMutableSet()
+            currentCompleted.add(token)
+            prefs[KEY_SAND_BUS_COMPLETED_STAGES] = currentCompleted
+
+            val extraSlots = (prefs[KEY_SAND_BUS_EXTRA_SLOT_STAGES] ?: emptySet()).toMutableSet()
+            if (usedExtraSlot) extraSlots.add(token) else extraSlots.remove(token)
+            prefs[KEY_SAND_BUS_EXTRA_SLOT_STAGES] = extraSlots
+
+            val boosters = (prefs[KEY_SAND_BUS_BOOSTER_STAGES] ?: emptySet()).toMutableSet()
+            if (usedBooster) boosters.add(token) else boosters.remove(token)
+            prefs[KEY_SAND_BUS_BOOSTER_STAGES] = boosters
+
+            if (!isSpecial) {
+                val currentHighest = prefs[KEY_SAND_BUS_HIGHEST_UNLOCKED] ?: 1
+                val nextUnlocked = (validStage + 1).coerceAtMost(100)
+                if (nextUnlocked > currentHighest) {
+                    prefs[KEY_SAND_BUS_HIGHEST_UNLOCKED] = nextUnlocked
+                }
             }
         }
     }

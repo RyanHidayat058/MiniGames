@@ -17,6 +17,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import androidx.core.graphics.ColorUtils
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
@@ -90,10 +91,10 @@ internal abstract class ArcadeFragment : Fragment() {
             setPadding(dp(16), dp(16), dp(16), dp(12))
         }
         val header = row()
-        header.addView(button("", Color.WHITE) { close() }.apply {
+        header.addView(button("", 0xFFF9F4EA.toInt()) { close() }.apply {
             contentDescription = "Kembali ke dashboard"
             setIconResource(R.drawable.ic_back)
-            iconTint = ColorStateList.valueOf(Color.BLACK)
+            iconTint = ColorStateList.valueOf(0xFF231E1A.toInt())
             iconGravity = MaterialButton.ICON_GRAVITY_TEXT_START
             iconPadding = 0
             iconSize = dp(22)
@@ -105,22 +106,22 @@ internal abstract class ArcadeFragment : Fragment() {
         caption = text("", 12f)
         labels.addView(caption)
         header.addView(labels, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(12) })
-        header.addView(button("", Color.WHITE, ::openGuide).apply {
+        header.addView(button("", 0xFFF9F4EA.toInt(), ::openGuide).apply {
             contentDescription = "Buku panduan ${trackedGame.title}"
             setIconResource(R.drawable.ic_guide_book)
-            iconTint = ColorStateList.valueOf(Color.BLACK)
+            iconTint = ColorStateList.valueOf(0xFF231E1A.toInt())
             iconGravity = MaterialButton.ICON_GRAVITY_TEXT_START
             iconPadding = 0
             iconSize = dp(22)
         }, LinearLayout.LayoutParams(dp(44), dp(44)).apply { marginStart = dp(6) })
-        pause = button("JEDA", Color.WHITE) { togglePause() }
+        pause = button("JEDA", 0xFFF9F4EA.toInt()) { togglePause() }
         header.addView(pause, LinearLayout.LayoutParams(dp(68), dp(46)).apply { marginStart = dp(6) })
         root.addView(header)
 
         score = text("", 15f, bold = true).apply {
             gravity = Gravity.CENTER
             setPadding(dp(10), dp(8), dp(10), dp(8))
-            background = surface(Color.WHITE, 12)
+            background = surface(0xFFF9F4EA.toInt(), 12)
         }
         root.addView(score, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(13) })
         area = FrameLayout(requireContext())
@@ -188,14 +189,14 @@ internal abstract class ArcadeFragment : Fragment() {
         pause.visibility = View.GONE
         score.visibility = View.GONE
         area.removeAllViews()
-        setControls(listOf(Control("KEMBALI KE DASHBOARD", action = ::close)), Color.WHITE)
+        setControls(listOf(Control("KEMBALI KE DASHBOARD", action = ::close)), 0xFFF9F4EA.toInt())
 
         val scroll = ScrollView(requireContext()).apply { isFillViewport = true }
         val wrapper = FrameLayout(requireContext()).apply { setPadding(dp(2), dp(14), dp(2), dp(16)) }
         val panel = LinearLayout(requireContext()).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
-            background = surface(Color.WHITE, 20)
+            background = surface(0xFFF9F4EA.toInt(), 20)
             setPadding(dp(16), dp(16), dp(16), dp(16))
         }
         val logo = ImageView(requireContext()).apply {
@@ -278,7 +279,7 @@ internal abstract class ArcadeFragment : Fragment() {
         caption.text = next.caption
         score.visibility = View.VISIBLE
         pause.visibility = View.VISIBLE
-        setControls(next.controls, Color.WHITE)
+        setControls(next.controls, 0xFFF9F4EA.toInt())
         mountBoard(next)
         next.board.onProgress = {
             if (round === next) {
@@ -321,7 +322,6 @@ internal abstract class ArcadeFragment : Fragment() {
         })
         playOverlay = button("PLAY", trackedGame.color) { togglePause() }.apply {
             textSize = 16f
-            elevation = dp(6).toFloat()
         }.also {
             area.addView(it, FrameLayout.LayoutParams(dp(132), dp(56), Gravity.CENTER))
         }
@@ -447,7 +447,7 @@ internal abstract class ArcadeFragment : Fragment() {
         pause.visibility = View.GONE
         playOverlay?.visibility = View.GONE
         directionPad?.visibility = View.INVISIBLE
-        setControls(emptyList(), Color.WHITE)
+        setControls(emptyList(), 0xFFF9F4EA.toInt())
 
         val app = MiniGamesApplication.instance
         val outcome = when {
@@ -494,7 +494,7 @@ internal abstract class ArcadeFragment : Fragment() {
         }
         val panel = LinearLayout(requireContext()).apply {
             orientation = LinearLayout.VERTICAL
-            background = surface(Color.WHITE, 20)
+            background = surface(0xFFF9F4EA.toInt(), 20)
             setPadding(dp(18), dp(18), dp(18), dp(18))
         }
         panel.addView(text(message, 20f, bold = true).apply {
@@ -502,7 +502,7 @@ internal abstract class ArcadeFragment : Fragment() {
             accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
         }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
         actions.forEachIndexed { index, action ->
-            val tint = if (index == 0) trackedGame.color else Color.WHITE
+            val tint = if (index == 0) trackedGame.color else 0xFFF9F4EA.toInt()
             panel.addView(button(action.label, tint, action.action), LinearLayout.LayoutParams(-1, -2).apply {
                 topMargin = dp(8)
             })
@@ -519,7 +519,7 @@ internal abstract class ArcadeFragment : Fragment() {
         activeControls.clear()
         footer.alpha = 1f
         controls.forEachIndexed { index, control ->
-            val color = if (index == 0) actionColor else Color.WHITE
+            val color = if (index == 0) actionColor else 0xFFF9F4EA.toInt()
             footer.addView(button(control.label, color) {
                 control.action()
                 refreshActiveControls()
@@ -557,10 +557,10 @@ internal abstract class ArcadeFragment : Fragment() {
         for ((button, isActive) in activeControls) {
             val selected = isActive()
             button.isChecked = selected
-            val fill = if (selected) Color.BLACK else Color.WHITE
+            val fill = if (selected) 0xFF231E1A.toInt() else 0xFFF9F4EA.toInt()
             if (button.backgroundTintList?.defaultColor != fill) {
                 button.backgroundTintList = ColorStateList.valueOf(fill)
-                button.setTextColor(if (selected) Color.WHITE else Color.BLACK)
+                button.setTextColor(if (selected) 0xFFF9F4EA.toInt() else 0xFF231E1A.toInt())
             }
         }
     }
@@ -578,10 +578,14 @@ internal abstract class ArcadeFragment : Fragment() {
         gravity = Gravity.CENTER_VERTICAL
     }
 
+    private val editorialInk = Color.parseColor("#231E1A")
+    private val editorialIvory = Color.parseColor("#F9F4EA")
+
     private fun button(label: String, tint: Int, action: () -> Unit) = MaterialButton(requireContext()).apply {
         text = label
         isAllCaps = false
-        setTextColor(Color.BLACK)
+        val isDark = ColorUtils.calculateLuminance(tint) < 0.42
+        setTextColor(if (isDark) editorialIvory else editorialInk)
         typeface = Typeface.DEFAULT_BOLD
         textSize = 13f
         minHeight = dp(48)
@@ -589,9 +593,10 @@ internal abstract class ArcadeFragment : Fragment() {
         minWidth = 0
         insetTop = 0
         insetBottom = 0
+        elevation = 0f
         setPadding(dp(6), dp(6), dp(6), dp(6))
         backgroundTintList = ColorStateList.valueOf(tint)
-        strokeColor = ColorStateList.valueOf(Color.BLACK)
+        strokeColor = ColorStateList.valueOf(editorialInk)
         strokeWidth = dp(2)
         cornerRadius = dp(12)
         setOnClickListener { action() }
@@ -600,13 +605,13 @@ internal abstract class ArcadeFragment : Fragment() {
     private fun text(label: String, size: Float, bold: Boolean = false) = TextView(requireContext()).apply {
         text = label
         textSize = size
-        setTextColor(Color.BLACK)
+        setTextColor(0xFF231E1A.toInt())
         if (bold) typeface = Typeface.create("sans-serif-black", Typeface.NORMAL)
     }
 
     private fun surface(tint: Int, radius: Int) = GradientDrawable().apply {
         setColor(tint)
-        setStroke(dp(2), Color.BLACK)
+        setStroke(dp(2), 0xFF231E1A.toInt())
         cornerRadius = dp(radius).toFloat()
     }
 

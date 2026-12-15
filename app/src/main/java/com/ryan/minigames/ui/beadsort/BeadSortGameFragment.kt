@@ -81,6 +81,14 @@ class BeadSortGameFragment : Fragment() {
             binding.boardView.engine = viewModel.engine
         }
 
+        binding.btnResetZoom.setOnClickListener {
+            binding.boardView.resetZoom(notify = true)
+        }
+
+        binding.boardView.onZoomChangedListener = { scale ->
+            binding.btnResetZoom.visibility = if (scale > 1.05f) View.VISIBLE else View.GONE
+        }
+
         binding.boardView.onMoveListener = {
             viewModel.onMoveMade()
         }
@@ -130,8 +138,8 @@ class BeadSortGameFragment : Fragment() {
         val btnSecondary = dialog.findViewById<MaterialButton>(R.id.dialog_btn_secondary)
 
         tvTitle.text = "WADAH PENUH!"
-        tvTitle.setTextColor(Color.BLACK)
-        tvMessage.text = "Kedua tempat 3x3 sudah penuh dan tidak ada warna yang bisa dipindahkan ke papan.\n\nUlangi stage ini untuk menyusun ulang langkahmu!"
+        tvTitle.setTextColor(androidx.core.content.ContextCompat.getColor(requireContext(), R.color.text_primary))
+        tvMessage.text = "Wadah 18 slot sudah penuh dan tidak ada warna yang bisa dipindahkan ke papan.\n\nUlangi stage ini untuk menyusun ulang langkahmu!"
 
         btnPrimary.text = "ULANGI STAGE"
         btnSecondary.text = "PILIH STAGE"
@@ -182,7 +190,7 @@ class BeadSortGameFragment : Fragment() {
         val btnSecondary = dialog.findViewById<MaterialButton>(R.id.dialog_btn_secondary)
 
         tvTitle.text = "STAGE SELESAI!"
-        tvTitle.setTextColor(Color.BLACK)
+        tvTitle.setTextColor(androidx.core.content.ContextCompat.getColor(requireContext(), R.color.text_primary))
         tvMessage.text = "Luar biasa! Seluruh manik telah tersusun sempurna sesuai pola!\n\nLangkah: $moves\nStreak harianmu bertambah!"
 
         btnPrimary.text = "STAGE BERIKUTNYA"

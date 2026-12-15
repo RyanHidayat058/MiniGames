@@ -28,27 +28,27 @@ class CropImageView @JvmOverloads constructor(
 
     // Paints
     private val overlayPaint = Paint().apply {
-        color = Color.BLACK
+        color = 0xFF231E1A.toInt()
         alpha = 180
         style = Paint.Style.FILL
     }
 
     private val borderOuterPaint = Paint().apply {
-        color = Color.BLACK
+        color = 0xFF231E1A.toInt()
         strokeWidth = 6f
         style = Paint.Style.STROKE
         isAntiAlias = true
     }
 
     private val borderInnerPaint = Paint().apply {
-        color = Color.parseColor("#B9E4E8")
+        color = Color.parseColor("#D9A64C")
         strokeWidth = 3f
         style = Paint.Style.STROKE
         isAntiAlias = true
     }
 
     private val gridPaint = Paint().apply {
-        color = Color.WHITE
+        color = 0xFFF9F4EA.toInt()
         alpha = 85
         strokeWidth = 2f
         style = Paint.Style.STROKE

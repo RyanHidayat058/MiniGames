@@ -76,22 +76,55 @@ data class BeadCell(
     )
 }
 
-data class BeadTray(
-    val index: Int,
-    var color: Int = 0,
-    var count: Int = 0
-) {
-    val isEmpty: Boolean get() = count <= 0
-    val isFull: Boolean get() = count >= CAPACITY
-    val remainingSpace: Int get() = (CAPACITY - count).coerceAtLeast(0)
+class BeadTray {
+    // Unified 18-slot tray (two 3x3 trays fused into 6x3), mixed colors allowed, auto-grouped by color!
+    val slots: MutableList<Int> = mutableListOf()
+
+    val count: Int get() = slots.size
+    val isEmpty: Boolean get() = slots.isEmpty()
+    val isFull: Boolean get() = slots.size >= CAPACITY
+    val remainingSpace: Int get() = (CAPACITY - slots.size).coerceAtLeast(0)
+
+    fun colorAt(slotIndex: Int): Int? = slots.getOrNull(slotIndex)
+
+    fun countOfColor(color: Int): Int = slots.count { it == color }
+
+    fun indicesOfColor(color: Int): List<Int> =
+        slots.mapIndexedNotNull { idx, c -> if (c == color) idx else null }
+
+    fun addBeadsAutoGroup(color: Int, addCount: Int): List<Int> {
+        val actual = addCount.coerceAtMost(remainingSpace)
+        if (actual <= 0) return emptyList()
+        val lastSameIdx = slots.indexOfLast { it == color }
+        val insertAt = if (lastSameIdx >= 0) lastSameIdx + 1 else slots.size
+        val insertedIndices = ArrayList<Int>(actual)
+        for (i in 0 until actual) {
+            slots.add(insertAt + i, color)
+            insertedIndices.add(insertAt + i)
+        }
+        return insertedIndices
+    }
+
+    fun removeBeadsOfColor(color: Int, removeCount: Int): List<Int> {
+        val matching = indicesOfColor(color)
+        val actual = removeCount.coerceAtMost(matching.size)
+        if (actual <= 0) return emptyList()
+        // Remove from the tail of this color's group so remaining beads shift smoothly
+        val removedIndices = matching.takeLast(actual)
+        for (idx in removedIndices.asReversed()) {
+            slots.removeAt(idx)
+        }
+        return removedIndices
+    }
 
     fun clear() {
-        color = 0
-        count = 0
+        slots.clear()
     }
 
     companion object {
-        const val CAPACITY = 9
+        const val CAPACITY = 18
+        const val COLS = 6
+        const val ROWS = 3
     }
 }
 
@@ -107,8 +140,7 @@ sealed class BeadMoveResult {
     data class BoardToTray(
         val fromCells: List<Pair<Int, Int>>,
         val color: Int,
-        val trayIndex: Int,
-        val startTraySlot: Int
+        val destSlots: List<Int>
     ) : BeadMoveResult()
 
     data class BoardToBoard(
@@ -118,18 +150,8 @@ sealed class BeadMoveResult {
     ) : BeadMoveResult()
 
     data class TrayToBoard(
-        val trayIndex: Int,
-        val startTraySlot: Int,
+        val fromSlots: List<Int>,
         val toCells: List<Pair<Int, Int>>,
-        val color: Int
-    ) : BeadMoveResult()
-
-    data class TrayTransfer(
-        val fromTrayIndex: Int,
-        val toTrayIndex: Int,
-        val startFromSlot: Int,
-        val startToSlot: Int,
-        val movedCount: Int,
         val color: Int
     ) : BeadMoveResult()
 

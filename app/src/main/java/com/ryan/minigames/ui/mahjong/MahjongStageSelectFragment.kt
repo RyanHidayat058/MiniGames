@@ -119,7 +119,7 @@ class MahjongStageSelectFragment : Fragment() {
         val btnSecondary = dialog.findViewById<MaterialButton>(R.id.dialog_btn_secondary)
 
         tvTitle.text = "STAGE $stage TERSIMPAN"
-        tvTitle.setTextColor(Color.BLACK)
+        tvTitle.setTextColor(0xFF231E1A.toInt())
         tvMessage.text = "Kamu memiliki progres kartu di Stage $stage. Ingin melanjutkan atau mulai ulang dari awal?"
         btnPrimary.text = "LANJUTKAN"
         btnSecondary.text = "ULANG BARU"

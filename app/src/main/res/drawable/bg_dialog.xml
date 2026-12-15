@@ -1,24 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Neobrutalism Hard Shadow (6dp offset) -->
-    <item
-        android:left="6dp"
-        android:top="6dp">
+    <!-- Crisp solid hard offset shadow (0dp 4dp 0dp #231E1A) -->
+    <item android:top="4dp">
         <shape android:shape="rectangle">
             <solid android:color="@color/shadow_color" />
             <corners android:radius="16dp" />
         </shape>
     </item>
-
-    <!-- Dialog surface -->
-    <item
-        android:right="6dp"
-        android:bottom="6dp">
+    <!-- Dialog Ivory surface -->
+    <item android:bottom="4dp">
         <shape android:shape="rectangle">
             <solid android:color="@color/surface" />
             <corners android:radius="16dp" />
             <stroke
-                android:width="3dp"
+                android:width="1.5dp"
                 android:color="@color/border_color" />
         </shape>
     </item>

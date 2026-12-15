@@ -31,7 +31,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:fontFamily="sans-serif-medium"
-            android:textColor="#000000"
+            android:textColor="#231E1A"
             android:textSize="14sp"
             tools:text="Halo bro! Udah main Wordle hari ini?" />
 
@@ -42,7 +42,7 @@
             android:layout_gravity="end"
             android:layout_marginTop="3dp"
             android:fontFamily="sans-serif"
-            android:textColor="#3C5359"
+            android:textColor="@color/text_secondary"
             android:textSize="11sp"
             tools:text="15:42" />
     </LinearLayout>
@@ -63,7 +63,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="@drawable/bg_card"
-            android:backgroundTint="#B9E4E8"
+            android:backgroundTint="#D9A64C"
             android:gravity="center"
             android:orientation="vertical"
             android:padding="12dp">
@@ -82,7 +82,7 @@
                 android:layout_marginTop="4dp"
                 android:fontFamily="sans-serif-black"
                 android:gravity="center"
-                android:textColor="#000000"
+                android:textColor="#231E1A"
                 android:textSize="13sp"
                 tools:text="GG WP!" />
 
@@ -93,7 +93,7 @@
                 android:layout_marginTop="2dp"
                 android:fontFamily="sans-serif-bold"
                 android:gravity="center"
-                android:textColor="#000000"
+                android:textColor="#231E1A"
                 android:textSize="9sp"
                 tools:text="WELL PLAYED" />
         </LinearLayout>
@@ -106,7 +106,7 @@
             android:visibility="gone"
             app:cardCornerRadius="14dp"
             app:cardElevation="0dp"
-            app:strokeColor="#000000"
+            app:strokeColor="#231E1A"
             app:strokeWidth="0dp"
             app:cardBackgroundColor="@android:color/transparent"
             tools:visibility="gone">
@@ -125,7 +125,7 @@
             android:layout_gravity="end"
             android:layout_marginTop="2dp"
             android:fontFamily="sans-serif"
-            android:textColor="#3C5359"
+            android:textColor="@color/text_secondary"
             android:textSize="11sp"
             tools:text="15:42" />
     </LinearLayout>
@@ -152,7 +152,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:fontFamily="sans-serif-medium"
-            android:textColor="#000000"
+            android:textColor="#231E1A"
             android:textSize="11sp"
             android:textStyle="bold"
             tools:text="@kareem" />
@@ -163,7 +163,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
             android:fontFamily="sans-serif"
-            android:textColor="#000000"
+            android:textColor="#231E1A"
             android:textSize="14sp"
             tools:text="Udah dong, streak gue masih aman!" />
 
@@ -174,7 +174,7 @@
             android:layout_gravity="end"
             android:layout_marginTop="3dp"
             android:fontFamily="sans-serif"
-            android:textColor="#3C5359"
+            android:textColor="@color/text_secondary"
             android:textSize="11sp"
             tools:text="15:43" />
     </LinearLayout>
@@ -197,7 +197,7 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="2dp"
             android:fontFamily="sans-serif-medium"
-            android:textColor="#000000"
+            android:textColor="#231E1A"
             android:textSize="11sp"
             android:textStyle="bold"
             tools:text="@kareem" />
@@ -207,7 +207,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="@drawable/bg_card"
-            android:backgroundTint="#FFFFFF"
+            android:backgroundTint="#F9F4EA"
             android:gravity="center"
             android:orientation="vertical"
             android:padding="12dp">
@@ -226,7 +226,7 @@
                 android:layout_marginTop="4dp"
                 android:fontFamily="sans-serif-black"
                 android:gravity="center"
-                android:textColor="#000000"
+                android:textColor="#231E1A"
                 android:textSize="13sp"
                 tools:text="AYO MABAR!" />
 
@@ -237,7 +237,7 @@
                 android:layout_marginTop="2dp"
                 android:fontFamily="sans-serif-bold"
                 android:gravity="center"
-                android:textColor="#000000"
+                android:textColor="#231E1A"
                 android:textSize="9sp"
                 tools:text="LET'S PLAY" />
         </LinearLayout>
@@ -250,7 +250,7 @@
             android:visibility="gone"
             app:cardCornerRadius="14dp"
             app:cardElevation="0dp"
-            app:strokeColor="#000000"
+            app:strokeColor="#231E1A"
             app:strokeWidth="0dp"
             app:cardBackgroundColor="@android:color/transparent"
             tools:visibility="gone">
@@ -269,7 +269,7 @@
             android:layout_gravity="start"
             android:layout_marginTop="2dp"
             android:fontFamily="sans-serif"
-            android:textColor="#3C5359"
+            android:textColor="@color/text_secondary"
             android:textSize="11sp"
             tools:text="15:43" />
     </LinearLayout>
@@ -283,10 +283,10 @@
         android:layout_marginTop="6dp"
         android:layout_marginBottom="6dp"
         android:visibility="gone"
-        app:cardBackgroundColor="#B9E4E8"
+        app:cardBackgroundColor="#D9A64C"
         app:cardCornerRadius="14dp"
         app:cardElevation="0dp"
-        app:strokeColor="#000000"
+        app:strokeColor="#231E1A"
         app:strokeWidth="2.5dp"
         tools:visibility="visible">
 
@@ -302,7 +302,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="sans-serif-black"
                 android:text="AJAKAN TIC-TAC-TOE"
-                android:textColor="#000000"
+                android:textColor="#231E1A"
                 android:textSize="14sp" />
 
             <TextView
@@ -312,7 +312,7 @@
                 android:layout_marginTop="4dp"
                 android:fontFamily="sans-serif-medium"
                 android:text="Mengajakmu bermain duel Tic-Tac-Toe!"
-                android:textColor="#000000"
+                android:textColor="#231E1A"
                 android:textSize="12sp" />
 
             <com.google.android.material.button.MaterialButton
@@ -322,11 +322,11 @@
                 android:layout_marginTop="10dp"
                 android:fontFamily="sans-serif-black"
                 android:text="GABUNG PERMAINAN"
-                android:textColor="#000000"
+                android:textColor="#231E1A"
                 android:textSize="12sp"
-                app:backgroundTint="#FFFFFF"
+                app:backgroundTint="#F9F4EA"
                 app:cornerRadius="10dp"
-                app:strokeColor="#000000"
+                app:strokeColor="#231E1A"
                 app:strokeWidth="2dp" />
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>

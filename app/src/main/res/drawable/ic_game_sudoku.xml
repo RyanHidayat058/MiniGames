@@ -6,34 +6,34 @@
 
     <!-- Outer Rounded Box with Black Stroke -->
     <path
-        android:fillColor="#FFFFFF"
-        android:strokeColor="#000000"
+        android:fillColor="#F9F4EA"
+        android:strokeColor="#231E1A"
         android:strokeWidth="3"
         android:strokeLineJoin="round"
         android:pathData="M13,9 h22 c2.2,0 4,1.8 4,4 v22 c0,2.2 -1.8,4 -4,4 H13 c-2.2,0 -4,-1.8 -4,-4 V13 c0,-2.2 1.8,-4 4,-4 Z" />
 
     <!-- Grid Vertical Lines -->
     <path
-        android:strokeColor="#000000"
+        android:strokeColor="#231E1A"
         android:strokeWidth="2"
         android:pathData="M19,9 v30 M29,9 v30" />
 
     <!-- Grid Horizontal Lines -->
     <path
-        android:strokeColor="#000000"
+        android:strokeColor="#231E1A"
         android:strokeWidth="2"
         android:pathData="M9,19 h30 M9,29 h30" />
 
     <!-- Highlighted Center Tile (Yellow) -->
     <path
-        android:fillColor="#FFFFFF"
-        android:strokeColor="#000000"
+        android:fillColor="#F9F4EA"
+        android:strokeColor="#231E1A"
         android:strokeWidth="1.5"
         android:pathData="M21,21 h6 v6 h-6 Z" />
 
     <!-- Number 1 in Top-Left (Blue) -->
     <path
-        android:strokeColor="#000000"
+        android:strokeColor="#231E1A"
         android:strokeWidth="2"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
@@ -41,7 +41,7 @@
 
     <!-- Number 7 in Top-Right (Red) -->
     <path
-        android:strokeColor="#000000"
+        android:strokeColor="#231E1A"
         android:strokeWidth="2"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
@@ -49,7 +49,7 @@
 
     <!-- Number 4 in Bottom-Left (Green) -->
     <path
-        android:strokeColor="#000000"
+        android:strokeColor="#231E1A"
         android:strokeWidth="2"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
@@ -57,7 +57,7 @@
 
     <!-- Number 5 in Bottom-Right (Purple) -->
     <path
-        android:strokeColor="#000000"
+        android:strokeColor="#231E1A"
         android:strokeWidth="2"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"

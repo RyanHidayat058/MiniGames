@@ -245,21 +245,21 @@ class SettingsFragment : Fragment() {
 
         if (hasStorage) {
             tvStorageStatus?.text = "DIIZINKAN"
-            tvStorageStatus?.setTextColor(Color.parseColor("#000000"))
+            tvStorageStatus?.setTextColor(Color.parseColor("#231E1A"))
             btnToggleStorage?.text = "Atur di Sistem"
         } else {
             tvStorageStatus?.text = "BELUM DIIZINKAN"
-            tvStorageStatus?.setTextColor(Color.parseColor("#000000"))
+            tvStorageStatus?.setTextColor(Color.parseColor("#231E1A"))
             btnToggleStorage?.text = "Minta Izin"
         }
 
         if (hasNotif) {
             tvNotifStatus?.text = "DIIZINKAN"
-            tvNotifStatus?.setTextColor(Color.parseColor("#000000"))
+            tvNotifStatus?.setTextColor(Color.parseColor("#231E1A"))
             btnToggleNotif?.text = "Atur di Sistem"
         } else {
             tvNotifStatus?.text = "BELUM DIIZINKAN"
-            tvNotifStatus?.setTextColor(Color.parseColor("#000000"))
+            tvNotifStatus?.setTextColor(Color.parseColor("#231E1A"))
             btnToggleNotif?.text = "Minta Izin"
         }
     }
@@ -287,7 +287,7 @@ class SettingsFragment : Fragment() {
         val btnSecondary = dialog.findViewById<MaterialButton>(R.id.dialog_btn_secondary)
 
         tvTitle.text = "Akun Tamu"
-        tvTitle.setTextColor(Color.parseColor("#000000"))
+        tvTitle.setTextColor(Color.parseColor("#231E1A"))
         tvMessage.text = "Fitur ganti kata sandi hanya tersedia untuk pengguna yang telah terdaftar dan login ke akun mereka. Silakan masuk terlebih dahulu melalui halaman profil."
 
         btnPrimary.text = "Mengerti"
@@ -389,7 +389,7 @@ class SettingsFragment : Fragment() {
         val btnSecondary = dialog.findViewById<MaterialButton>(R.id.dialog_btn_secondary)
 
         tvTitle.text = "Mini Games"
-        tvTitle.setTextColor(Color.parseColor("#000000"))
+        tvTitle.setTextColor(Color.parseColor("#231E1A"))
         tvMessage.text = "Versi: 1.0.0\nDesain: Neobrutalism System\n\nKompilasi game asah otak terbaik: Wordle, Sudoku, Block Puzzle, Block Blast, Sand Sorting, Tic-Tac-Toe, dan Minesweeper!"
 
         btnPrimary.text = "Tutup"

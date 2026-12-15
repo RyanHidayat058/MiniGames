@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="block_blast_screen">#EEE4FF</color>
-    <color name="block_puzzle_screen">#DCE5FF</color>
-    <color name="flow_free_screen">#E8E4FB</color>
-    <color name="hashi_screen">#D3ECE8</color>
-    <color name="killer_sudoku_screen">#EEE3F8</color>
-    <color name="mahjong_screen">#DFEEDB</color>
-    <color name="minesweeper_screen">#E4ECD8</color>
-    <color name="sand_sort_screen">#F8E8D4</color>
-    <color name="sudoku_screen">#E0EDF9</color>
-    <color name="wordle_screen">#F9ECD8</color>
+    <color name="block_blast_screen">#EFE7D8</color>
+    <color name="block_puzzle_screen">#EFE7D8</color>
+    <color name="flow_free_screen">#EFE7D8</color>
+    <color name="hashi_screen">#EFE7D8</color>
+    <color name="killer_sudoku_screen">#EFE7D8</color>
+    <color name="mahjong_screen">#EFE7D8</color>
+    <color name="minesweeper_screen">#EFE7D8</color>
+    <color name="sand_sort_screen">#EFE7D8</color>
+    <color name="sudoku_screen">#EFE7D8</color>
+    <color name="wordle_screen">#EFE7D8</color>
 </resources>

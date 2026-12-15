@@ -284,14 +284,14 @@ class HashiBoardView @JvmOverloads constructor(
                     Color.rgb(54, 198, 118),
                     Color.rgb(28, 146, 82),
                     Color.argb(140, 24, 126, 70),
-                    Color.WHITE
+                    0xFFF9F4EA.toInt()
                 )
                 currentBridges > isl.requiredBridges -> SphereColors(
                     Color.rgb(255, 166, 174),
                     Color.rgb(232, 72, 85),
                     Color.rgb(176, 36, 48),
                     Color.argb(140, 150, 28, 40),
-                    Color.WHITE
+                    0xFFF9F4EA.toInt()
                 )
                 else -> SphereColors(
                     Color.rgb(255, 255, 255),

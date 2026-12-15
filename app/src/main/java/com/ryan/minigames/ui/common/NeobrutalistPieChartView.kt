@@ -23,10 +23,14 @@ class NeobrutalistPieChartView @JvmOverloads constructor(
         style = Paint.Style.FILL
     }
 
+    private val inkColor = Color.parseColor("#231E1A")
+    private val ivoryColor = Color.parseColor("#F9F4EA")
+    private val oatSandColor = Color.parseColor("#E3D9C6")
+
     private val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        strokeWidth = 3.5f
-        color = Color.BLACK
+        strokeWidth = 3f
+        color = inkColor
     }
 
     private val centerHolePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -35,7 +39,7 @@ class NeobrutalistPieChartView @JvmOverloads constructor(
 
     private val emptyPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
-        color = Color.parseColor("#B9E4E8")
+        color = oatSandColor
     }
 
     private val oval = RectF()
@@ -53,8 +57,8 @@ class NeobrutalistPieChartView @JvmOverloads constructor(
         val h = height.toFloat()
         if (w <= 0 || h <= 0) return
 
-        borderPaint.color = Color.BLACK
-        centerHolePaint.color = Color.WHITE
+        borderPaint.color = inkColor
+        centerHolePaint.color = ivoryColor
 
         val size = minOf(w, h) - 16f
         val left = (w - size) / 2f

@@ -22,7 +22,7 @@
             android:layout_height="56dp"
             android:layout_marginTop="24dp"
             android:background="@drawable/bg_game_icon_container"
-            android:backgroundTint="#B9E4E8"
+            android:backgroundTint="#D9A64C"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent">
 
@@ -32,7 +32,7 @@
                 android:layout_gravity="center"
                 android:contentDescription="Mini Games Logo"
                 android:src="@drawable/ic_nav_games"
-                app:tint="#000000" />
+                app:tint="#231E1A" />
         </FrameLayout>
 
         <!-- Header Titles -->
@@ -84,7 +84,7 @@
                 android:focusable="true"
                 android:gravity="center"
                 android:text="MASUK"
-                android:textColor="#000000"
+                android:textColor="#231E1A"
                 android:textSize="13sp"
                 android:textStyle="bold" />
 
@@ -98,7 +98,7 @@
                 android:focusable="true"
                 android:gravity="center"
                 android:text="DAFTAR BARU"
-                android:textColor="#000000"
+                android:textColor="#231E1A"
                 android:textSize="13sp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -160,7 +160,7 @@
                     android:paddingStart="14dp"
                     android:paddingEnd="14dp"
                     android:textColor="@color/text_primary"
-                    android:textColorHint="#000000"
+                    android:textColorHint="#231E1A"
                     android:textSize="14sp" />
 
                 <!-- Password Field -->
@@ -187,7 +187,7 @@
                     android:paddingStart="14dp"
                     android:paddingEnd="14dp"
                     android:textColor="@color/text_primary"
-                    android:textColorHint="#000000"
+                    android:textColorHint="#231E1A"
                     android:textSize="14sp" />
 
                 <!-- PIN Field (Register & Forgot Password) -->
@@ -216,7 +216,7 @@
                     android:paddingStart="14dp"
                     android:paddingEnd="14dp"
                     android:textColor="@color/text_primary"
-                    android:textColorHint="#000000"
+                    android:textColorHint="#231E1A"
                     android:textSize="14sp"
                     android:visibility="gone" />
 
@@ -242,15 +242,15 @@
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
                 android:layout_marginTop="16dp"
-                android:backgroundTint="#B9E4E8"
+                android:backgroundTint="#D9A64C"
                 android:text="MASUK KE GAME"
-                android:textColor="#000000"
+                android:textColor="#231E1A"
                 android:textSize="14sp"
                 android:textStyle="bold"
                 app:cornerRadius="10dp"
                 app:elevation="0dp"
                 app:layout_constraintTop_toBottomOf="@id/tv_auth_error"
-                app:strokeColor="#000000"
+                app:strokeColor="#231E1A"
                 app:strokeWidth="2.5dp" />
 
             <!-- Forgot Password Link (Blue Font Color as requested) -->
@@ -261,7 +261,7 @@
                 android:layout_marginTop="12dp"
                 android:padding="6dp"
                 android:text="Lupa Password? Reset dengan PIN"
-                android:textColor="#000000"
+                android:textColor="#231E1A"
                 android:textSize="13sp"
                 android:textStyle="bold"
                 app:layout_constraintEnd_toEndOf="parent"
@@ -276,7 +276,7 @@
                 android:layout_marginTop="12dp"
                 android:padding="6dp"
                 android:text="Kembali ke Halaman Masuk"
-                android:textColor="#000000"
+                android:textColor="#231E1A"
                 android:textSize="13sp"
                 android:textStyle="bold"
                 android:visibility="gone"

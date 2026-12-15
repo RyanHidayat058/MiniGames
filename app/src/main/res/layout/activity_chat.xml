@@ -5,7 +5,7 @@
     android:id="@+id/chat_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#EDF7F7">
+    android:background="@color/bg_main">
 
     <!-- Header Bar -->
     <LinearLayout
@@ -33,14 +33,14 @@
                 android:insetTop="0dp"
                 android:insetRight="0dp"
                 android:insetBottom="0dp"
-                app:backgroundTint="#FFFFFF"
+                app:backgroundTint="#F9F4EA"
                 app:cornerRadius="12dp"
                 app:icon="@drawable/ic_back"
                 app:iconGravity="textStart"
                 app:iconPadding="0dp"
                 app:iconSize="22dp"
-                app:iconTint="#000000"
-                app:strokeColor="#000000"
+                app:iconTint="#231E1A"
+                app:strokeColor="#231E1A"
                 app:strokeWidth="2.5dp" />
 
             <com.google.android.material.card.MaterialCardView
@@ -52,7 +52,7 @@
                 app:cardElevation="0dp"
                 app:strokeWidth="2dp"
                 app:strokeColor="@color/border_color"
-                app:cardBackgroundColor="#B9E4E8">
+                app:cardBackgroundColor="#D9A64C">
 
                 <FrameLayout
                     android:layout_width="match_parent"
@@ -64,7 +64,7 @@
                         android:layout_height="wrap_content"
                         android:layout_gravity="center"
                         android:fontFamily="sans-serif-black"
-                        android:textColor="#000000"
+                        android:textColor="#231E1A"
                         android:textSize="18sp"
                         tools:text="K" />
 
@@ -90,7 +90,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:fontFamily="sans-serif-black"
-                    android:textColor="#000000"
+                    android:textColor="#231E1A"
                     android:textSize="16sp"
                     tools:text="@kareem" />
 
@@ -100,7 +100,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="1dp"
                     android:fontFamily="sans-serif-bold"
-                    android:textColor="#000000"
+                    android:textColor="#231E1A"
                     android:textSize="11sp"
                     tools:text="Teman Bermain • Streak: 3 Hari" />
             </LinearLayout>
@@ -158,7 +158,7 @@
         android:id="@+id/layout_whatsapp_panel"
         android:layout_width="match_parent"
         android:layout_height="270dp"
-        android:background="#FFFFFF"
+        android:background="#F9F4EA"
         android:orientation="vertical"
         android:visibility="gone"
         app:layout_constraintBottom_toTopOf="@id/layout_chat_input_bar"
@@ -168,7 +168,7 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="40dp"
-            android:background="#FFFFFF"
+            android:background="#F9F4EA"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingStart="8dp"
@@ -184,9 +184,9 @@
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
                 android:text="Emoji"
-                android:textColor="#000000"
+                android:textColor="#231E1A"
                 android:textSize="12sp"
-                app:backgroundTint="#FFFFFF"
+                app:backgroundTint="#F9F4EA"
                 app:cornerRadius="8dp" />
 
             <com.google.android.material.button.MaterialButton
@@ -200,7 +200,7 @@
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
                 android:text="Stiker"
-                android:textColor="#000000"
+                android:textColor="#231E1A"
                 android:textSize="12sp"
                 app:backgroundTint="@android:color/transparent"
                 app:cornerRadius="8dp" />
@@ -223,7 +223,7 @@
             <HorizontalScrollView
                 android:layout_width="match_parent"
                 android:layout_height="38dp"
-                android:background="#FFFFFF"
+                android:background="#F9F4EA"
                 android:scrollbars="none">
 
                 <LinearLayout
@@ -266,10 +266,10 @@
                     android:minWidth="0dp"
                     android:padding="0dp"
                     android:text="⌫"
-                    android:textColor="#000000"
+                    android:textColor="#231E1A"
                     android:textSize="18sp"
                     android:textStyle="bold"
-                    app:backgroundTint="#FFFFFF"
+                    app:backgroundTint="#F9F4EA"
                     app:cornerRadius="10dp"
                     app:strokeColor="@color/border_color"
                     app:strokeWidth="2dp" />
@@ -288,7 +288,7 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="36dp"
-                android:background="#FFFFFF"
+                android:background="#F9F4EA"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:paddingStart="8dp"
@@ -303,9 +303,9 @@
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
                     android:text="Favorit"
-                    android:textColor="#000000"
+                    android:textColor="#231E1A"
                     android:textSize="11sp"
-                    app:backgroundTint="#FFFFFF"
+                    app:backgroundTint="#F9F4EA"
                     app:cornerRadius="6dp" />
 
                 <com.google.android.material.button.MaterialButton
@@ -318,7 +318,7 @@
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
                     android:text="Stiker saya"
-                    android:textColor="#000000"
+                    android:textColor="#231E1A"
                     android:textSize="11sp"
                     app:backgroundTint="@android:color/transparent"
                     app:cornerRadius="6dp" />
@@ -333,7 +333,7 @@
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
                     android:text="Paket game"
-                    android:textColor="#000000"
+                    android:textColor="#231E1A"
                     android:textSize="11sp"
                     app:backgroundTint="@android:color/transparent"
                     app:cornerRadius="6dp" />
@@ -365,7 +365,7 @@
                             android:gravity="center"
                             android:lineSpacingExtra="3dp"
                             android:text="Belum ada favorit. Tekan lama stiker untuk menyimpannya."
-                            android:textColor="#000000"
+                            android:textColor="#231E1A"
                             android:textSize="12sp"
                             android:visibility="gone" />
 
@@ -491,7 +491,7 @@
             android:paddingHorizontal="12dp"
             android:paddingVertical="10dp"
             android:textColor="@color/text_primary"
-            android:textColorHint="#506167"
+            android:textColorHint="@color/text_secondary"
             android:textSize="15sp" />
 
         <com.google.android.material.button.MaterialButton
@@ -507,7 +507,7 @@
             app:iconGravity="textStart"
             app:iconPadding="0dp"
             app:iconSize="22dp"
-            app:iconTint="@color/text_primary"
+            app:iconTint="@color/surface"
             app:strokeColor="@color/border_color"
             app:strokeWidth="2dp" />
     </LinearLayout>

@@ -137,7 +137,7 @@ internal class OrbitBoard(context: Context, val game: OrbitGame) : ArcadeBoard(c
     }
 
     override fun drawArena(canvas: Canvas) {
-        rect(canvas, 0f, 0f, 1000f, 1000f, 34f, Color.BLACK)
+        rect(canvas, 0f, 0f, 1000f, 1000f, 34f, 0xFF231E1A.toInt())
         canvas.save()
         canvas.clipPath(clip)
 
@@ -240,7 +240,7 @@ internal class OrbitBoard(context: Context, val game: OrbitGame) : ArcadeBoard(c
         fxPaint.alpha = 255
         fxPaint.shader = RadialGradient(
             x, y, 66f,
-            intArrayOf(0xFFFFFFFF.toInt(), 0xCC9AF6FF.toInt(), 0x4444C8FF.toInt(), 0x00000000),
+            intArrayOf(0xFFF9F4EA.toInt(), 0xCC9AF6FF.toInt(), 0x4444C8FF.toInt(), 0x00000000),
             floatArrayOf(0f, 0.35f, 0.68f, 1f),
             Shader.TileMode.CLAMP
         )
@@ -273,7 +273,7 @@ internal class OrbitBoard(context: Context, val game: OrbitGame) : ArcadeBoard(c
 
         // Pure white glowing center
         val coreR = 17f + sin(time * 5.2f) * 2.5f
-        fxPaint.color = Color.WHITE
+        fxPaint.color = 0xFFF9F4EA.toInt()
         canvas.drawCircle(x, y, coreR, fxPaint)
     }
 
@@ -284,7 +284,7 @@ internal class OrbitBoard(context: Context, val game: OrbitGame) : ArcadeBoard(c
         fxPaint.alpha = 255
         fxPaint.shader = RadialGradient(
             x, y, 68f * dangerBoost,
-            intArrayOf(0xFF000000.toInt(), 0xEE5E24A8.toInt(), 0xAAFF7B2E.toInt(), 0x00000000),
+            intArrayOf(0xFF231E1A.toInt(), 0xEE5E24A8.toInt(), 0xAAFF7B2E.toInt(), 0x00000000),
             floatArrayOf(0.32f, 0.52f, 0.72f, 1f),
             Shader.TileMode.CLAMP
         )
@@ -496,7 +496,7 @@ internal class OrbitBoard(context: Context, val game: OrbitGame) : ArcadeBoard(c
         hullPath.lineTo(-40f - flameLen * 0.6f, 0f)
         hullPath.lineTo(-40f, 6f)
         hullPath.close()
-        fxPaint.color = 0xFFFFFFFF.toInt()
+        fxPaint.color = 0xFFF9F4EA.toInt()
         canvas.drawPath(hullPath, fxPaint)
 
         // 2. Soft drop shadow beneath jet

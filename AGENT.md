@@ -16,31 +16,45 @@ Dokumen ini berisi panduan arsitektur, batasan desain, aturan pengkodean, dan pr
 
 ---
 
-## 1. Aturan Desain Wajib (Non-Negotiable Design Rules)
+## 1. Aturan Desain Wajib (Warm Tactile Editorial Design System)
 
-### A. Palet 3 Warna Wajib (Strict 3-Color Policy)
-Seluruh antarmuka aplikasi, komponen XML, custom canvas views, dan aset tema **HANYA** diperbolehkan menggunakan 3 warna:
-1. **`#B9E4E8`** — Warna Aksen / Brand / Highlight / Button Primer / Ubin Aktif.
-2. **`#FFFFFF`** (Putih) — Surface / Card / Ubin Normal / Background Dialog.
-3. **`#000000`** (Hitam) — Seluruh Teks, Border, Stroke Kisi, Ikon, Bayangan Keras.
-*(Warna transparan `#00000000` / `@android:color/transparent` diperbolehkan hanya untuk overlay/ripple).*
+### A. Palet Warna Resmi (Pengganti Neobrutalism)
+Seluruh antarmuka aplikasi, komponen XML, dialog, lobby, dan custom canvas views menggunakan gaya **Warm Tactile Editorial / Modern Indie Tabletop**:
+1. **`#EFE7D8`** (`bg_main` / Warm Parchment) — Latar utama aplikasi.
+2. **`#F9F4EA`** (`surface` / Soft Ivory Paper) — Permukaan kartu, dialog, bottom bar, input.
+3. **`#E3D9C6`** (`surface_muted` / Oat Sand) — Latar chip, tab non-aktif, slot kosong.
+4. **`#231E1A`** (`text_primary` / Espresso Ink) — Teks utama, ikon, border tajam (`1.5dp`), hard offset shadow (`0dp 3dp 0dp #231E1A`).
+5. **`#5B5147`** (`text_secondary` / Roasted Umber) — Subjudul, caption, label pendukung.
+6. **Aksen Studio Curated (Earthy & High-Contrast):**
+   - Terracotta Clay `#C45A3D` (CTA utama, Multiplayer, Boss, error)
+   - Deep Sage Forest `#3A6E53` (sukses, selesai, aktif)
+   - Warm Ochre `#C98C32` (streak, peringatan, highlight)
+   - Vintage Slate `#395575` (aksen sekunder, info)
+   - Muted Plum `#734966` (variasi aksen)
 
+### B. NEGATIVE CONSTRAINTS (STRICTLY AVOID — 0 PELANGGARAN)
 > [!CAUTION]
-> **DILARANG KERAS** menggunakan warna abu-abu (misal: `#E2E8F0`, `#CBD5E1`, `#64748B`, `#94A3B8`, `#374151`, `#F1F5F9`, `#F8FAFC`), kuning, merah, hijau, biru selain `#B9E4E8` pada elemen UI aplikasi!
+> - **DO NOT** use pure black (`#000000`) or pure white (`#FFFFFF`) anywhere in the UI chrome or app screens.
+> - **DO NOT** use neon colors, electric cyan, hot magenta, neon purple, lime green, or oversaturated RGB primaries on UI chrome, backgrounds, buttons, headers, or cards.
+> - **DO NOT** use bloom, outer glow, neon borders, glassmorphism, frosted blur, or multi-color rainbow gradients.
+> - **DO NOT** use soft/blurry drop shadows — always use crisp solid hard offset shadows (e.g., `0dp 3dp 0dp #231E1A`).
+> - **DO NOT** use glossy 3D plastic textures, metallic chrome reflections, or flashy casino-style particle explosions.
+> - **DO NOT** clutter the portrait screen with oversized HUD bars or low-contrast pastel-on-pastel text.
+> - **PENGECUALIAN WARNA REALISTIS IN-GAME:** Elemen permainan inti yang secara alami membutuhkan warna realistis/cerah agar mudah dibedakan saat bermain (seperti manik pixel-art di **Bead Sort**, warna pasir di **Sand Sorting**, warna pipa **Flow Free**, warna gambar **Nonogram**, atau warna planet di **Marble Orbit**) **diperbolehkan** memakai warna aslinya. Namun seluruh chrome/bingkai/HUD/background/tombol/dialog di sekitarnya tetap wajib mengikuti Warm Tactile Editorial.
 
-### B. Mode Terang Eksklusif (No Dark Mode)
-- Aplikasi ini **hanya** mendukung mode terang.
-- **Jangan pernah membuat folder `res/values-night`** atau menambahkan kembali pemilih tema gelap.
-- Pada `MiniGamesApplication.kt`, mode malam dikunci secara permanen:
-  ```kotlin
-  AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
-  ```
-- Seluruh tema berinduk pada `Theme.Material3.Light.NoActionBar`.
+### C. Mode Terang Eksklusif (No Dark Mode)
+- Aplikasi ini **hanya** mendukung mode terang hangat (*Warm Parchment*).
+- **Jangan pernah membuat folder `res/values-night`**.
+- Pada `MiniGamesApplication.kt`, mode malam dikunci permanen (`AppCompatDelegate.MODE_NIGHT_NO`).
 
-### C. Gaya Neobrutalisme
-- Border tebal: `2.0dp` sampai `3.0dp` garis hitam solid.
-- Bayangan keras (*hard shadow*): Offset X `2.5dp` - `4dp`, Offset Y `2.5dp` - `4dp`, warna hitam pekat tanpa blur.
-- Tipografi: Gunakan `sans-serif-black` atau `sans-serif-bold` dengan kontras maksimal.
+### D. Standar Dashboard, Responsive & Orientasi (Opsi 1 — Hybrid)
+- **Dashboard 2.0:** 2 Tab Segmented Switcher (**`SOLO`** | **`MULTIPLAYER`**), grid **2 kolom kartu Banner WebP 16:10** + judul game kontras tinggi (tanpa chip filter kategori).
+- **Responsive Semua Ukuran HP & Tablet Android:** Semua tombol minimal touch target `48dp`, tidak ada tombol melenceng/terpotong di berbagai rasio layar, dan pada Tablet (`sw600dp+`) konten tetap terpusat rapi dengan batas lebar adaptif (`maxWidth`) agar tidak melar gepeng.
+- **Orientasi Hybrid (Opsi 1):**
+  - Dashboard & game-game portrait (D-Pad/Numpad/Keyboard) dikunci **Portrait** di HP agar papan & kontrol selalu optimal.
+  - Game papan luas di masa depan (seperti **Monopoli Online**) boleh memakai **`sensorLandscape`** khusus di Activity-nya (papan kiri, panel pemain/dadu kanan).
+  - Di Tablet (`sw600dp+`), tampilan tetap adaptif dan proporsional.
+- **ADB Install Preference:** Cukup install APK (`adb install -r -t <apk>`) tanpa otomatis membuka/launch aplikasi kecuali pengguna meminta.
 
 ---
 
@@ -77,7 +91,8 @@ app/src/main/java/com/ryan/minigames/
 ### Prinsip Pemisahan Tugas (Separation of Concerns):
 1. **Engine** (`*Engine.kt`): Bertanggung jawab murni atas state permainan, validasi langkah, dan logika kemenangan/kekalahan (pure Kotlin, tanpa dependensi Android View).
 2. **Board View** (`*BoardView.kt`): Menangani rendering 2D via Android `Canvas.onDraw()` dan interaksi gestur/sentuhan `onTouchEvent()`.
-3. **Fragment & ViewModel**: Mengelola siklus hidup Android, koordinasi suara/haptik, dialog hasil permainan, dan penyimpanan skor ke repository/database.
+3. **Fragment/Activity & ViewModel/Repository**: Mengelola siklus hidup Android, koordinasi suara/haptik, dialog hasil permainan, sinkronisasi online, dan penyimpanan skor ke repository/database.
+4. **Modularisasi File per Game (Wajib Rapi, Tidak Berantakan):** Setiap game baru **wajib** memiliki folder & file tersendiri yang rapi (`game/<nama_game>/`, `ui/<nama_game>/`, serta repository khusus di `data/repository/` bila online). Hindari menumpuk logika game baru di file milik game lain atau membuat file berserakan yang tidak terstruktur (kecuali aset terpisah yang memang wajib oleh Android seperti file `res/raw/sfx_*.wav` atau `res/drawable-nodpi/banner_*.webp`).
 
 ---
 
@@ -92,7 +107,21 @@ app/src/main/java/com/ryan/minigames/
 
 ---
 
-## 4. Kompilasi & Verifikasi Kode
+## 4. Aturan Wajib Lobby Multiplayer Online
+
+Untuk **setiap game multiplayer online** (Monopoli maupun game multiplayer baru di masa depan), **WAJIB** menerapkan aturan berikut:
+1. **Sistem Wajib `SIAP / READY` bagi Tamu:**
+   - Setiap tamu manusia masuk lobby dengan status `isReady = false` (Host & AI Bot otomatis siap).
+   - Di layar Lobby Tamu wajib ada tombol toggle **`SIAP (READY)` / `BATAL SIAP`**, dan status `SIAP ✓` / `BELUM SIAP` wajib tampil jelas di daftar pemain.
+   - Tombol **`MULAI PERMAINAN`** di Host **hanya boleh aktif** jika jumlah pemain mencukupi **DAN seluruh tamu manusia sudah menekan `SIAP ✓`** (tervalidasi di UI maupun transaksi Firestore `startGame`).
+2. **Anti-False-Close Cache Snapshot Firestore:**
+   - Listener `observeLobby` **wajib mengabaikan snapshot cache kosong** (`if (!snap.exists() && snap.metadata.isFromCache) return@addSnapshotListener`) agar tamu yang baru saja join tidak terlempar keluar dengan pesan palsu *"Host menutup room"*.
+3. **Sinkronisasi Keluar Lobby yang Andal:**
+   - Saat tamu keluar dari Lobby (`WAITING`), tunggu transaksi hapus slot dari Firestore (dengan timeout singkat ~1,5 detik) sebelum menutup layar, plus pengaman pembersihan slot di `onDestroy()` agar slot tamu tidak pernah nyangkut di layar Host.
+
+---
+
+## 5. Kompilasi & Verifikasi Kode
 
 Setiap perubahan kode **wajib** lolos kompilasi dan uji unit sebelum diselesaikan:
 ```bash

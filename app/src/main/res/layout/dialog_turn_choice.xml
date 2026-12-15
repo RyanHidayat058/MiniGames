@@ -18,7 +18,7 @@
         android:layout_height="wrap_content"
         android:fontFamily="sans-serif-black"
         android:text="PILIH GILIRAN PERTAMA"
-        android:textColor="#000000"
+        android:textColor="#231E1A"
         android:textSize="20sp" />
 
     <TextView
@@ -29,7 +29,7 @@
         android:layout_marginBottom="20dp"
         android:gravity="center"
         android:text="Tentukan siapa yang meletakkan bidak pertama di papan:"
-        android:textColor="#000000"
+        android:textColor="#231E1A"
         android:textSize="13sp" />
 
     <!-- Option 1: Player first (X) -->
@@ -41,12 +41,12 @@
         android:insetTop="0dp"
         android:insetBottom="0dp"
         android:text="SAYA DULUAN (X)"
-        android:textColor="#000000"
+        android:textColor="#231E1A"
         android:textSize="14sp"
         android:fontFamily="sans-serif-bold"
-        app:backgroundTint="#B9E4E8"
+        app:backgroundTint="#D9A64C"
         app:cornerRadius="10dp"
-        app:strokeColor="#000000"
+        app:strokeColor="#231E1A"
         app:strokeWidth="2.5dp" />
 
     <!-- Option 2: Bot first (O) -->
@@ -58,12 +58,12 @@
         android:insetTop="0dp"
         android:insetBottom="0dp"
         android:text="BOT DULUAN (O)"
-        android:textColor="#000000"
+        android:textColor="#231E1A"
         android:textSize="14sp"
         android:fontFamily="sans-serif-bold"
-        app:backgroundTint="#B9E4E8"
+        app:backgroundTint="#D9A64C"
         app:cornerRadius="10dp"
-        app:strokeColor="#000000"
+        app:strokeColor="#231E1A"
         app:strokeWidth="2.5dp" />
 
     <!-- Option 3: Random -->
@@ -75,12 +75,12 @@
         android:insetTop="0dp"
         android:insetBottom="0dp"
         android:text="ACAK (RANDOM 50:50)"
-        android:textColor="#000000"
+        android:textColor="#231E1A"
         android:textSize="14sp"
         android:fontFamily="sans-serif-bold"
-        app:backgroundTint="#FFFFFF"
+        app:backgroundTint="#F9F4EA"
         app:cornerRadius="10dp"
-        app:strokeColor="#000000"
+        app:strokeColor="#231E1A"
         app:strokeWidth="2.5dp" />
 
     <!-- Back / Cancel button -->
@@ -92,12 +92,12 @@
         android:insetTop="0dp"
         android:insetBottom="0dp"
         android:text="KEMBALI"
-        android:textColor="#000000"
+        android:textColor="#231E1A"
         android:textSize="13sp"
         android:fontFamily="sans-serif-bold"
-        app:backgroundTint="#FFFFFF"
+        app:backgroundTint="#F9F4EA"
         app:cornerRadius="10dp"
-        app:strokeColor="#000000"
+        app:strokeColor="#231E1A"
         app:strokeWidth="1.5dp" />
 </LinearLayout>
 

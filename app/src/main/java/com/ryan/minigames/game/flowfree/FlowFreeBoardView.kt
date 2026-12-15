@@ -78,7 +78,7 @@ class FlowFreeBoardView @JvmOverloads constructor(
     }
     private val glintPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
-        color = Color.WHITE
+        color = 0xFFF9F4EA.toInt()
     }
 
     init {
@@ -163,7 +163,7 @@ class FlowFreeBoardView @JvmOverloads constructor(
         val size = eng.level.size
         if (size <= 0) return
 
-        val outlineColor = Color.BLACK
+        val outlineColor = 0xFF231E1A.toInt()
 
         borderPaint.color = outlineColor
         dotStrokePaint.color = outlineColor

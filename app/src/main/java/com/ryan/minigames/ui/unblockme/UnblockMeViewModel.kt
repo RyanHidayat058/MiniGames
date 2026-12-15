@@ -48,13 +48,17 @@ class UnblockMeViewModel(
     fun onMoveMade() {
         _engineState.value = engine
         saveCurrentState()
+        MiniGamesApplication.instance.soundManager.playUnblockSlide(isTargetBlock = engine.isWon)
 
         if (engine.isWon && !recordedVictory) {
             recordedVictory = true
+            MiniGamesApplication.instance.soundManager.playUnblockWin()
             val moves = engine.movesCount
+            val completedStage = engine.currentLevel
             val statMetrics = mapOf(RoundMetric.MOVES to moves.toLong())
             val nextLevel = engine.nextLevel
             MiniGamesApplication.instance.applicationScope.launch(start = CoroutineStart.UNDISPATCHED) {
+                preferences.saveUnblockMeCompletedStage(completedStage)
                 preferences.saveUnblockMeProgress(nextLevel, null)
                 preferences.gameResults.record(TrackedGame.UNBLOCK, RoundOutcome.WON, "", statMetrics)
                 preferences.recordDailyCompletion()

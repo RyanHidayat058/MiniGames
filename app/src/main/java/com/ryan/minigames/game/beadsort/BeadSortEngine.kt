@@ -15,9 +15,9 @@ class BeadSortEngine(initialStage: Int = 1) {
 
     private val cellLookup = HashMap<Pair<Int, Int>, BeadCell>()
 
-    val trays: Array<BeadTray> = arrayOf(BeadTray(0), BeadTray(1))
+    val tray: BeadTray = BeadTray()
 
-    var selectedTrayIndex: Int = -1
+    var selectedTrayColor: Int = 0
         private set
 
     var selectedBoardCells: List<Pair<Int, Int>> = emptyList()
@@ -27,7 +27,7 @@ class BeadSortEngine(initialStage: Int = 1) {
         private set
 
     private fun clearSelections() {
-        selectedTrayIndex = -1
+        selectedTrayColor = 0
         selectedBoardCells = emptyList()
         selectedBoardColor = 0
     }
@@ -52,7 +52,7 @@ class BeadSortEngine(initialStage: Int = 1) {
         get() = if (totalCells == 0) 100 else (solvedCellsCount * 100) / totalCells
 
     val isWon: Boolean
-        get() = totalCells > 0 && solvedCellsCount == totalCells && trays[0].isEmpty && trays[1].isEmpty
+        get() = totalCells > 0 && solvedCellsCount == totalCells && tray.isEmpty
 
     val nextStageNumber: Int
         get() = if (stageNumber < BeadSortStages.TOTAL_STAGES) stageNumber + 1 else 1
@@ -68,8 +68,7 @@ class BeadSortEngine(initialStage: Int = 1) {
         stage = BeadSortStages.getStage(stageNumber, currentSeed)
         cells = stage.cells.map { it.copyCell() }
         rebuildLookup()
-        trays[0].clear()
-        trays[1].clear()
+        tray.clear()
         clearSelections()
         movesCount = 0
         elapsedSeconds = 0
@@ -82,8 +81,7 @@ class BeadSortEngine(initialStage: Int = 1) {
         stage = BeadSortStages.getCompletedShowcaseStage(stageNumber)
         cells = stage.cells.map { it.copyCell() }
         rebuildLookup()
-        trays[0].clear()
-        trays[1].clear()
+        tray.clear()
         clearSelections()
         movesCount = 0
         elapsedSeconds = 0
@@ -119,7 +117,7 @@ class BeadSortEngine(initialStage: Int = 1) {
         if (isShowcaseMode) return BeadMoveResult.Invalid
         val tapped = getCellAt(row, col) ?: return BeadMoveResult.Invalid
         if (tapped.isSolved) {
-            if (selectedTrayIndex != -1 || selectedBoardCells.isNotEmpty()) {
+            if (selectedTrayColor != 0 || selectedBoardCells.isNotEmpty()) {
                 clearSelections()
                 return BeadMoveResult.SelectionChanged
             }
@@ -153,7 +151,7 @@ class BeadSortEngine(initialStage: Int = 1) {
                 if (remaining.isNotEmpty()) {
                     selectedBoardCells = remaining
                     selectedBoardColor = targetColor
-                    selectedTrayIndex = -1
+                    selectedTrayColor = 0
                 } else {
                     clearSelections()
                 }
@@ -165,55 +163,42 @@ class BeadSortEngine(initialStage: Int = 1) {
                 )
             }
 
-            // 1b: Place beads from tray into matching open sockets ONLY if that tray was explicitly selected
-            val trayIdx = if (
-                selectedTrayIndex in 0..1 &&
-                trays[selectedTrayIndex].count > 0 &&
-                trays[selectedTrayIndex].color == targetColor
-            ) {
-                selectedTrayIndex
-            } else {
-                -1
-            }
-
-            if (trayIdx == -1) {
-                if (selectedTrayIndex != -1) {
+            // 1b: Place selected color beads from unified tray into matching open sockets
+            if (selectedTrayColor != targetColor || tray.countOfColor(targetColor) <= 0) {
+                if (selectedTrayColor != 0) {
                     clearSelections()
                     return BeadMoveResult.SelectionChanged
                 }
                 return BeadMoveResult.Invalid
             }
 
-            val tray = trays[trayIdx]
-            val openSockets = findBfsOpenSockets(tapped, targetColor, tray.count)
+            val availCount = tray.countOfColor(targetColor)
+            val openSockets = findBfsOpenSockets(tapped, targetColor, availCount)
             if (openSockets.isEmpty()) return BeadMoveResult.Invalid
 
             val moveCount = openSockets.size
-            val startSlot = tray.count - 1
+            val removedSlots = tray.removeBeadsOfColor(targetColor, moveCount)
             for (dst in openSockets) {
                 dst.beadColor = targetColor
                 dst.isLocked = true
             }
-            tray.count -= moveCount
-            if (tray.count <= 0) {
-                tray.clear()
+            if (tray.countOfColor(targetColor) <= 0) {
                 clearSelections()
             } else {
-                selectedTrayIndex = trayIdx
+                selectedTrayColor = targetColor
                 selectedBoardCells = emptyList()
                 selectedBoardColor = 0
             }
             movesCount++
             return BeadMoveResult.TrayToBoard(
-                trayIndex = trayIdx,
-                startTraySlot = startSlot,
+                fromSlots = removedSlots,
                 toCells = openSockets.map { it.row to it.col },
                 color = targetColor
             )
         }
 
-        // Case 2: Tapped a WRONG bead on the board -> lift connected same-color cluster in place (don't move yet!)
-        selectedTrayIndex = -1
+        // Case 2: Tapped a WRONG bead on the board -> select connected same-color cluster
+        selectedTrayColor = 0
         if ((row to col) in selectedBoardCells) {
             clearSelections()
             return BeadMoveResult.SelectionChanged
@@ -228,28 +213,24 @@ class BeadSortEngine(initialStage: Int = 1) {
         return BeadMoveResult.SelectionChanged
     }
 
-    fun onTrayTapped(trayIndex: Int): BeadMoveResult {
+    fun onTraySlotTapped(slotIndex: Int): BeadMoveResult {
         if (isShowcaseMode) return BeadMoveResult.Invalid
-        if (trayIndex !in 0..1) return BeadMoveResult.Invalid
-        val tappedTray = trays[trayIndex]
 
-        // Case A: Lifted board cluster -> place into this tray
+        // Case A: Lifted board cluster -> pour into unified 18-slot tray (auto-groups by color, overflows seamlessly!)
         if (selectedBoardCells.isNotEmpty()) {
-            if (tappedTray.isEmpty || (tappedTray.color == selectedBoardColor && !tappedTray.isFull)) {
-                val moveCount = minOf(selectedBoardCells.size, tappedTray.remainingSpace)
+            if (!tray.isFull) {
+                val moveCount = minOf(selectedBoardCells.size, tray.remainingSpace)
                 val fromCells = selectedBoardCells.take(moveCount)
-                val startSlot = tappedTray.count
                 val col = selectedBoardColor
                 for ((fr, fc) in fromCells) {
                     getCellAt(fr, fc)?.beadColor = null
                 }
-                tappedTray.color = col
-                tappedTray.count += moveCount
+                val destSlots = tray.addBeadsAutoGroup(col, moveCount)
                 val remaining = selectedBoardCells.drop(moveCount)
                 if (remaining.isNotEmpty()) {
                     selectedBoardCells = remaining
                     selectedBoardColor = col
-                    selectedTrayIndex = -1
+                    selectedTrayColor = 0
                 } else {
                     clearSelections()
                 }
@@ -257,72 +238,28 @@ class BeadSortEngine(initialStage: Int = 1) {
                 return BeadMoveResult.BoardToTray(
                     fromCells = fromCells,
                     color = col,
-                    trayIndex = trayIndex,
-                    startTraySlot = startSlot
+                    destSlots = destSlots
                 )
             }
-            if (!tappedTray.isEmpty) {
-                clearSelections()
-                selectedTrayIndex = trayIndex
+            val tappedColor = tray.colorAt(slotIndex)
+            clearSelections()
+            if (tappedColor != null) {
+                selectedTrayColor = tappedColor
+            }
+            return BeadMoveResult.SelectionChanged
+        }
+
+        // Case B: No board cluster lifted -> select/deselect ONLY the tapped bead's color in the unified tray
+        val tappedColor = tray.colorAt(slotIndex)
+        if (tappedColor == null) {
+            if (selectedTrayColor != 0) {
+                selectedTrayColor = 0
                 return BeadMoveResult.SelectionChanged
             }
-            clearSelections()
-            return BeadMoveResult.SelectionChanged
+            return BeadMoveResult.Invalid
         }
-
-        // Case B: No board cluster lifted -> select/deselect/transfer tray
-        if (selectedTrayIndex == trayIndex) {
-            selectedTrayIndex = -1
-            return BeadMoveResult.SelectionChanged
-        }
-
-        if (selectedTrayIndex in 0..1) {
-            val fromTray = trays[selectedTrayIndex]
-            if (tappedTray.isEmpty && !fromTray.isEmpty) {
-                val moved = fromTray.count
-                val col = fromTray.color
-                tappedTray.color = col
-                tappedTray.count = moved
-                fromTray.clear()
-                selectedTrayIndex = -1
-                movesCount++
-                return BeadMoveResult.TrayTransfer(
-                    fromTrayIndex = fromTray.index,
-                    toTrayIndex = tappedTray.index,
-                    startFromSlot = moved - 1,
-                    startToSlot = 0,
-                    movedCount = moved,
-                    color = col
-                )
-            }
-            if (!fromTray.isEmpty && tappedTray.color == fromTray.color && !tappedTray.isFull) {
-                val moveCount = minOf(fromTray.count, tappedTray.remainingSpace)
-                val col = fromTray.color
-                val startFromSlot = fromTray.count - 1
-                val startToSlot = tappedTray.count
-                tappedTray.count += moveCount
-                fromTray.count -= moveCount
-                if (fromTray.count <= 0) fromTray.clear()
-                selectedTrayIndex = -1
-                movesCount++
-                return BeadMoveResult.TrayTransfer(
-                    fromTrayIndex = fromTray.index,
-                    toTrayIndex = tappedTray.index,
-                    startFromSlot = startFromSlot,
-                    startToSlot = startToSlot,
-                    movedCount = moveCount,
-                    color = col
-                )
-            }
-        }
-
-        if (!tappedTray.isEmpty) {
-            selectedTrayIndex = trayIndex
-            return BeadMoveResult.SelectionChanged
-        }
-
-        selectedTrayIndex = -1
-        return BeadMoveResult.Invalid
+        selectedTrayColor = if (selectedTrayColor == tappedColor) 0 else tappedColor
+        return BeadMoveResult.SelectionChanged
     }
 
     fun isColorCompleted(color: Int): Boolean {
@@ -340,30 +277,17 @@ class BeadSortEngine(initialStage: Int = 1) {
         if (isWon) return true
         val openColors = getOpenTargetColors()
 
-        for (t in trays) {
-            if (t.count > 0 && t.color in openColors) return true
-        }
-
-        if (trays[0].count > 0 && trays[1].count > 0 &&
-            trays[0].color == trays[1].color &&
-            (trays[0].count + trays[1].count) <= BeadTray.CAPACITY
-        ) {
-            return true
+        for (c in tray.slots) {
+            if (c in openColors) return true
         }
 
         for (c in cells) {
             val bc = c.beadColor
             if (bc != null && !c.isLocked) {
-                if (bc in openColors || findTargetTrayForColor(bc) != -1) return true
+                if (bc in openColors || !tray.isFull) return true
             }
         }
         return false
-    }
-
-    private fun findTargetTrayForColor(color: Int): Int {
-        val sameIdx = trays.indexOfFirst { it.count > 0 && it.color == color && !it.isFull }
-        if (sameIdx != -1) return sameIdx
-        return trays.indexOfFirst { it.isEmpty }
     }
 
     private fun findBfsWrongCluster(start: BeadCell, beadColor: Int, maxCount: Int): List<BeadCell> {
@@ -433,14 +357,12 @@ class BeadSortEngine(initialStage: Int = 1) {
 
     fun toJson(): String {
         val sb = StringBuilder()
-        sb.append("{\"version\":2,")
+        sb.append("{\"version\":3,")
         sb.append("\"stageNumber\":").append(stageNumber).append(",")
         sb.append("\"seed\":").append(currentSeed).append(",")
         sb.append("\"movesCount\":").append(movesCount).append(",")
         sb.append("\"elapsedSeconds\":").append(elapsedSeconds).append(",")
-        sb.append("\"selectedTrayIndex\":").append(selectedTrayIndex).append(",")
-        sb.append("\"t0c\":").append(trays[0].color).append(",\"t0n\":").append(trays[0].count).append(",")
-        sb.append("\"t1c\":").append(trays[1].color).append(",\"t1n\":").append(trays[1].count).append(",")
+        sb.append("\"traySlots\":[").append(tray.slots.joinToString(",")).append("],")
         sb.append("\"cells\":[")
         cells.forEachIndexed { i, c ->
             if (i > 0) sb.append(",")
@@ -453,7 +375,7 @@ class BeadSortEngine(initialStage: Int = 1) {
     fun restoreFromJson(jsonStr: String): Boolean {
         return try {
             val verMatch = Regex("\"version\":\\s*(\\d+)").find(jsonStr) ?: return false
-            if (verMatch.groupValues[1].toInt() != 2) return false
+            if (verMatch.groupValues[1].toInt() != 3) return false
 
             val stageMatch = Regex("\"stageNumber\":\\s*(\\d+)").find(jsonStr) ?: return false
             val savedStage = stageMatch.groupValues[1].toInt().coerceIn(1, BeadSortStages.TOTAL_STAGES)
@@ -465,12 +387,15 @@ class BeadSortEngine(initialStage: Int = 1) {
 
             movesCount = Regex("\"movesCount\":\\s*(\\d+)").find(jsonStr)?.groupValues?.get(1)?.toInt() ?: 0
             elapsedSeconds = Regex("\"elapsedSeconds\":\\s*(\\d+)").find(jsonStr)?.groupValues?.get(1)?.toLong() ?: 0L
-            selectedTrayIndex = Regex("\"selectedTrayIndex\":\\s*(-?\\d+)").find(jsonStr)?.groupValues?.get(1)?.toInt() ?: -1
 
-            trays[0].color = Regex("\"t0c\":\\s*(-?\\d+)").find(jsonStr)?.groupValues?.get(1)?.toInt() ?: 0
-            trays[0].count = Regex("\"t0n\":\\s*(\\d+)").find(jsonStr)?.groupValues?.get(1)?.toInt() ?: 0
-            trays[1].color = Regex("\"t1c\":\\s*(-?\\d+)").find(jsonStr)?.groupValues?.get(1)?.toInt() ?: 0
-            trays[1].count = Regex("\"t1n\":\\s*(\\d+)").find(jsonStr)?.groupValues?.get(1)?.toInt() ?: 0
+            tray.clear()
+            val trayMatch = Regex("\"traySlots\":\\[([^\\]]*)\\]").find(jsonStr)
+            if (trayMatch != null) {
+                val nums = trayMatch.groupValues[1].split(",").mapNotNull { it.trim().toIntOrNull() }
+                for (c in nums.take(BeadTray.CAPACITY)) {
+                    tray.slots.add(c)
+                }
+            }
 
             val baseCells = stage.cells.map { it.copyCell() }
             val cellMatches = Regex("\\[(-?\\d+),(\\d+)\\]").findAll(jsonStr).toList()

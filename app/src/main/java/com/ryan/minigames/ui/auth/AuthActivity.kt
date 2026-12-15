@@ -124,8 +124,8 @@ class AuthActivity : AppCompatActivity() {
         }
 
         val activeBgDrawable = ContextCompat.getDrawable(this, R.drawable.bg_auth_tab_active)
-        val activeText = Color.BLACK
-        val inactiveText = Color.parseColor("#000000")
+        val activeText = 0xFF231E1A.toInt()
+        val inactiveText = Color.parseColor("#231E1A")
 
         when (currentMode) {
             Mode.LOGIN -> {
@@ -302,7 +302,7 @@ class AuthActivity : AppCompatActivity() {
         val btnSecondary = dialog.findViewById<MaterialButton>(R.id.dialog_btn_secondary)
 
         tvTitle.text = "Aktifkan Notifikasi"
-        tvTitle.setTextColor(Color.BLACK)
+        tvTitle.setTextColor(0xFF231E1A.toInt())
         tvMessage.text = "Nyalakan izin notifikasi agar kamu mendapatkan:\n\n• Pesan obrolan & ajakan main dari teman secara langsung\n• Peringatan 2 jam sebelum streak harian padam agar apimu tetap aman!"
 
         btnPrimary.text = "AKTIFKAN NOTIFIKASI"

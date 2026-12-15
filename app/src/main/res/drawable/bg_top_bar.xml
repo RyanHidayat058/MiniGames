@@ -1,16 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Solid black bottom border (3dp) -->
+    <!-- Crisp Espresso Ink bottom border (2dp) -->
     <item>
         <shape android:shape="rectangle">
             <solid android:color="@color/border_color" />
         </shape>
     </item>
-    <!-- Background body shifted up by 3dp from bottom -->
-    <item android:bottom="3dp">
+    <!-- Soft Ivory Paper header surface -->
+    <item android:bottom="2dp">
         <shape android:shape="rectangle">
             <solid android:color="@color/surface" />
         </shape>
     </item>
 </layer-list>
-

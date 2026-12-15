@@ -211,9 +211,9 @@ class KillerSudokuGameFragment : Fragment() {
         val defaultText = ContextCompat.getColor(requireContext(), R.color.text_primary)
         val defaultBorder = ContextCompat.getColor(requireContext(), R.color.border_color)
 
-        val activeBg = Color.parseColor("#B9E4E8")
-        val activeText = Color.BLACK
-        val activeBorder = Color.BLACK
+        val activeBg = Color.parseColor("#D9A64C")
+        val activeText = 0xFF231E1A.toInt()
+        val activeBorder = 0xFF231E1A.toInt()
 
         for (i in 1..9) {
             val btn = numButtons[i - 1]
@@ -243,7 +243,7 @@ class KillerSudokuGameFragment : Fragment() {
         val btnSecondary = dialog.findViewById<MaterialButton>(R.id.dialog_btn_secondary)
 
         tvTitle.text = if (isWon) "KILLER SUDOKU SELESAI!" else "KAMU KALAH!"
-        tvTitle.setTextColor(Color.parseColor("#000000"))
+        tvTitle.setTextColor(Color.parseColor("#231E1A"))
         tvMessage.text = if (isWon) {
             "Luar biasa! Seluruh kandang jumlah dan petak 9x9 berhasil diisi dengan sempurna!\n\nWaktu: ${binding.tvTimer.text}\nStreak harianmu bertambah!"
         } else {

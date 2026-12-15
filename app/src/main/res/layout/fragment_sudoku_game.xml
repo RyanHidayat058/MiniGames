@@ -26,14 +26,14 @@
             android:insetTop="0dp"
             android:insetRight="0dp"
             android:insetBottom="0dp"
-            app:backgroundTint="#FFFFFF"
+            app:backgroundTint="#F9F4EA"
             app:cornerRadius="12dp"
             app:icon="@drawable/ic_back"
             app:iconGravity="textStart"
             app:iconPadding="0dp"
             app:iconSize="22dp"
-            app:iconTint="#000000"
-            app:strokeColor="#000000"
+            app:iconTint="#231E1A"
+            app:strokeColor="#231E1A"
             app:strokeWidth="2.5dp" />
 
         <TextView
@@ -42,13 +42,13 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
             android:background="@drawable/bg_badge_pill"
-            android:backgroundTint="#B9E4E8"
+            android:backgroundTint="#D9A64C"
             android:paddingStart="10dp"
             android:paddingTop="4dp"
             android:paddingEnd="10dp"
             android:paddingBottom="4dp"
             android:text="Medium"
-            android:textColor="#000000"
+            android:textColor="#231E1A"
             android:textSize="12sp"
             android:textStyle="bold" />
 
@@ -233,7 +233,7 @@
                     android:background="@drawable/bg_hint_badge"
                     android:gravity="center"
                     android:text="2"
-                    android:textColor="#000000"
+                    android:textColor="#231E1A"
                     android:textSize="10sp"
                     android:textStyle="bold" />
             </FrameLayout>

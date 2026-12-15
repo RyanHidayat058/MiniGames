@@ -115,7 +115,7 @@ class MinesweeperBoardView @JvmOverloads constructor(
     private val boardBorderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = 5f
-        color = Color.BLACK
+        color = 0xFF231E1A.toInt()
     }
     private val shadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
@@ -126,26 +126,26 @@ class MinesweeperBoardView @JvmOverloads constructor(
     }
     private val mineBodyPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
-        color = Color.BLACK
+        color = 0xFF231E1A.toInt()
     }
     private val mineSpikePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = 3f
         strokeCap = Paint.Cap.ROUND
-        color = Color.BLACK
+        color = 0xFF231E1A.toInt()
     }
     private val flagBannerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
-        color = Color.BLACK
+        color = 0xFF231E1A.toInt()
     }
     private val flagPolePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = 3f
         strokeCap = Paint.Cap.ROUND
-        color = Color.BLACK
+        color = 0xFF231E1A.toInt()
     }
 
-    private val numberColors = intArrayOf(Color.BLACK, 0xFF2451AE.toInt(), 0xFF236745.toInt(),
+    private val numberColors = intArrayOf(0xFF231E1A.toInt(), 0xFF2451AE.toInt(), 0xFF236745.toInt(),
         0xFFAB2936.toInt(), 0xFF663999.toInt(), 0xFF8F4A17.toInt(), 0xFF057071.toInt(),
         0xFF9C326F.toInt(), 0xFF414858.toInt())
 
@@ -207,17 +207,17 @@ class MinesweeperBoardView @JvmOverloads constructor(
         val eng = engine ?: return
         if (cellSize <= 0) return
 
-        val outlineColor = Color.BLACK
+        val outlineColor = 0xFF231E1A.toInt()
 
         boardBorderPaint.color = outlineColor
         flagPolePaint.color = outlineColor
 
         unrevealedPaint.color = Color.rgb(185, 209, 152)
         unrevealedBorderPaint.color = outlineColor
-        shadowPaint.color = Color.BLACK
+        shadowPaint.color = 0xFF231E1A.toInt()
 
         // Revealed (Opened) Tiles: #FFFFFF with #000000 border
-        revealedPaint.color = Color.WHITE
+        revealedPaint.color = 0xFFF9F4EA.toInt()
         revealedBorderPaint.color = outlineColor
 
         flaggedBgPaint.color = Color.rgb(255, 221, 139)
@@ -357,14 +357,14 @@ class MinesweeperBoardView @JvmOverloads constructor(
         canvas.drawLine(cx - diag, cy + diag, cx + diag, cy - diag, mineSpikePaint)
 
         // Center ball
-        mineBodyPaint.color = if (isExploded) Color.rgb(104, 25, 27) else Color.BLACK
+        mineBodyPaint.color = if (isExploded) Color.rgb(104, 25, 27) else 0xFF231E1A.toInt()
         canvas.drawCircle(cx, cy, radius, mineBodyPaint)
         canvas.drawCircle(cx, cy, radius, unrevealedBorderPaint)
 
         // White highlight glint
         val glintPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.FILL
-            color = Color.WHITE
+            color = 0xFFF9F4EA.toInt()
         }
         canvas.drawCircle(cx - radius * 0.35f, cy - radius * 0.35f, radius * 0.22f, glintPaint)
     }

@@ -205,7 +205,7 @@ class KillerSudokuBoardView @JvmOverloads constructor(
 
         val eng = engine ?: return
 
-        val outlineColor = Color.BLACK
+        val outlineColor = 0xFF231E1A.toInt()
 
         val density = resources.displayMetrics.density
         val boardPadding = 6f * density
@@ -213,14 +213,14 @@ class KillerSudokuBoardView @JvmOverloads constructor(
         cellSize = boardSize / 9f
 
         // 1. Clean theme colors (matching standard Sudoku)
-        bgPaint.color = Color.WHITE
+        bgPaint.color = 0xFFF9F4EA.toInt()
         outerBorderPaint.color = outlineColor
         outerBorderPaint.strokeWidth = 3f * density
 
         thickLinePaint.color = outlineColor
         thickLinePaint.strokeWidth = 2.2f * density
 
-        thinLinePaint.color = Color.BLACK
+        thinLinePaint.color = 0xFF231E1A.toInt()
         thinLinePaint.strokeWidth = 1f * density
 
         highlightGroupPaint.color = Color.rgb(224, 232, 255)
@@ -228,15 +228,15 @@ class KillerSudokuBoardView @JvmOverloads constructor(
         highlightSameNumPaint.color = Color.rgb(175, 222, 206)
         errorCellPaint.color = Color.rgb(255, 212, 223)
 
-        cageDashedPaint.color = Color.BLACK
+        cageDashedPaint.color = 0xFF231E1A.toInt()
         cageDashedPaint.strokeWidth = 1.6f * density
         cageDashedPaint.pathEffect = DashPathEffect(floatArrayOf(4.5f * density, 3.5f * density), 0f)
 
         cageCluePaint.textSize = cellSize * 0.22f
-        cageCluePaint.color = Color.BLACK
+        cageCluePaint.color = 0xFF231E1A.toInt()
 
         valueTextPaint.textSize = cellSize * 0.54f
-        notesTextPaint.color = Color.BLACK
+        notesTextPaint.color = 0xFF231E1A.toInt()
         val clueInset = min(3.5f * density, cellSize * 0.12f)
         val clueMetrics = cageCluePaint.fontMetrics
         val clueBand = clueInset + (clueMetrics.descent - clueMetrics.ascent) + cellSize * 0.03f
@@ -359,7 +359,7 @@ class KillerSudokuBoardView @JvmOverloads constructor(
                     val isExceeded = cage != null && eng.isCageExceeded(cage)
                     val isError = cell.isError || isExceeded
 
-                    valueTextPaint.color = if (isError) Color.rgb(156, 29, 29) else Color.BLACK
+                    valueTextPaint.color = if (isError) Color.rgb(156, 29, 29) else 0xFF231E1A.toInt()
 
                     val textStr = cell.value.toString()
                     valueTextPaint.getTextBounds(textStr, 0, textStr.length, textBounds)

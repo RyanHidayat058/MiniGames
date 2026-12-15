@@ -156,7 +156,7 @@ internal class MahjongTileIcons {
             canvas.drawCircle(cx, cy, r * 0.72f, fillPaint)
             fillPaint.color = red
             canvas.drawCircle(cx, cy, r * 0.46f, fillPaint)
-            fillPaint.color = Color.WHITE
+            fillPaint.color = 0xFFF9F4EA.toInt()
             canvas.drawCircle(cx, cy, r * 0.18f, fillPaint)
             return
         }

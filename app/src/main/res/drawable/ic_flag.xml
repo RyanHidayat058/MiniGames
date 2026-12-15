@@ -5,19 +5,19 @@
     android:viewportHeight="24">
     <!-- Flag Pole -->
     <path
-        android:strokeColor="#000000"
+        android:strokeColor="#231E1A"
         android:strokeWidth="2.5"
         android:strokeLineCap="round"
         android:pathData="M6,3 L6,21" />
     <!-- Flag pennant banner -->
     <path
-        android:fillColor="#000000"
-        android:strokeColor="#000000"
+        android:fillColor="#231E1A"
+        android:strokeColor="#231E1A"
         android:strokeWidth="2"
         android:pathData="M7,4 L19,9.5 L7,15 Z" />
     <!-- Base -->
     <path
-        android:strokeColor="#000000"
+        android:strokeColor="#231E1A"
         android:strokeWidth="2.5"
         android:strokeLineCap="round"
         android:pathData="M3,21 L9,21" />

@@ -11,7 +11,7 @@ import com.ryan.minigames.data.repository.FriendProfile
 import com.ryan.minigames.databinding.ItemFriendBinding
 
 class FriendsAdapter(
-    private val onPokeClicked: (FriendProfile) -> Unit,
+    private val onProfileClicked: (FriendProfile) -> Unit,
     private val onChatClicked: (FriendProfile) -> Unit
 ) : ListAdapter<FriendProfile, FriendsAdapter.FriendViewHolder>(FriendDiffCallback()) {
 
@@ -21,7 +21,7 @@ class FriendsAdapter(
             parent,
             false
         )
-        return FriendViewHolder(binding, onPokeClicked, onChatClicked)
+        return FriendViewHolder(binding, onProfileClicked, onChatClicked)
     }
 
     override fun onBindViewHolder(holder: FriendViewHolder, position: Int) {
@@ -30,7 +30,7 @@ class FriendsAdapter(
 
     class FriendViewHolder(
         private val binding: ItemFriendBinding,
-        private val onPokeClicked: (FriendProfile) -> Unit,
+        private val onProfileClicked: (FriendProfile) -> Unit,
         private val onChatClicked: (FriendProfile) -> Unit
     ) : RecyclerView.ViewHolder(binding.root) {
 
@@ -63,18 +63,14 @@ class FriendsAdapter(
 
             if (item.isStreakActiveToday) {
                 binding.tvFriendStreak.text = "${item.streakCount} Hari (Aktif)"
-                binding.pillFriendStreak.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#B9E4E8"))
+                binding.pillFriendStreak.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#D9A64C"))
             } else {
                 if (item.streakCount > 0) {
                     binding.tvFriendStreak.text = "${item.streakCount} Hari (Belum Main)"
                 } else {
                     binding.tvFriendStreak.text = "0 Hari (Belum Main)"
                 }
-                binding.pillFriendStreak.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#FFFFFF"))
-            }
-
-            binding.btnPokeFriend.setOnClickListener {
-                onPokeClicked(item)
+                binding.pillFriendStreak.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#F9F4EA"))
             }
 
             binding.btnChatFriend.setOnClickListener {
@@ -82,7 +78,7 @@ class FriendsAdapter(
             }
 
             binding.root.setOnClickListener {
-                onChatClicked(item)
+                onProfileClicked(item)
             }
         }
     }

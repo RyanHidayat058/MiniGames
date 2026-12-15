@@ -84,9 +84,9 @@
         android:layout_marginTop="16dp"
         android:fontFamily="sans-serif-black"
         android:text="MENGERTI"
-        android:textColor="#000000"
+        android:textColor="#231E1A"
         android:textSize="14sp"
-        app:backgroundTint="#B9E4E8"
+        app:backgroundTint="#D9A64C"
         app:cornerRadius="10dp"
         app:strokeColor="@color/border_color"
         app:strokeWidth="2.5dp" />

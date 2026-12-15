@@ -151,7 +151,7 @@ internal class SnakeBoard(
 
     override fun drawArena(canvas: Canvas) {
         val background = if (result == ArcadeResult.WON) 0xFF173D35.toInt() else 0xFF18392E.toInt()
-        rect(canvas, 0f, 0f, 1000f, boardBottom, 31f, Color.BLACK)
+        rect(canvas, 0f, 0f, 1000f, boardBottom, 31f, 0xFF231E1A.toInt())
         canvas.save()
         canvas.clipPath(shape)
         rect(canvas, 7f, 7f, 993f, boardBottom - 7f, 25f, background)

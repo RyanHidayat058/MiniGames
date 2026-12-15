@@ -348,10 +348,10 @@ class ProfileFragment : Fragment() {
             app.preferences.streakInfo.collectLatest { streak ->
                 if (streak.isActiveToday) {
                     binding.tvProfileStreakText.text = "Streak: ${streak.count} Hari (Aktif)"
-                    binding.pillProfileStreak.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#B9E4E8"))
+                    binding.pillProfileStreak.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#D9A64C"))
                 } else {
                     binding.tvProfileStreakText.text = "Streak: ${streak.count} Hari (Belum main)"
-                    binding.pillProfileStreak.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#FFFFFF"))
+                    binding.pillProfileStreak.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#F9F4EA"))
                 }
             }
         }
@@ -373,7 +373,7 @@ class ProfileFragment : Fragment() {
         if (slices.isEmpty()) {
             val emptyTv = TextView(requireContext()).apply {
                 text = "Belum ada data aktivitas game."
-                setTextColor(Color.parseColor("#000000"))
+                setTextColor(Color.parseColor("#231E1A"))
                 textSize = 12f
                 gravity = android.view.Gravity.CENTER
             }
@@ -398,7 +398,7 @@ class ProfileFragment : Fragment() {
                 background = android.graphics.drawable.GradientDrawable().apply {
                     shape = android.graphics.drawable.GradientDrawable.RECTANGLE
                     setColor(slice.color)
-                    setStroke((1.5f * density).toInt(), Color.BLACK)
+                    setStroke((1.5f * density).toInt(), 0xFF231E1A.toInt())
                     cornerRadius = 3f * density
                 }
             }

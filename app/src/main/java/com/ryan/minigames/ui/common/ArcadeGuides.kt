@@ -134,5 +134,13 @@ internal fun arcadeGuide(game: TrackedGame): ArcadeGuide = when (game) {
             "Manik yang ditempatkan di posisi yang benar akan berkilau dan terkunci. Selesaikan semua blok untuk menang!"
         )
     )
+    TrackedGame.SAND_BUS -> ArcadeGuide(
+        goal = "Sedot habis seluruh lukisan pasir 256×256 beserta tumpukan cadangan di atasnya memakai konvoi bus 3D warna yang sesuai.",
+        steps = listOf(
+            "Ketuk bus 3D (Kecil, Sedang, atau Besar) di parkiran bawah yang jalurnya bebas untuk mengirimnya ke jalanan lurus (maks 5 bus bersamaan).",
+            "Bus melaju dari kiri ke kanan sambil menyedot pasir warna sama dari dasar wadah (tidak menembus warna penghalang) dan memutar kembali dari kiri bila tangkinya belum penuh.",
+            "Gunakan +1 SLOT (slot jalan ke-6) atau booster MAGNET (1× per stage) jika terdesak. Mengulang stage tanpa bantuan akan membersihkan tanda bantuan di stage tersebut."
+        )
+    )
     else -> error("Missing arcade guide for ${game.title}")
 }

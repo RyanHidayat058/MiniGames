@@ -26,14 +26,14 @@
             android:insetTop="0dp"
             android:insetRight="0dp"
             android:insetBottom="0dp"
-            app:backgroundTint="#FFFFFF"
+            app:backgroundTint="#F9F4EA"
             app:cornerRadius="12dp"
             app:icon="@drawable/ic_back"
             app:iconGravity="textStart"
             app:iconPadding="0dp"
             app:iconSize="22dp"
-            app:iconTint="#000000"
-            app:strokeColor="#000000"
+            app:iconTint="#231E1A"
+            app:strokeColor="#231E1A"
             app:strokeWidth="2.5dp" />
 
         <!-- Score & Best -->
@@ -249,7 +249,7 @@
                 android:insetBottom="0dp"
                 android:padding="0dp"
                 android:tag="no_ui_click"
-                app:backgroundTint="#B9E4E8"
+                app:backgroundTint="#D9A64C"
                 app:cornerRadius="20dp"
                 app:icon="@drawable/ic_bp_rotate"
                 app:iconGravity="textStart"

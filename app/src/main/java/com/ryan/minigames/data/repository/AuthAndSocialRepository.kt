@@ -33,6 +33,16 @@ data class FriendProfile(
     val avatarBase64: String? = null
 )
 
+data class FriendFullProfile(
+    val uid: String,
+    val username: String,
+    val displayName: String,
+    val streakCount: Int,
+    val isStreakActiveToday: Boolean,
+    val avatarBase64: String?,
+    val statsReport: com.ryan.minigames.ui.common.FullGameStatsReport?
+)
+
 data class FriendRequest(
     val id: String = "",
     val fromUid: String = "",
@@ -443,6 +453,10 @@ class AuthAndSocialRepository(
             firestore.collection("users").document(fromUid)
                 .update("friends", FieldValue.arrayUnion(currentSession.userId)).await()
 
+            // Invalidate friends cache immediately so accepted friend appears right away
+            cachedFriendsAt = 0L
+            cachedFriendsUid = null
+
             OperationResult.Success("Permintaan diterima! Kamu dan @$fromUsername sekarang berteman.")
         } catch (e: Exception) {
             e.printStackTrace()
@@ -548,6 +562,7 @@ class AuthAndSocialRepository(
             return@withContext cachedFriends
         }
         try {
+            ensureAuth()
             val currentUserDoc = firestore.collection("users").document(currentSession.userId).get().await()
             @Suppress("UNCHECKED_CAST")
             val friendUids = currentUserDoc.get("friends") as? List<String> ?: emptyList()
@@ -597,26 +612,86 @@ class AuthAndSocialRepository(
         val streak = state.info(LocalDate.now())
 
         val signature = "${session.userId}|${streak.count}|${streak.isActiveToday}|${state.lastCompleted}|${state.coveredThrough}|${state.recovery?.count}|${state.recovery?.endedOn}|${state.restoreMonth}|${state.restoresUsed}"
-        if (signature == lastSyncedStreakSignature) return@withContext
+        if (signature != lastSyncedStreakSignature) {
+            try {
+                ensureAuth()
+                firestore.collection("users").document(session.userId).set(
+                    mapOf(
+                        "streakCount" to streak.count,
+                        "isStreakActiveToday" to streak.isActiveToday,
+                        "lastCompletedDate" to state.lastCompleted?.toString().orEmpty(),
+                        "streakProgressCount" to state.count,
+                        "streakCoveredDate" to state.coveredThrough?.toString().orEmpty(),
+                        "streakRecoveryCount" to (state.recovery?.count ?: 0),
+                        "streakRecoveryEnded" to state.recovery?.endedOn?.toString().orEmpty(),
+                        "streakRestoreMonth" to state.restoreMonth?.toString().orEmpty(),
+                        "streakRestoresUsed" to state.restoresUsed
+                    ),
+                    SetOptions.merge()
+                ).await()
+                lastSyncedStreakSignature = signature
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+        // Keep full public stats synced in background (skips if unchanged, zero UI lag)
+        syncFullStatsToCloud()
+    }
 
+    @Volatile
+    private var lastSyncedFullStatsSignature: String? = null
+
+    suspend fun syncFullStatsToCloud() = withContext(Dispatchers.IO) {
+        val session = preferences.userSession.firstOrNull() ?: return@withContext
         try {
+            val app = com.ryan.minigames.MiniGamesApplication.instance
+            val report = com.ryan.minigames.ui.common.loadGameStatsReport(app)
+            val json = com.ryan.minigames.ui.common.serializeFullStatsReport(report)
+            val sig = "${session.userId}|${json.hashCode()}|${json.length}"
+            if (sig == lastSyncedFullStatsSignature) return@withContext
+            ensureAuth()
             firestore.collection("users").document(session.userId).set(
                 mapOf(
-                    "streakCount" to streak.count,
-                    "isStreakActiveToday" to streak.isActiveToday,
-                    "lastCompletedDate" to state.lastCompleted?.toString().orEmpty(),
-                    "streakProgressCount" to state.count,
-                    "streakCoveredDate" to state.coveredThrough?.toString().orEmpty(),
-                    "streakRecoveryCount" to (state.recovery?.count ?: 0),
-                    "streakRecoveryEnded" to state.recovery?.endedOn?.toString().orEmpty(),
-                    "streakRestoreMonth" to state.restoreMonth?.toString().orEmpty(),
-                    "streakRestoresUsed" to state.restoresUsed
+                    "fullStatsJson" to json,
+                    "statsUpdatedAt" to System.currentTimeMillis()
                 ),
                 SetOptions.merge()
             ).await()
-            lastSyncedStreakSignature = signature
+            lastSyncedFullStatsSignature = sig
+        } catch (_: Exception) {
+        }
+    }
+
+    suspend fun fetchFriendFullProfile(friendUid: String): FriendFullProfile? = withContext(Dispatchers.IO) {
+        if (friendUid.isBlank()) return@withContext null
+        try {
+            ensureAuth()
+            val doc = firestore.collection("users").document(friendUid).get().await()
+            if (!doc.exists()) return@withContext null
+            val username = doc.getString("username") ?: ""
+            val displayName = doc.getString("displayName")?.ifBlank { username } ?: username
+            val streak = readStreakFromProfile(doc).info(LocalDate.now())
+            val avatar = doc.getString("avatarBase64")
+            val statsJson = doc.getString("fullStatsJson") ?: ""
+            val report = com.ryan.minigames.ui.common.deserializeFullStatsReport(
+                json = statsJson,
+                username = username,
+                displayName = displayName,
+                streakDays = streak.count,
+                isStreakActiveToday = streak.isActiveToday
+            )
+            FriendFullProfile(
+                uid = friendUid,
+                username = username,
+                displayName = displayName,
+                streakCount = streak.count,
+                isStreakActiveToday = streak.isActiveToday,
+                avatarBase64 = avatar,
+                statsReport = report
+            )
         } catch (e: Exception) {
             e.printStackTrace()
+            null
         }
     }
 

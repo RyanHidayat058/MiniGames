@@ -94,7 +94,7 @@ class SandSortBottleView @JvmOverloads constructor(
 
     private val glassFillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
-        color = Color.WHITE
+        color = 0xFFF9F4EA.toInt()
     }
 
     private val sandPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -122,7 +122,7 @@ class SandSortBottleView @JvmOverloads constructor(
         val density = resources.displayMetrics.density
         val strokeWidthPx = 3.2f * density
 
-        val outlineColor = androidx.core.graphics.ColorUtils.blendARGB(Color.BLACK, Color.rgb(204, 45, 52), errorFlash)
+        val outlineColor = androidx.core.graphics.ColorUtils.blendARGB(0xFF231E1A.toInt(), Color.rgb(204, 45, 52), errorFlash)
         val fillColor = Color.rgb(232, 247, 253)
 
         glassPaint.color = outlineColor

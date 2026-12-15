@@ -85,11 +85,11 @@ class BlockPuzzleBoardView @JvmOverloads constructor(
     private val particleStrokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = 2f
-        color = android.graphics.Color.BLACK
+        color = 0xFF231E1A.toInt()
     }
     private val flashPaint = Paint().apply {
         style = Paint.Style.FILL
-        color = android.graphics.Color.WHITE
+        color = 0xFFF9F4EA.toInt()
     }
     private var flashRows: List<Int> = emptyList()
     private var flashAlpha: Float = 0f
@@ -107,7 +107,7 @@ class BlockPuzzleBoardView @JvmOverloads constructor(
         for (r in clearedRows) {
             for (c in 0 until BlockPuzzleEngine.BOARD_WIDTH) {
                 val color = eng?.board?.getOrNull(r)?.getOrNull(c) ?: 0
-                val blockColor = if (color != 0) color else android.graphics.Color.parseColor("#B9E4E8")
+                val blockColor = if (color != 0) color else android.graphics.Color.parseColor("#D9A64C")
                 val cx = c * cellSize + cellSize / 2f
                 val cy = r * cellSize + cellSize / 2f
 

@@ -72,14 +72,14 @@
                 android:layout_height="38dp"
                 android:layout_marginEnd="6dp"
                 android:layout_weight="1"
-                android:backgroundTint="#FFFFFF"
+                android:backgroundTint="#F9F4EA"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
                 android:text="Putar 90°"
-                android:textColor="#000000"
+                android:textColor="#231E1A"
                 android:textSize="12sp"
                 app:cornerRadius="8dp"
-                app:strokeColor="#000000"
+                app:strokeColor="#231E1A"
                 app:strokeWidth="2dp" />
 
             <com.google.android.material.button.MaterialButton
@@ -88,14 +88,14 @@
                 android:layout_height="38dp"
                 android:layout_marginStart="6dp"
                 android:layout_weight="1"
-                android:backgroundTint="#FFFFFF"
+                android:backgroundTint="#F9F4EA"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
                 android:text="Reset Posisi"
-                android:textColor="#000000"
+                android:textColor="#231E1A"
                 android:textSize="12sp"
                 app:cornerRadius="8dp"
-                app:strokeColor="#000000"
+                app:strokeColor="#231E1A"
                 app:strokeWidth="2dp" />
         </LinearLayout>
 
@@ -114,14 +114,14 @@
                 android:layout_height="44dp"
                 android:layout_marginEnd="6dp"
                 android:layout_weight="1"
-                android:backgroundTint="#FFFFFF"
+                android:backgroundTint="#F9F4EA"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
                 android:text="Batal"
-                android:textColor="#000000"
+                android:textColor="#231E1A"
                 android:textSize="13sp"
                 app:cornerRadius="10dp"
-                app:strokeColor="#000000"
+                app:strokeColor="#231E1A"
                 app:strokeWidth="2dp" />
 
             <com.google.android.material.button.MaterialButton
@@ -134,11 +134,11 @@
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
                 android:text="Simpan &amp; Terapkan"
-                android:textColor="#000000"
+                android:textColor="#231E1A"
                 android:textSize="13sp"
                 android:textStyle="bold"
                 app:cornerRadius="10dp"
-                app:strokeColor="#000000"
+                app:strokeColor="#231E1A"
                 app:strokeWidth="2.5dp" />
         </LinearLayout>
 

@@ -74,16 +74,21 @@ class FullStatsFragment : Fragment() {
         }
     }
 
+    private val inkColor = Color.parseColor("#231E1A")
+    private val ivoryColor = Color.parseColor("#F9F4EA")
+    private val oatSandColor = Color.parseColor("#E3D9C6")
+    private val altRowColor = Color.parseColor("#EFE7D8")
+
     private fun buildGameCard(section: GameStatsSection) = MaterialCardView(requireContext()).apply {
         layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(14) }
         radius = dp(12).toFloat()
         cardElevation = 0f
-        strokeColor = Color.BLACK
+        strokeColor = inkColor
         strokeWidth = dp(2)
-        setCardBackgroundColor(Color.WHITE)
+        setCardBackgroundColor(ivoryColor)
 
         val body = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
-        body.addView(label(section.game.title, 16f, true).apply {
+        body.addView(label(section.game.title, 15f, true, ivoryColor).apply {
             setBackgroundColor(section.game.color)
             setPadding(dp(14), dp(10), dp(14), dp(10))
             layoutParams = LinearLayout.LayoutParams(-1, -2)
@@ -91,7 +96,7 @@ class FullStatsFragment : Fragment() {
         section.rows.forEachIndexed { index, entry -> body.addView(buildRow(entry, index)) }
         for (group in section.groups) {
             body.addView(label(group.name, 13f, true).apply {
-                setBackgroundColor(ColorUtils.blendARGB(section.game.color, Color.WHITE, 0.65f))
+                setBackgroundColor(oatSandColor)
                 setPadding(dp(14), dp(8), dp(14), dp(8))
             })
             group.rows.forEachIndexed { index, entry -> body.addView(buildRow(entry, index)) }
@@ -103,7 +108,7 @@ class FullStatsFragment : Fragment() {
         orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
         setPadding(dp(14), dp(6), dp(14), dp(6))
-        if (index % 2 != 0) setBackgroundColor(Color.rgb(247, 249, 250))
+        if (index % 2 != 0) setBackgroundColor(altRowColor)
         addView(label(entry.label, 13f), LinearLayout.LayoutParams(0, -2, 1f))
         addView(label(entry.value, 13f, true).apply {
             setPadding(dp(10), 0, 0, 0)
@@ -126,7 +131,7 @@ class FullStatsFragment : Fragment() {
                     background = GradientDrawable().apply {
                         cornerRadius = dp(4).toFloat()
                         setColor(slice.color)
-                        setStroke(dp(1), Color.BLACK)
+                        setStroke(dp(1), inkColor)
                     }
                 }, LinearLayout.LayoutParams(dp(14), dp(14)).apply { marginEnd = dp(8) })
                 addView(label(slice.label, 13f), LinearLayout.LayoutParams(0, -2, 1f))
@@ -191,10 +196,10 @@ class FullStatsFragment : Fragment() {
         startActivity(Intent.createChooser(share, "Bagikan statistik"))
     }
 
-    private fun label(value: String, size: Float, bold: Boolean = false) = TextView(requireContext()).apply {
+    private fun label(value: String, size: Float, bold: Boolean = false, color: Int = inkColor) = TextView(requireContext()).apply {
         text = value
         textSize = size
-        setTextColor(Color.rgb(28, 39, 52))
+        setTextColor(color)
         if (bold) typeface = Typeface.DEFAULT_BOLD
     }
 

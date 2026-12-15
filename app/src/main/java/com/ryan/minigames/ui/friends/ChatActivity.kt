@@ -170,6 +170,20 @@ class ChatActivity : AppCompatActivity() {
         binding.tvChatFriendSubtitle.text = if (friendStreak > 0) "Streak $friendStreak hari" else "Teman bermain"
         binding.tvEmptyChatDesc.text = "Kirim pesan untuk menyapa @$friendUsername."
 
+        val openFriendProfile = View.OnClickListener {
+            FriendProfileActivity.start(
+                context = this,
+                uid = friendUid,
+                username = friendUsername,
+                displayName = friendUsername,
+                streakCount = friendStreak,
+                fromChat = true
+            )
+        }
+        binding.chatAvatarContainer.setOnClickListener(openFriendProfile)
+        binding.tvChatFriendName.setOnClickListener(openFriendProfile)
+        binding.tvChatFriendSubtitle.setOnClickListener(openFriendProfile)
+
         friendProfileListener?.remove()
         friendProfileListener = FirebaseFirestore.getInstance()
             .collection("users")
@@ -329,7 +343,7 @@ class ChatActivity : AppCompatActivity() {
     }
 
     private val pickerAccent = ColorStateList.valueOf(Color.rgb(185, 228, 232))
-    private val whiteTint = ColorStateList.valueOf(Color.WHITE)
+    private val whiteTint = ColorStateList.valueOf(0xFFF9F4EA.toInt())
 
     private fun hidePickerPanel() {
         binding.layoutWhatsappPanel.visibility = View.GONE
@@ -411,10 +425,10 @@ class ChatActivity : AppCompatActivity() {
                     setMargins(margin, margin, margin, margin)
                 }
                 radius = 12 * resources.displayMetrics.density
-                strokeColor = Color.parseColor("#000000")
+                strokeColor = Color.parseColor("#231E1A")
                 strokeWidth = (2 * resources.displayMetrics.density).toInt()
                 cardElevation = 0f
-                setCardBackgroundColor(Color.WHITE)
+                setCardBackgroundColor(0xFFF9F4EA.toInt())
                 isClickable = true
                 isFocusable = true
 
@@ -450,7 +464,7 @@ class ChatActivity : AppCompatActivity() {
                 val bgColor = try {
                     Color.parseColor(sticker.bgColorHex)
                 } catch (e: Exception) {
-                    Color.parseColor("#B9E4E8")
+                    Color.parseColor("#D9A64C")
                 }
                 backgroundTintList = ColorStateList.valueOf(bgColor)
                 val pad = (6 * resources.displayMetrics.density).toInt()
@@ -470,7 +484,7 @@ class ChatActivity : AppCompatActivity() {
                     text = sticker.title
                     textSize = 10f
                     typeface = android.graphics.Typeface.DEFAULT_BOLD
-                    setTextColor(Color.BLACK)
+                    setTextColor(0xFF231E1A.toInt())
                     gravity = Gravity.CENTER
                     setSingleLine(true)
                     ellipsize = TextUtils.TruncateAt.END
@@ -478,7 +492,7 @@ class ChatActivity : AppCompatActivity() {
                 val subTv = TextView(this@ChatActivity).apply {
                     text = sticker.subtitle
                     textSize = 8f
-                    setTextColor(Color.parseColor("#000000"))
+                    setTextColor(Color.parseColor("#231E1A"))
                     gravity = Gravity.CENTER
                     setSingleLine(true)
                     ellipsize = TextUtils.TruncateAt.END
@@ -535,7 +549,7 @@ class ChatActivity : AppCompatActivity() {
             val bgColor = try {
                 Color.parseColor(sticker.bgColorHex)
             } catch (e: Exception) {
-                Color.parseColor("#B9E4E8")
+                Color.parseColor("#D9A64C")
             }
             cardPreview.backgroundTintList = ColorStateList.valueOf(bgColor)
             tvEmoji.text = sticker.emoji.ifEmpty { "🎮" }
@@ -546,7 +560,7 @@ class ChatActivity : AppCompatActivity() {
         lifecycleScope.launch {
             val isFav = app.preferences.isStickerFavorited(payload)
             btnFav.text = if (isFav) "❌ HAPUS DARI FAVORIT" else "⭐ TAMBAH KE FAVORIT"
-            btnFav.backgroundTintList = ColorStateList.valueOf(Color.parseColor(if (isFav) "#B9E4E8" else "#FFFFFF"))
+            btnFav.backgroundTintList = ColorStateList.valueOf(Color.parseColor(if (isFav) "#D9A64C" else "#F9F4EA"))
         }
 
         btnFav.setOnClickListener {
@@ -715,10 +729,10 @@ class ChatActivity : AppCompatActivity() {
         paint.style = Paint.Style.STROKE
         paint.strokeJoin = Paint.Join.ROUND
         paint.strokeWidth = paint.textSize * 0.14f
-        paint.color = Color.BLACK
+        paint.color = 0xFF231E1A.toInt()
         canvas.drawText(caption, x, y, paint)
         paint.style = Paint.Style.FILL
-        paint.color = Color.WHITE
+        paint.color = 0xFFF9F4EA.toInt()
         canvas.drawText(caption, x, y, paint)
         return sticker
     }

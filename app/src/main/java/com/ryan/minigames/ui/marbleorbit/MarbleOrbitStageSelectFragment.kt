@@ -101,7 +101,7 @@ class MarbleOrbitStageSelectFragment : Fragment() {
         val btnSecondary = dialog.findViewById<MaterialButton>(R.id.dialog_btn_secondary)
 
         tvTitle.text = "PANDUAN MARBLE ORBIT"
-        tvTitle.setTextColor(Color.BLACK)
+        tvTitle.setTextColor(0xFF231E1A.toInt())
         tvMessage.text = buildString {
             append(guide.goal)
             append("\n\n")

@@ -210,7 +210,7 @@ class Game24Fragment : Fragment() {
         val btnSecondary = dialog.findViewById<MaterialButton>(R.id.dialog_btn_secondary)
 
         tvTitle.text = "STAGE $stageNum SELESAI!"
-        tvTitle.setTextColor(Color.BLACK)
+        tvTitle.setTextColor(0xFF231E1A.toInt())
         tvMessage.text = "$expression = 24\n\nLangkah: $moves\nStreak harianmu bertambah!"
 
         val nextStage = if (stageNum < Game24Stages.TOTAL_STAGES) stageNum + 1 else 1
@@ -253,7 +253,7 @@ class Game24Fragment : Fragment() {
         val btnSecondary = dialog.findViewById<MaterialButton>(R.id.dialog_btn_secondary)
 
         tvTitle.text = "PANDUAN GAME 24"
-        tvTitle.setTextColor(Color.BLACK)
+        tvTitle.setTextColor(0xFF231E1A.toInt())
         tvMessage.text = buildString {
             append(guide.goal)
             append("\n\n")
